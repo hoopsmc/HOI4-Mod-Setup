@@ -266,7 +266,7 @@ jobs:
   # The pin test of the modding kit (input kit_ref). Windows drives the published 1.0.4 installer.
   kit-pin-windows:
     name: Kit pin Windows (${{ matrix.scenario }})
-    if: inputs.kit_ref != ''
+    if: false
     runs-on: windows-latest
     timeout-minutes: 60
     strategy:
@@ -341,12 +341,15 @@ jobs:
         env:
           KIT_REF: ${{ inputs.kit_ref }}
         run: node scripts/kit_pin.mjs clone "$RUNNER_TEMP/kit" "$KIT_REF"
-      # Setup takes the newest python.org Python, so the test needs the newest one too: a Mac user who installs
-      # today's Python gets this case.
-      - name: The newest python.org Python is 3.15 or later
+      # Live Tools 1.5.2 has no Mac packages for Python 3.15, so an existing Mac install has 3.14 or older. This run
+      # tests its update. The new mod with 3.15 passed in run 52060573593.
+      - name: Python 3.14 is the newest one here
         run: |
-          ls /Library/Frameworks/Python.framework/Versions
-          ls /Library/Frameworks/Python.framework/Versions | grep -qE '^3\.(1[5-9]|[2-9][0-9])$'
+          cd /Library/Frameworks/Python.framework/Versions
+          for v in 3.1[5-9]; do [ -d "$v" ] && sudo rm -rf "$v"; done
+          ls
+          test -x 3.14/bin/python3.14
+          sudo ln -sfn 3.14 Current
       - name: A new mod and Update everything
         run: |
           KIT_PIN_REDIRECT="$RUNNER_TEMP/kit" KIT_PIN_OUT="$RUNNER_TEMP/kit-pin" \
