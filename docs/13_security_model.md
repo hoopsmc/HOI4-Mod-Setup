@@ -368,6 +368,17 @@ core in a browser tab and never mutates a project in place.
   worker, the lock, or the ZIP. The provider receives the scan findings the
   desktop would show it, never file contents beyond those excerpts.
 - The **Network** panel lists every request the page made.
+- At `https://hoi4factory.app/setup/` the sign-in is the website's HttpOnly
+  session cookie: account calls send it (`credentials: include`), sign-in asks
+  for no token and none is stored. The account server's origin check and CORS
+  list are unchanged. Every other host keeps the bearer token in IndexedDB. A
+  token kept from before stays in use only until the website has a session,
+  then it is ended and deleted.
+- The website header and footer come from the same-origin `/site-chrome.json`
+  that the site's build writes, drawn in a shadow root; other hosts show the
+  committed copy (`scripts/sync_site_chrome.mjs`). The CSP is unchanged.
+- Home keeps the names, choices and step of the mods worked on in this browser
+  in IndexedDB, never a file, a path or a key.
 - The free assistant sends no user credential. Its relay holds the
   maintainer's OpenRouter key as a Cloudflare Worker secret; the key is never
   in the repository, the page, the desktop app, a lock, or a log. The relay

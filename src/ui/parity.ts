@@ -5,12 +5,12 @@
 
 import type { AiProviderId, ScreenId } from "../types";
 
-export type WebStep = "start" | "describe" | "details" | "components" | "integrations" | "review" | "done";
+export type WebStep = "home" | "start" | "describe" | "details" | "components" | "integrations" | "review" | "done";
 
 type ScreenParity = { title: string } & ({ web: WebStep } | { desktopOnly: string });
 
 export const SCREEN_PARITY: Record<ScreenId, ScreenParity> = {
-  home: { title: "Your mods", desktopOnly: "A browser cannot list the mods on the computer." },
+  home: { title: "Your mods", web: "home" },
   welcome: { title: "Start a mod project", web: "start" },
   description: { title: "Describe the mod", web: "describe" },
   identity: { title: "Project identity", web: "details" },

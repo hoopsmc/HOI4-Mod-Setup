@@ -72,7 +72,8 @@ export function useAccountSync({ draft, preferences, removedProjectId, onRemote,
       const next = signedInId();
       // Another account's data never mixes with this one.
       if (accountId.current && next && next !== accountId.current) { offered.current = null; void sync.reset(); }
-      accountId.current = next;
+      // Kept through a sign-out, so the next person to sign in does not take over this account's copy.
+      if (next) accountId.current = next;
     });
     const offSync = sync.subscribe(() => {
       remote.current?.(sync.projects(), sync.preferences());

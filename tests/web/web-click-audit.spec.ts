@@ -15,6 +15,13 @@ import { fileURLToPath } from "node:url";
 import { Audit, chooseFolder, readTree, readZip, stubNetwork, writeRows } from "./audit-kit";
 import type { TreeFile } from "./audit-kit";
 
+/** The page opens on Home; the rail's first step leads into the setup these tests walk. */
+const leaveHome = (page: Page) => page.getByRole("button", { name: "Project", exact: true }).click();
+async function openSetup(page: Page): Promise<void> {
+  await page.goto("./");
+  await leaveHome(page);
+}
+
 // Firefox's content process crashes ("Page crashed") when a getByLabel locator is resolved
 // again after getByLabel(...).locator("option").evaluateAll(...) while the select sits
 // inside a <section aria-labelledby>. It needs no product code: a six-line page with that
@@ -41,7 +48,7 @@ async function begin(page: Page, context: BrowserContext, testInfo: TestInfo, sc
   const net = await stubNetwork(context);
   const width = page.viewportSize()!.width;
   const audit = new Audit(page, net, testInfo.project.name, width, scenario, OUT);
-  await page.goto("./");
+  await openSetup(page);
   await expect(heading(page, "Start a mod project")).toBeVisible();
   return audit;
 }
@@ -119,7 +126,7 @@ async function installedMod(browser: Browser, width: number, name: string, baseU
   const context = await browser.newContext({ baseURL, viewport: { width: 1296, height: 859 }, acceptDownloads: true, reducedMotion: "reduce" });
   const page = await context.newPage();
   const audit = new Audit(page, await stubNetwork(context), name, width, "make-installed", undefined);
-  await page.goto("./");
+  await openSetup(page);
   await toReview(audit);
   const download = page.waitForEvent("download");
   await button(page, "Download ZIP").click();
@@ -380,6 +387,7 @@ for (const width of WIDTHS) {
       expect(await prevented(), "typed work is guarded").toBe(true);
       await a.shot("describe-before-reload");
       await page.reload();
+      await leaveHome(page);
       await expect(heading(page, "Start a mod project")).toBeVisible();
       await expect(page.getByRole("button", { name: /Create new mod/ })).toHaveAttribute("aria-pressed", "false");
       expect(await prevented()).toBe(false);
@@ -426,7 +434,7 @@ for (const width of WIDTHS) {
 
       const files = await installedMod(browser, a.width, testInfo.project.name, String(testInfo.project.use.baseURL));
       const open = async () => {
-        await page.goto("./");
+        await openSetup(page);
         await expect(heading(page, "Start a mod project")).toBeVisible();
         await chooseFolder(page, "iron_dawn", files);
         await expect(heading(page, "Existing setup found")).toBeVisible(SLOW);

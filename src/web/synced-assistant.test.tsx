@@ -39,7 +39,7 @@ vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
 describe("web edition: the synced assistant", () => {
   it("switches the AI provider to the account's value and pushes nothing", async () => {
     const { controller, sync, puts } = await services({ preferences: { assistant: "claude" }, version: 3 });
-    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} /></AccountsProvider>);
+    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} atHome={false} /></AccountsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     await waitFor(() => expect(screen.getByLabelText("AI provider")).toHaveValue("claude"));
     await sync.sync();
@@ -48,7 +48,7 @@ describe("web edition: the synced assistant", () => {
 
   it("keeps a desktop-only provider out and the page's own choice in place", async () => {
     const { controller, sync, puts } = await services({ preferences: { assistant: "codex" }, version: 3 });
-    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} /></AccountsProvider>);
+    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} atHome={false} /></AccountsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     const before = (screen.getByLabelText("AI provider") as HTMLSelectElement).value;
     await sync.sync();
@@ -58,7 +58,7 @@ describe("web edition: the synced assistant", () => {
 
   it("sends a provider the person picks here", async () => {
     const { controller, sync, puts } = await services({ preferences: { assistant: "claude" }, version: 3 });
-    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} /></AccountsProvider>);
+    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} atHome={false} /></AccountsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     await waitFor(() => expect(screen.getByLabelText("AI provider")).toHaveValue("claude"));
     fireEvent.change(screen.getByLabelText("AI provider"), { target: { value: "gemini" } });

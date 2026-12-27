@@ -1,5 +1,6 @@
-// The desktop app's first screen: the mods it knows, what needs finishing, and
-// the videos and tool versions below. Navigation is the caller's job.
+// The first screen of both editions: the mods it knows, what needs finishing,
+// and the videos and tool versions below. Navigation is the caller's job. The
+// desktop app reads its own lists; the web edition passes a `source`.
 
 import { useCallback, useEffect, useState, type ReactNode, type Ref } from "react";
 import "./home.css";
@@ -33,7 +34,27 @@ function fixtureState(): FixtureState | undefined {
   return (new URLSearchParams(window.location.search).get("home") as FixtureState | null) ?? "mods";
 }
 
+/** Where Home's mods come from where there is no computer to list them from: the web edition. */
+export interface HomeSource {
+  /** Changes when the list should be read again. */
+  revision: string;
+  load: () => Promise<KnownProject[]>;
+  /** The list read last, shown at once while it is read again. */
+  last?: KnownProject[];
+  cover: (root: string) => string | null;
+  /** Takes the mod off this list only. */
+  forget: (root: string) => Promise<void>;
+  info: () => Promise<PackageInfo | undefined>;
+  /** What the list holds, for a screen reader. */
+  intro: string;
+  /** Where an unfinished setup stopped. */
+  stopped: (project: KnownProject) => string;
+}
+
 export interface HomePageProps {
+  source?: HomeSource;
+  /** Shown after the page, such as the website's footer. */
+  footer?: ReactNode;
   headingRef?: Ref<HTMLHeadingElement>;
   /** The setup package the wizard already loaded, if any. */
   manifest?: SourceManifestPreview;
@@ -51,16 +72,21 @@ export interface HomePageProps {
 /** What the journal of a stopped setup still allows, as the button that opens its recovery. */
 const RECOVERY_LABEL: Record<string, string> = { resume: "Continue setup", rollback: "Undo changes", discard_staging: "Start again" };
 
-function useProjects() {
-  const fixture = fixtureState();
+function useProjects(source?: HomeSource) {
+  const fixture = source ? undefined : fixtureState();
   const [state, setState] = useState<Projects>(() => {
     if (fixture === "loading") return { kind: "loading" };
     if (fixture === "error") return { kind: "error", message: "The list file could not be read." };
     if (fixture) return { kind: "list", projects: fixtureProjects(fixture) };
-    return lastProjects ? { kind: "list", projects: lastProjects } : { kind: "loading" };
+    const kept = source ? source.last : lastProjects;
+    return kept ? { kind: "list", projects: kept } : { kind: "loading" };
   });
   const load = useCallback(async () => {
     if (fixture) return;
+    if (source) {
+      setState({ kind: "list", projects: await source.load() });
+      return;
+    }
     const result = await knownProjects();
     if (result.value) {
       lastProjects = result.value;
@@ -68,23 +94,23 @@ function useProjects() {
     } else if (!lastProjects) {
       setState({ kind: "error", message: result.error ?? "The list could not be read." });
     }
-  }, [fixture]);
+  }, [fixture, source?.revision]);
   useEffect(() => { void load(); }, [load]);
   const retry = () => { setState({ kind: "loading" }); void load(); };
   return { state, retry, reload: load, drop: (root: string) => setState((current) => {
     if (current.kind !== "list") return current;
     const projects = current.projects.filter((project) => project.project_root !== root);
-    if (!fixture) lastProjects = projects;
+    if (!fixture && !source) lastProjects = projects;
     return { kind: "list", projects };
   }) };
 }
 
-function useCovers(projects: KnownProject[]) {
+function useCovers(projects: KnownProject[], source?: HomeSource) {
   const [, setVersion] = useState(0);
-  const fixture = fixtureState();
+  const fixture = source ? undefined : fixtureState();
   const roots = projects.filter((project) => project.state !== "missing").map((project) => project.project_root).join("\n");
   useEffect(() => {
-    if (fixture) return;
+    if (fixture || source) return;
     let active = true;
     void (async () => {
       // One at a time: a cover is a file read, and the list is already on screen.
@@ -98,14 +124,19 @@ function useCovers(projects: KnownProject[]) {
     })();
     return () => { active = false; };
   }, [roots, fixture]);
-  return (root: string) => fixture ? fixtureCover(root) : coverCache.get(root) ?? null;
+  return (root: string) => source ? source.cover(root) : fixture ? fixtureCover(root) : coverCache.get(root) ?? null;
 }
 
 /** The newest package: the wizard's, else this run's. Until one is loaded, the tools built into the app. */
-function usePackage(manifest?: SourceManifestPreview): PackageInfo | undefined {
-  const fixture = fixtureState();
+function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): PackageInfo | undefined {
+  const fixture = source ? undefined : fixtureState();
   const [info, setInfo] = useState<PackageInfo | undefined>(() => fixture ? FIXTURE_PACKAGE : loadedPackage);
   useEffect(() => {
+    if (source) {
+      let shown = true;
+      void source.info().then((value) => { if (shown && value) setInfo(value); });
+      return () => { shown = false; };
+    }
     if (fixture || !isTauriRuntime()) return;
     const keep = (value: PackageInfo) => { loadedPackage = value; setInfo(value); };
     const wizard = manifest?.source.mode === "latest" ? manifest : undefined;
@@ -124,11 +155,11 @@ function usePackage(manifest?: SourceManifestPreview): PackageInfo | undefined {
 
 interface RowState { busy?: "open" | "go"; message?: string; result?: AgentStartResult }
 
-export function HomePage({ headingRef, manifest, choices, placeholder, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
-  const { state, retry, drop } = useProjects();
+export function HomePage({ headingRef, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
+  const { state, retry, drop } = useProjects(source);
   const projects = state.kind === "list" ? state.projects : [];
-  const coverOf = useCovers(projects);
-  const info = usePackage(manifest);
+  const coverOf = useCovers(projects, source);
+  const info = usePackage(manifest, source);
   const [rows, setRows] = useState<Record<string, RowState>>({});
   const setRow = (root: string, row: RowState) => setRows((current) => ({ ...current, [root]: row }));
 
@@ -154,7 +185,9 @@ export function HomePage({ headingRef, manifest, choices, placeholder, onStart, 
     setRow(root, { message: problem });
   };
   const forget = async (project: KnownProject) => {
-    if (!fixtureState()) {
+    if (source) {
+      await source.forget(project.project_root);
+    } else if (!fixtureState()) {
       const result = await forgetProject(project.project_root);
       if (result.error) { setRow(project.project_root, { message: result.error }); return; }
     }
@@ -187,7 +220,7 @@ export function HomePage({ headingRef, manifest, choices, placeholder, onStart, 
     return <div className="mods-actions">
       {outdated && <button type="button" className="button secondary" disabled={Boolean(busy)} aria-label={`Update ${project.name}`} onClick={() => void go(project, () => onManage(project, "update"))}><Icon name="refresh" />Update</button>}
       {client && <button type="button" className={`button ${primary ? "primary" : "secondary mods-open"}`} disabled={Boolean(busy)} aria-busy={busy === "open" || undefined} aria-label={`Open in ${clientName(client, manifest)}: ${project.name}`} onClick={() => void open(project)}>Open in {clientName(client, manifest)}</button>}
-      <button type="button" className="button secondary" disabled={Boolean(busy)} aria-busy={busy === "go" || undefined} aria-label={`Manage ${project.name}`} onClick={() => void go(project, () => onManage(project, "pick"))}>Manage</button>
+      <button type="button" className={`button ${primary && !client ? "primary" : "secondary"}`} disabled={Boolean(busy)} aria-busy={busy === "go" || undefined} aria-label={`Manage ${project.name}`} onClick={() => void go(project, () => onManage(project, "pick"))}>Manage</button>
     </div>;
   };
 
@@ -216,7 +249,7 @@ export function HomePage({ headingRef, manifest, choices, placeholder, onStart, 
     <div className="mods-page">
       <header className="mods-head">
         <h1 id="screen-title" ref={headingRef} tabIndex={-1}>{empty ? "Start your first mod" : "Your mods"}</h1>
-        <p id="screen-supporting" className="visually-hidden">The mods set up on this computer.</p>
+        <p id="screen-supporting" className="visually-hidden">{source?.intro ?? "The mods set up on this computer."}</p>
         {!empty && <div className="mods-head-actions">
           <button type="button" className="button primary" onClick={() => onStart("new")}><Icon name="plus" />New mod</button>
           <button type="button" className="button secondary" onClick={() => onStart("existing")}>Import a mod</button>
@@ -239,10 +272,11 @@ export function HomePage({ headingRef, manifest, choices, placeholder, onStart, 
 
       {interrupted.map((project) => {
         const label = RECOVERY_LABEL[project.interrupted?.action ?? ""];
+        const stopped = source ? source.stopped(project) : stoppedLine(project.interrupted?.state ?? "");
         return <article key={project.project_root} className="mods-interrupted" aria-label={project.name}>
           <div className="mods-text">
             <h2 title={project.shown_path}>{project.name}</h2>
-            <p>{stoppedLine(project.interrupted?.state ?? "")}</p>
+            <p>{stopped}</p>
             {status(project)}
           </div>
           <div className="mods-actions">
@@ -269,6 +303,7 @@ export function HomePage({ headingRef, manifest, choices, placeholder, onStart, 
 
       <Learn info={info} />
     </div>
+    {footer}
   </div>;
 }
 
