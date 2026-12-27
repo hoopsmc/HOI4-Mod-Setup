@@ -31,7 +31,7 @@ describe("web edition: Continue on this computer", () => {
     const sync = new SyncEngine({ client: controller.client, store: new MemorySyncStore(), isSignedIn: () => controller.state.status === "signed-in" });
     await controller.start();
     await sync.init();
-    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} /></AccountsProvider>);
+    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} atHome={false} /></AccountsProvider>);
 
     fireEvent.click(screen.getByRole("button", { name: "me" }));
     fireEvent.click(await screen.findByRole("button", { name: "Continue Atlantis Rising on this computer" }));

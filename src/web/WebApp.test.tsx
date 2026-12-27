@@ -207,14 +207,14 @@ describe("web edition", () => {
   it("shows the ChaosX Bot chat launcher on the start screen", async () => {
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     expect(await screen.findByRole("button", { name: "Chat with ChaosX Bot" })).toBeInTheDocument();
   });
 
   it("needs a setup assistant before the setup starts", () => {
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     expect(screen.getByRole("button", { name: /Create new mod/ })).toHaveAttribute("aria-pressed", "true");
@@ -244,7 +244,7 @@ describe("web edition", () => {
       descriptionTurn: () => ({ headers: [["content-type", "application/json"]], body: { model: "claude-haiku-5-5" } }),
       descriptionReply: () => ({ description: "A thorough Balkans mod set in 1936." }),
     });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -267,7 +267,7 @@ describe("web edition", () => {
       descriptionTurn: () => ({ headers: [], body: {} }),
       descriptionReply: () => ({ error: "The draft attributes text to an AI tool" }),
     });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -282,7 +282,7 @@ describe("web edition", () => {
     const providerCalls = stubGitHub();
     const click = stubDownloads();
     const { client, calls } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
 
     // Every value comes from the assistant; the user only reviews.
@@ -338,7 +338,7 @@ describe("web edition", () => {
       scan: () => ({ findings: [], detected: [{ key: "display_name", value: "Demo Mod", reason: "descriptor" }, { key: "primary_namespace", value: "demo", reason: "events" }], descriptor: { name: "Demo Mod" }, stats: { files_indexed: 2, directories_indexed: 1, samples_read: 2, bytes_read: 10, excluded_entries: 0, coverage: "complete" }, issues: [] }),
       evidence: () => [{ reference: "profile.detected", path: "@scan/profile/detected", excerpt: "[]", excerpt_sha256: "0".repeat(64), confidence: 1 }],
     });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     expect(await screen.findByText("demo_mod")).toBeInTheDocument();
     expect(screen.getByText(/primary namespace/)).toBeInTheDocument();
@@ -387,7 +387,7 @@ describe("web edition", () => {
       scan: () => ({ findings: [{ id: "profile.structure", key: "project_structure", value: "Events and decisions", status: "accepted" }, { id: "descriptor.name", key: "mod_name", value: "Demo Mod", status: "accepted" }], detected: [], descriptor: { name: "Demo Mod" }, stats: null, issues: [] }),
       evidence: (args) => [{ reference: "descriptor.name", path: "descriptor.mod", excerpt: "Demo Mod", excerpt_sha256: "0".repeat(64), confidence: 1 }].filter((item) => !(args.excluded ?? []).includes(item.reference)),
     });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     await screen.findByText("demo_mod");
     fireEvent.click(screen.getByRole("checkbox", { name: /Mod name/ }));
@@ -414,7 +414,7 @@ describe("web edition", () => {
   it("repairs an existing setup without the assistant, using the recorded choices", async () => {
     stubGitHub();
     const { client, calls } = fakeCore({ scan: scanWithSetup });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     expect(await screen.findByRole("heading", { name: "Existing setup found" })).toBeInTheDocument();
     // Maintenance keeps the recorded identity and needs no API key.
@@ -437,7 +437,7 @@ describe("web edition", () => {
   it("removes a setup by listing untouched files for deletion", async () => {
     stubGitHub();
     const { client, calls } = fakeCore({ scan: scanWithSetup });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     await screen.findByRole("heading", { name: "Existing setup found" });
     fireEvent.click(screen.getByRole("radio", { name: /Remove the setup/ }));
@@ -455,7 +455,7 @@ describe("web edition", () => {
   it("leaves setups with desktop-only workflows to the desktop app, except removal", async () => {
     stubGitHub();
     const { client } = fakeCore({ scan: () => ({ ...scanWithSetup(), existing_setup: { ...existingSetup, desktop_only: "This setup uses the 3D models workflow, which only the desktop app can maintain." } }) });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     await screen.findByRole("heading", { name: "Existing setup found" });
     expect(screen.getByText(/only the desktop app can maintain/)).toBeInTheDocument();
@@ -471,7 +471,7 @@ describe("web edition", () => {
       export: () => [{ path: "CLAUDE.md", component_id: "core.claude.instructions", action: "conflict", incoming_sha256: "b".repeat(64), local_sha256: "c".repeat(64), size: 2, mergeable: true }],
       compare: (args) => ({ path: args.path, incoming: "incoming text", local: "my text", base: "base text", merged: "merged text", binary: false }),
     });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     await screen.findByRole("heading", { name: "Existing setup found" });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -497,7 +497,7 @@ describe("web edition", () => {
   async function existingToReview(overrides: Parameters<typeof fakeCore>[0]) {
     stubGitHub();
     const core = fakeCore({ evidence: () => [{ reference: "profile.detected", path: "@scan/profile/detected", excerpt: "[]", excerpt_sha256: "0".repeat(64), confidence: 1 }], ...overrides });
-    const rendered = render(<WebApp client={core.client} />);
+    const rendered = render(<WebApp client={core.client} atHome={false} />);
     pickFolder(rendered.container);
     await screen.findByText("demo_mod");
     chooseAssistant();
@@ -560,7 +560,7 @@ describe("web edition", () => {
       export: () => [{ ...entry("CLAUDE.md", "core.claude.instructions", "conflict"), mergeable: true }],
       merge: () => { throw new Error("merge error: non-overlapping line merge could not be proven safe"); },
     });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     await screen.findByRole("heading", { name: "Existing setup found" });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -575,7 +575,7 @@ describe("web edition", () => {
   it("names the file that could not be read when a folder is imported", async () => {
     stubGitHub();
     const { client } = fakeCore();
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     const file = new File(["x"], "locked.txt");
     Object.defineProperty(file, "webkitRelativePath", { value: "demo_mod/common/locked.txt" });
     Object.defineProperty(file, "arrayBuffer", { value: () => Promise.reject(new Error("The requested file could not be read.")) });
@@ -586,12 +586,12 @@ describe("web edition", () => {
   it("says when the dropped folder has no descriptor.mod", async () => {
     stubGitHub();
     const { client } = fakeCore({ scan: () => ({ findings: [], detected: [], descriptor: null, stats: null, issues: [] }) });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     expect(await screen.findByRole("heading", { name: /descriptor.mod could not be read/ })).toBeInTheDocument();
     expect(screen.getByText(/The setup offers a new one/)).toBeInTheDocument();
     cleanup();
-    const other = render(<WebApp client={fakeCore({ scan: () => ({ findings: [], detected: [], descriptor: null, stats: null, issues: [] }) }).client} />);
+    const other = render(<WebApp client={fakeCore({ scan: () => ({ findings: [], detected: [], descriptor: null, stats: null, issues: [] }) }).client} atHome={false} />);
     const file = new File(["x"], "events.txt");
     Object.defineProperty(file, "webkitRelativePath", { value: "mods/events/events.txt" });
     fireEvent.change(folderInput(other.container), { target: { files: [file] } });
@@ -601,7 +601,7 @@ describe("web edition", () => {
   it("warns before a reload discards work in progress, and not otherwise", async () => {
     stubGitHub();
     const { client } = fakeCore();
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     const leave = () => {
       const event = new Event("beforeunload", { cancelable: true });
       window.dispatchEvent(event);
@@ -630,7 +630,7 @@ describe("web edition", () => {
   it("chooses image, portrait, and live-testing integrations", async () => {
     stubGitHub();
     const { client, calls } = fakeCore({ preview: () => integrationsPreview });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "Choose what to install" });
@@ -661,7 +661,7 @@ describe("web edition", () => {
     stubGitHub();
     const recorded = { ...existingSetup, live_testing: { provider: RETIRED_LIVE_PROVIDER, ...RETIRED_LIVE_KEYS } };
     const { client, calls } = fakeCore({ scan: () => ({ ...scanWithSetup(), existing_setup: recorded }) });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     expect(await screen.findByRole("heading", { name: "Existing setup found" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: /^Repair/ }));
@@ -675,7 +675,7 @@ describe("web edition", () => {
     stubGitHub();
     const comfy: SourcePreview = integrationsPreview;
     const { client, calls } = fakeCore({ preview: () => comfy });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "Choose what to install" });
@@ -690,7 +690,7 @@ describe("web edition", () => {
   it("asks again without overriding what the user changed", async () => {
     const providerCalls = stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.change(screen.getByLabelText(/Mod ID/), { target: { value: "my_id" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask Claude again" }));
@@ -703,7 +703,7 @@ describe("web edition", () => {
   it("keeps the user on the step when the assistant refuses the key", async () => {
     stubGitHub(() => new Response("{}", { status: 401 }));
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant("wrong-key");
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -722,7 +722,7 @@ describe("web edition", () => {
     let respond!: (response: Response) => void;
     const providerCalls = stubGitHub(() => new Promise<Response>((resolve) => { respond = resolve; }));
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     expect(byHand()).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     expect(byHand()).toBeNull();
@@ -753,7 +753,7 @@ describe("web edition", () => {
     const providerCalls = stubGitHub(() => new Response("{}", { status: 429 }));
     stubDownloads();
     const { client, calls } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -784,7 +784,7 @@ describe("web edition", () => {
     stubDownloads();
     let findings: ReturnType<typeof scanned> = [];
     const { client, calls } = fakeCore({ evidence: () => findings });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     expect(await screen.findByText("demo_mod")).toBeInTheDocument();
     chooseAssistant();
@@ -822,7 +822,7 @@ describe("web edition", () => {
         { path: "CLAUDE.md", component_id: "core", action: "conflict", incoming_sha256: "b".repeat(64), local_sha256: "c".repeat(64), size: 2 },
       ],
     });
-    const { container } = render(<WebApp client={client} />);
+    const { container } = render(<WebApp client={client} atHome={false} />);
     pickFolder(container);
     expect(await screen.findByText("demo_mod")).toBeInTheDocument();
     chooseAssistant();
@@ -849,7 +849,7 @@ describe("web edition", () => {
   it("says what to do when the assistant is rate limited, and leads back to the choice", async () => {
     stubGitHub(() => new Response("{}", { status: 429 }));
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
@@ -871,7 +871,7 @@ describe("web edition", () => {
   it("shows a core error and keeps the user on the same step", async () => {
     stubGitHub();
     const { client } = fakeCore({ download: () => { throw new Error("SHA-256 mismatch for AGENTS.md"); } });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: "Download and review" }));
@@ -887,7 +887,7 @@ describe("web edition", () => {
     delete prototype.webkitdirectory;
     try {
       const { client } = fakeCore();
-      render(<WebApp client={client} />);
+      render(<WebApp client={client} atHome={false} />);
       fireEvent.click(screen.getByRole("button", { name: /Import existing mod/ }));
       expect(screen.queryByText("Choose folder")).toBeNull();
       expect(screen.getByText(/This browser cannot open a folder/)).toBeInTheDocument();
@@ -900,7 +900,7 @@ describe("web edition", () => {
     if (!FREE_PROVIDER) return;
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     // The relay picks the model, so its fixed route ID is never shown.
     expect(screen.getByText("Best free model, chosen for you")).toBeInTheDocument();
@@ -916,7 +916,7 @@ describe("web edition, audit fixes", () => {
     stubGitHub();
     let attempts = 0;
     const { client } = fakeCore({ download: () => { attempts += 1; if (attempts === 1) throw new Error("GitHub stopped answering."); return 1; } });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: "Download and review" }));
@@ -938,7 +938,7 @@ describe("web edition, audit fixes", () => {
       return new Response("{}", { status: 200 });
     }));
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.change(screen.getByLabelText("Mod name"), { target: { value: "Iron Dawn" } });
@@ -952,7 +952,7 @@ describe("web edition, audit fixes", () => {
   it("drops an error when the user leaves the step it belongs to", async () => {
     stubGitHub();
     const { client } = fakeCore({ download: () => { throw new Error("SHA-256 mismatch for AGENTS.md"); } });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: "Download and review" }));
@@ -966,7 +966,7 @@ describe("web edition, audit fixes", () => {
   it("names the steps as the desktop does, keeps their number fixed, and marks the current one", async () => {
     stubGitHub();
     const { client } = fakeCore({ preview: () => integrationsPreview });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     const names = () => steps().map((item) => item.textContent?.replace(/^[0-9✓]+/, "").replace(" (done)", ""));
     expect(names()).toEqual(["Project", "Components", "Workflows", "Install", "Ready"]);
     // Home is the start, not a step.
@@ -989,7 +989,7 @@ describe("web edition, audit fixes", () => {
   it("ends the page with the source and privacy rows, a labelled request list, and no Help strip", () => {
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     const info = screen.getByRole("region", { name: "About this page" });
     expect(info.parentElement?.lastElementChild).toBe(info);
     expect(within(info).getByText("Source")).toBeInTheDocument();
@@ -1010,7 +1010,7 @@ describe("web edition, audit fixes", () => {
     expect(screen.queryByText(/What this page sent \(/)).toBeNull();
     expect(within(info).queryByRole("link", { name: /hoi4factory\.app/ })).toBeNull();
     // Outside the website build there is no site footer.
-    expect(document.querySelector("footer.hf-site-footer")).toBeNull();
+    expect(document.querySelector(".hf-site-footer")).toBeNull();
   });
 
   it("ends with the website's own footer on hoi4factory.app/setup/, and renders nothing after it", () => {
@@ -1018,18 +1018,20 @@ describe("web edition, audit fixes", () => {
     try {
       stubGitHub();
       const { client } = fakeCore();
-      render(<WebApp client={client} />);
-      const footer = document.querySelector("footer.hf-site-footer") as HTMLElement;
-      expect(footer).not.toBeNull();
+      render(<WebApp client={client} atHome={false} />);
+      const host = document.querySelector(".hf-site-footer") as HTMLElement;
+      expect(host).not.toBeNull();
+      // The footer is drawn in a shadow root (parts/siteChrome.tsx).
+      const footer = host.shadowRoot!.querySelector("footer.site") as HTMLElement;
       // The last element of the scrolling content, right after the page's own rows.
-      expect(footer.parentElement?.classList.contains("content-scroll")).toBe(true);
-      expect(footer.nextElementSibling).toBeNull();
-      expect(footer.previousElementSibling).toBe(screen.getByRole("region", { name: "About this page" }));
+      expect(host.parentElement?.classList.contains("content-scroll")).toBe(true);
+      expect(host.nextElementSibling).toBeNull();
+      expect(host.previousElementSibling).toBe(screen.getByRole("region", { name: "About this page" }));
       const nav = within(footer).getByRole("navigation", { name: "Footer" });
       expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(expect.arrayContaining(["Docs", "Releases", "Showcase", "Community", "Discord (opens in a new tab)", "Sign in"]));
       for (const a of footer.querySelectorAll("a")) expect(a.getAttribute("href")).toMatch(/^(https:\/\/|mailto:)/);
       // No link appears twice between the page's rows and the footer.
-      const bottom = [...document.querySelectorAll(".web-page-info a, footer.hf-site-footer a")].map((a) => a.getAttribute("href"));
+      const bottom = [...document.querySelectorAll(".web-page-info a"), ...footer.querySelectorAll("a")].map((a) => a.getAttribute("href"));
       expect(new Set(bottom).size).toBe(bottom.length);
     } finally {
       vi.unstubAllEnvs();
@@ -1039,7 +1041,7 @@ describe("web edition, audit fixes", () => {
   it("links the third-party licence texts from the rail and from the page's source row, as the desktop sidebar does", () => {
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     const links = screen.getAllByRole("link", { name: /^Third-party licences/ });
     expect(links.length).toBe(2);
     for (const link of links) expect(link).toHaveAttribute("href", expect.stringContaining("THIRD_PARTY_LICENSES.txt"));
@@ -1049,7 +1051,7 @@ describe("web edition, audit fixes", () => {
   it("picks coding clients as checkbox cards, keeps one ticked and asks for the main one only with two", async () => {
     stubGitHub();
     const { client, calls } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByRole("heading", { name: "Choose what to install" })).toBeInTheDocument();
@@ -1073,7 +1075,7 @@ describe("web edition, audit fixes", () => {
     stubGitHub();
     const many = ["claude_code", "codex", "cursor", "qoder", "opencode", "github_copilot", "gemini_cli", "antigravity"].map((id, index) => ({ id, display_name: `Client ${id}`, description: null, default_primary: index === 0 }));
     const { client } = fakeCore({ preview: () => ({ ...preview, coding_environments: many }) });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "Choose what to install" });
@@ -1106,7 +1108,7 @@ describe("web edition, audit fixes", () => {
         { path: "events/super.txt", component_id: "workflow.super_events", action: "create", incoming_sha256: "b".repeat(64), local_sha256: null, size: 100 },
       ],
     });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: "Download and review" }));
@@ -1127,7 +1129,7 @@ describe("web edition, audit fixes", () => {
   it("shows and hides the API key on request", async () => {
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant("sk-ant-secret");
     const field = screen.getByLabelText("API key");
@@ -1191,7 +1193,7 @@ describe("web edition, audit fixes", () => {
   it("keeps Continue off, and says why, when a source version is chosen without its commit or release", () => {
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant();
     expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
@@ -1248,7 +1250,7 @@ describe("web edition: Setup defaults from the account", () => {
     stubGitHub();
     const { controller, sync } = await deviceB({ coding_client: "codex", extra_clients: ["claude_code"], workflows: ["workflow.super_events"], imagegen_route: "openai", portraits_route: "runpod" });
     const { client, calls } = fakeCore({ preview: () => integrationsPreview, ...withoutRecommendation });
-    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={client} /></AccountsProvider>);
+    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={client} atHome={false} /></AccountsProvider>);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "Choose what to install" });
@@ -1288,7 +1290,7 @@ describe("web edition: Setup defaults from the account", () => {
   it("signed out, the same flow starts from its own defaults and shows no line", async () => {
     stubGitHub();
     const { client } = fakeCore({ preview: () => integrationsPreview, ...withoutRecommendation });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "Choose what to install" });
@@ -1314,7 +1316,7 @@ describe("web edition, waiting for the assistant", () => {
   it("counts the seconds, changes its line and cancels the request without losing an entry", async () => {
     const providerCalls = stubGitHub(silent);
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     let clock = Date.now();
     vi.spyOn(Date, "now").mockImplementation(() => clock);
     await askAbout("Iron Dawn", "Balkan nations rise.");
@@ -1337,7 +1339,7 @@ describe("web edition, waiting for the assistant", () => {
   it("lets the user fill in the details instead of waiting", async () => {
     const providerCalls = stubGitHub(silent);
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await askAbout("Iron Dawn", "Balkan nations rise.");
     await waitFor(() => expect(providerCalls).toHaveLength(1));
     fireEvent.click(screen.getByRole("button", { name: "Fill in the details myself" }));
@@ -1351,7 +1353,7 @@ describe("web edition, waiting for the assistant", () => {
     if (!FREE_PROVIDER) return;
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText("The free model fills in the ID, namespace, prefix, tags, and starter folders from this.")).toBeInTheDocument();
@@ -1361,7 +1363,7 @@ describe("web edition, waiting for the assistant", () => {
   it("marks a filled field with the word Suggested only", async () => {
     stubGitHub();
     const { client } = fakeCore();
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     await describeNewMod();
     expect(screen.getAllByText("· Suggested").length).toBeGreaterThan(0);
     expect(screen.queryByText(/Suggested by/)).not.toBeInTheDocument();

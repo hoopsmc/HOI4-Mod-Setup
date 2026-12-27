@@ -5,7 +5,7 @@
 // localStorage writes.
 
 import { AccountsClient, type Account, type ApiError, type ApiResult, type ProfileChange, type SignInResult } from "./client";
-import { ServerConfig } from "./config";
+import { DEFAULT_SERVER_URL, ServerConfig } from "./config";
 import { isTauriRuntime } from "../lib/tauri";
 
 export interface SessionStore {
@@ -117,7 +117,14 @@ export type AuthState =
 
 export type Listener = () => void;
 
+/** The website whose session cookie this page shares: the web edition at hoi4factory.app/setup/. The account server allows its origin with credentials. */
+export const SITE_ORIGIN = "https://hoi4factory.app";
+
 export interface ControllerOptions {
+  /** The address of the page, for tests. */
+  pageOrigin?: string;
+  /** Called when the person signed out on the website, not here. */
+  onSignedOutElsewhere?: () => void;
   store: SessionStore;
   config?: ServerConfig;
   fetchImpl?: typeof fetch;
@@ -131,11 +138,20 @@ export class AccountController {
   private current: AuthState = { status: "loading" };
   private listeners = new Set<Listener>();
   private readonly store: SessionStore;
+  private readonly pageOrigin: string | undefined;
+  private readonly onSignedOutElsewhere: (() => void) | undefined;
 
   constructor(options: ControllerOptions) {
     this.store = options.store;
     this.config = options.config ?? new ServerConfig();
-    this.client = new AccountsClient({ config: this.config, getToken: () => this.token, fetchImpl: options.fetchImpl });
+    this.pageOrigin = options.pageOrigin ?? (isTauriRuntime() ? undefined : globalThis.location?.origin);
+    this.onSignedOutElsewhere = options.onSignedOutElsewhere;
+    this.client = new AccountsClient({ config: this.config, getToken: () => this.token, cookie: () => this.cookieSession, fetchImpl: options.fetchImpl });
+  }
+
+  /** On hoi4factory.app the sign-in is the website's cookie and no token is kept here. Only with the public account server. */
+  get cookieSession(): boolean {
+    return this.pageOrigin === SITE_ORIGIN && this.config.url === DEFAULT_SERVER_URL;
   }
 
   get state(): AuthState { return this.current; }
@@ -154,11 +170,38 @@ export class AccountController {
     const savedUrl = await this.store.loadServerUrl();
     if (savedUrl) this.config.setOverride(savedUrl);
     this.token = await this.store.loadToken();
+    if (this.cookieSession) {
+      const site = await this.client.cookieAccount();
+      if (site.ok) { await this.dropToken(); this.set({ status: "signed-in", account: site.value }); return; }
+      // A sign-in this page kept before it shared the website's keeps working until the website has one.
+    }
     if (!this.token) { this.set({ status: "signed-out" }); return; }
     const me = await this.client.me();
     if (me.ok) this.set({ status: "signed-in", account: me.value });
     else if (me.error.kind === "unauthenticated") await this.forget();
     else this.set({ status: "signed-in", account: { id: "", email: "", email_verified: false } });
+  }
+
+  /** The website's cookie has a session, so an older token of this page is ended and forgotten. */
+  private async dropToken(): Promise<void> {
+    const token = this.token;
+    if (!token) return;
+    this.token = null;
+    await this.store.clearToken();
+    await this.client.endToken(token);
+  }
+
+  /** Follows a sign-in or sign-out made on the website. Called when this tab is looked at again. */
+  async recheck(): Promise<void> {
+    if (!this.cookieSession || this.current.status === "loading") return;
+    const site = await this.client.cookieAccount();
+    if (site.ok) {
+      await this.dropToken();
+      if (this.current.status !== "signed-in" || JSON.stringify(this.current.account) !== JSON.stringify(site.value)) this.set({ status: "signed-in", account: site.value });
+    } else if (site.error.kind === "unauthenticated" && !this.token && this.current.status === "signed-in") {
+      this.onSignedOutElsewhere?.();
+      await this.forget();
+    }
   }
 
   async setServerUrl(value: string | null): Promise<boolean> {
@@ -169,6 +212,11 @@ export class AccountController {
 
   private async adopt(result: ApiResult<SignInResult>): Promise<ApiResult<SignInResult>> {
     if (!result.ok) return result;
+    if (this.cookieSession) {
+      await this.dropToken();
+      this.set({ status: "signed-in", account: result.value.account });
+      return result;
+    }
     if (!result.value.sessionToken) {
       return { ok: false, error: { kind: "server", status: 200, code: "no_session_token", message: "The account server did not return a sign-in for this app." } };
     }
@@ -185,7 +233,7 @@ export class AccountController {
 
   /** Signs out here even when the server cannot be reached. */
   async signOut(): Promise<void> {
-    if (this.token) await this.client.signOut();
+    if (this.token || this.cookieSession) await this.client.signOut();
     await this.forget();
   }
 

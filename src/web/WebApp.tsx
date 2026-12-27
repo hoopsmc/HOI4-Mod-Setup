@@ -17,6 +17,9 @@ import { signInWithOpenRouter } from "./openrouter";
 import DescriptionWand from "../DescriptionWand";
 import { DISCORD, FREE_MODEL_NOTE, SCREEN_COPY, WELCOME_CHOICES } from "../ui/copy";
 import { StartCards, TutorialCard, HomeCard } from "../ui/home";
+import { HomePage } from "../ui/home/HomePage";
+import { useHomeSource } from "./home-source";
+import { rememberMod, type WebMod } from "./home-store";
 import { ClientCheckboxCard, StepRail, stepSummary } from "../ui/layout";
 import { clientInstallPage, mcpSupportNote } from "../ui/clients";
 import type { CodingEnvironmentId } from "../types";
@@ -177,7 +180,7 @@ async function webDiagnostics(): Promise<string> {
 /** How many coding clients the list shows before 'Show more'. */
 const CLIENTS_SHOWN_FIRST = 5;
 
-export default function WebApp({ client: providedClient }: { client?: CoreClient }) {
+export default function WebApp({ client: providedClient, atHome = true }: { client?: CoreClient; /** False opens on the first setup step, for tests of the wizard. */ atHome?: boolean }) {
   const clientRef = useRef<CoreClient | null>(providedClient ?? null);
   const client = useCallback((): CoreClient => {
     clientRef.current ??= startCoreWorker();
@@ -196,6 +199,8 @@ export default function WebApp({ client: providedClient }: { client?: CoreClient
   const [allClientsShown, setAllClientsShown] = useState(false);
   // A link from an account mail (?reset_token= or ?verify_token=), read once on load.
   const [mailLink] = useState(() => takeMailLink());
+  // Home is the start page. A link from a mail opens the setup, where its answer is shown.
+  const [home, setHome] = useState(() => atHome && !mailLink);
   const [mailNotice, setMailNotice] = useState<{ tone: "success" | "error"; heading: string; body?: string } | null>(null);
   const accountServices = useMaybeAccountServices();
   const verifying = useRef(false);
@@ -573,6 +578,7 @@ export default function WebApp({ client: providedClient }: { client?: CoreClient
   const continueRef = useRef<ProjectDraft | null>(null);
   const continueOnThisComputer = (project: ProjectDraft) => {
     continueRef.current = project;
+    setHome(false);
     setStep("start");
     setError(null);
     setMailNotice({ tone: "success", heading: `Continuing ${project.name || project.id}`, body: `Choose or drop this computer's folder for the mod${project.git_remote ? ` (clone it from its remote first if it is not here yet)` : ""}. Setup reads the files and shows every change before anything is written. Your earlier choices are only suggestions.` });
@@ -1221,6 +1227,63 @@ export default function WebApp({ client: providedClient }: { client?: CoreClient
       ? ["start", "details", "components", ...(hasIntegrations ? ["integrations" as Step] : []), "review", "done"]
       : ["start", ...(byHand ? [] : ["describe" as Step]), "details", "components", ...(hasIntegrations ? ["integrations" as Step] : []), "review", "done"];
   const stepIndex = steps.indexOf(step);
+  // What Home lists of this mod: kept in this browser from the moment it has a name of its own.
+  const homeKind = kind === "existing" ? "existing" : "new";
+  const homeMod: WebMod | null = PROJECT_ID.test(identity.projectId) && (folder || kind === "new") ? {
+    id: identity.projectId,
+    name: identity.displayName.trim() || identity.projectId,
+    folder: folder?.name ?? "",
+    kind: homeKind,
+    step,
+    completed: step === "done" || maintaining,
+    at: "",
+    config: webAccountConfig(),
+    ...(homeKind === "new" ? { identity: { ...identity }, brief } : {}),
+  } : null;
+  const homeModKey = homeMod ? JSON.stringify(homeMod) : "";
+  const removed = step === "done" && maintenance === "remove";
+  useEffect(() => {
+    if (homeMod && !removed) void rememberMod({ ...homeMod, at: new Date().toISOString() });
+    // homeModKey stands for the record's content.
+  }, [homeModKey, removed]);
+  const { source: homeSource, mod: knownMod } = useHomeSource(home);
+  const startFromHome = (mode: "new" | "existing") => {
+    setHome(false);
+    // A half filled start of the same kind is kept; a finished one gives way to a clean one.
+    if (step === "done") {
+      startOver();
+      setKind(mode);
+    } else {
+      setStep("start");
+      chooseKind(mode);
+    }
+  };
+  /** Takes a mod of the list up again. The one still open in this page is simply shown. */
+  const resume = (id: string, managing: boolean) => {
+    setHome(false);
+    if (identity.projectId === id && step !== "done") return;
+    const mod = knownMod(id);
+    if (!mod) return;
+    startOver();
+    if (mod.kind === "existing" || managing) {
+      // A browser keeps no folder, so it is chosen again; the choices kept come back with it.
+      setKind("existing");
+      continueOnThisComputer({ id: mod.id, name: mod.name, mod_folder: mod.folder, git_remote: null, config: mod.config, preferences: {} });
+      setMailNotice({ tone: "success", heading: `${managing ? "Manage" : "Continue"} ${mod.name}`, body: `Choose or drop the folder ${mod.folder || "of this mod"}. A browser does not keep it. Setup reads the files and shows every change before anything is written.` });
+      return;
+    }
+    const config = mod.config;
+    const names = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+    setKind("new");
+    setIdentity((current) => ({ ...current, ...(mod.identity as Partial<Identity> | undefined) }));
+    setBrief(mod.brief ?? "");
+    setByHand(true);
+    if (typeof config.primaryCodingEnvironment === "string") setPrimary(config.primaryCodingEnvironment);
+    setAdditional(new Set(names(config.additionalCodingEnvironments)));
+    setOptional(new Set(names(config.selectedComponents)));
+    setStep("details");
+  };
+
   const rail = webRail({ step, kind, maintenance: maintaining ? maintenance : null, hasIntegrations });
   const eyebrow = rail.items[rail.active]?.label ?? "";
   const previous = stepIndex > 0 ? steps[stepIndex - 1] : null;
@@ -1271,7 +1334,7 @@ export default function WebApp({ client: providedClient }: { client?: CoreClient
     setStep(target);
   };
   // Enter continues, Alt+Left/Right (Cmd+[ and Cmd+] on a Mac) go back and forward to a step already visited.
-  useWizardKeys(!helpOpen, () => {
+  useWizardKeys(!helpOpen && !home, () => {
     const target = reach[0];
     if (!target || busy !== null) return false;
     goTo(target);
@@ -1339,9 +1402,12 @@ export default function WebApp({ client: providedClient }: { client?: CoreClient
       {helpOpen && <HelpPage onBack={() => setHelpOpen(false)} diagnostics={<CopyDiagnosticsButton read={webDiagnostics} />} />}
       <ChaosXChatEmbed onSignIn={() => setAccountOpenRequest((n) => n + 1)} getContext={() => ({ page: `step:${step}`, project_id: accountDraft?.id, app_version: packageInfo.version, os: "web", last_error: supportErrors.current[supportErrors.current.length - 1]?.signature })} />
       <div className="workspace">
-        <StepRail heading={rail.manage ? "MANAGE" : "SETUP"} label={rail.manage ? "Maintenance steps" : "Setup steps"} items={rail.items} active={rail.active} pages={webRailPages({ rail, steps, step, kind, reach, locked: busy !== null })} onPage={(target) => goTo(target as WebStep)}
-          reachable={(index) => Boolean(railTargets[index])} reason={railReason} onSelect={rail.manage ? undefined : (index) => { const target = railTargets[index]; if (target) goTo(target); }}
-          summary={<p className="web-step-summary" aria-hidden="true">{stepSummary(rail.items, rail.active)}</p>}
+        <StepRail home={{ active: home, reason: busy !== null ? "Available when the current step finishes." : undefined, onOpen: () => { setError(null); setHome(true); } }}
+          heading={rail.manage ? "MANAGE" : "SETUP"} label={rail.manage ? "Maintenance steps" : "Setup steps"} items={rail.items} active={home ? -1 : rail.active} pages={home ? [] : webRailPages({ rail, steps, step, kind, reach, locked: busy !== null })} onPage={(target) => goTo(target as WebStep)}
+          // From Home the first step and the step left open lead back into the setup.
+          reachable={(index) => home ? index === Math.max(rail.active, 0) || Boolean(railTargets[index]) : Boolean(railTargets[index])} reason={railReason}
+          onSelect={home ? (index) => { setHome(false); const target = railTargets[index]; if (target && index !== Math.max(rail.active, 0)) goTo(target); } : rail.manage ? undefined : (index) => { const target = railTargets[index]; if (target) goTo(target); }}
+          summary={home ? undefined : <p className="web-step-summary" aria-hidden="true">{stepSummary(rail.items, rail.active)}</p>}
           footer={<div className="web-rail-footer" ref={railRef}>
           {embedded && <button type="button" className="rail-link rail-help" onClick={() => setHelpOpen(true)}><CommunityIcon id="help" />Help</button>}
           {embedded && <DesktopOnlyNote className="rail-desktop">Setup is also a desktop app.</DesktopOnlyNote>}
@@ -1353,6 +1419,12 @@ export default function WebApp({ client: providedClient }: { client?: CoreClient
           <a className="rail-link rail-licences external-link" href={THIRD_PARTY_LICENSES_URL} target="_blank" rel="noreferrer noopener"><Icon name="file" />Third-party licences<span className="visually-hidden"> (opens in a new tab)</span></a>
         </div>} />
         <main className="main-viewport">
+          {home ? <HomePage headingRef={headingRef} source={homeSource} choices={WELCOME_CHOICES} placeholder={`${import.meta.env.BASE_URL}icon.png`}
+            onStart={startFromHome}
+            onContinue={async (project) => { resume(project.project_root, false); return undefined; }}
+            onManage={async (project) => { resume(project.project_root, true); return undefined; }}
+            onSetUpAgain={(project) => resume(project.project_root, true)}
+            footer={embedded ? <SiteFooter onSignIn={() => setAccountOpenRequest((n) => n + 1)} /> : undefined} /> : <>
           <div className="content-scroll">
             {mailNotice && <Banner tone={mailNotice.tone} announce={mailNotice.tone === "error" ? "alert" : "status"} className="web-mail-banner" heading={mailNotice.heading} actions={[{ label: "Dismiss", onClick: () => setMailNotice(null) }]}>
               {mailNotice.body && <p>{mailNotice.body}</p>}
@@ -1748,6 +1820,7 @@ export default function WebApp({ client: providedClient }: { client?: CoreClient
             </div>
           </footer>
           </div>
+          </>}
         </main>
       </div>
     </div>

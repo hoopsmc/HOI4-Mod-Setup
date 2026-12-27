@@ -91,6 +91,8 @@ export interface SignInResult {
 export interface ClientOptions {
   config: Pick<ServerConfig, "url">;
   getToken: () => string | null;
+  /** True where the session is the website's cookie (hoi4factory.app/setup/): every call sends it, and sign-in asks for no token. */
+  cookie?: () => boolean;
   fetchImpl?: typeof fetch;
 }
 
@@ -118,7 +120,9 @@ export class AccountsClient {
     this.fetchImpl = options.fetchImpl ?? ((...args) => fetch(...args));
   }
 
-  private async call<T>(method: string, path: string, body?: unknown, parse: (json: unknown) => T = (json) => json as T, auth = true): Promise<ApiResult<T>> {
+  private get cookie(): boolean { return this.options.cookie?.() === true; }
+
+  private async call<T>(method: string, path: string, body?: unknown, parse: (json: unknown) => T = (json) => json as T, auth = true, bearer = true): Promise<ApiResult<T>> {
     const base = this.options.config.url;
     if (!base) return { ok: false, error: { kind: "network", status: 0, code: "not_configured", message: "No account server is set up in this build." } };
     const headers: Record<string, string> = { Accept: "application/json" };
@@ -126,10 +130,10 @@ export class AccountsClient {
     const raw = typeof Blob !== "undefined" && body instanceof Blob;
     if (body !== undefined) headers["Content-Type"] = raw ? (body as Blob).type || "application/octet-stream" : "application/json";
     const token = this.options.getToken();
-    if (auth && token) headers.Authorization = `Bearer ${token}`;
+    if (auth && bearer && token) headers.Authorization = `Bearer ${token}`;
     let response: Response;
     try {
-      response = await this.fetchImpl(`${base}${API_PREFIX}${path}`, { method, headers, body: body === undefined ? undefined : raw ? body as Blob : JSON.stringify(body) });
+      response = await this.fetchImpl(`${base}${API_PREFIX}${path}`, { method, headers, body: body === undefined ? undefined : raw ? body as Blob : JSON.stringify(body), ...(this.cookie ? { credentials: "include" as const } : {}) });
     } catch {
       return { ok: false, error: { kind: "network", status: 0, code: "network", message: NETWORK_MESSAGE } };
     }
@@ -155,10 +159,10 @@ export class AccountsClient {
     return { status: result.error.status, json: { error: { code: result.error.code, message: result.error.message } } };
   }
   signUp(email: string, password: string, displayName?: string): Promise<ApiResult<SignInResult>> {
-    return this.call("POST", "/auth/signup", { email, password, session_token: true, ...(displayName ? { display_name: displayName } : {}) }, toSignIn, false);
+    return this.call("POST", "/auth/signup", { email, password, session_token: !this.cookie, ...(displayName ? { display_name: displayName } : {}) }, toSignIn, false);
   }
   signIn(email: string, password: string): Promise<ApiResult<SignInResult>> {
-    return this.call("POST", "/auth/signin", { email, password, session_token: true }, toSignIn, false);
+    return this.call("POST", "/auth/signin", { email, password, session_token: !this.cookie }, toSignIn, false);
   }
   /** Starts a Discord, Google or GitHub sign-in that comes back to `redirectUri`. Answers the provider's page. */
   startSocial(provider: string, redirectUri: string, codeChallenge: string): Promise<ApiResult<string>> {
@@ -169,7 +173,7 @@ export class AccountsClient {
   }
   /** Redeems the hand-over code of a provider sign-in with its verifier. The answer is the one sign-in gives. */
   redeemHandoff(handoff: string, codeVerifier: string): Promise<ApiResult<SignInResult>> {
-    return this.call("POST", "/auth/handoff", { handoff, code_verifier: codeVerifier, session_token: true }, toSignIn, false);
+    return this.call("POST", "/auth/handoff", { handoff, code_verifier: codeVerifier, session_token: !this.cookie }, toSignIn, false);
   }
   signOut(): Promise<ApiResult<null>> {
     return this.call("POST", "/auth/signout", undefined, () => null);
@@ -188,6 +192,16 @@ export class AccountsClient {
   me(): Promise<ApiResult<Account>> {
     return this.call("GET", "/auth/me", undefined, (json) => (json as { account: Account }).account);
   }
+  /** The account of the website's cookie alone, whatever token this page still holds. */
+  cookieAccount(): Promise<ApiResult<Account>> {
+    return this.call("GET", "/auth/me", undefined, (json) => (json as { account: Account }).account, true, false);
+  }
+  /** Ends the session of one token and leaves the cookie as it is: the answer's Set-Cookie is not taken. */
+  async endToken(token: string): Promise<void> {
+    const base = this.options.config.url;
+    if (!base) return;
+    await this.fetchImpl(`${base}${API_PREFIX}/auth/signout`, { method: "POST", headers: { Accept: "application/json", Authorization: `Bearer ${token}` }, credentials: "omit" }).catch(() => undefined);
+  }
   /** Changes the display name or the avatar colour. Only the fields given are sent. */
   updateProfile(change: ProfileChange): Promise<ApiResult<Account>> {
     const body: Record<string, unknown> = {};
@@ -205,9 +219,9 @@ export class AccountsClient {
   async getPicture(version: number): Promise<Blob | null> {
     const base = this.options.config.url;
     const token = this.options.getToken();
-    if (!base || !token) return null;
+    if (!base || (!token && !this.cookie)) return null;
     try {
-      const response = await this.fetchImpl(`${base}${API_PREFIX}/account/picture?v=${encodeURIComponent(String(version))}`, { method: "GET", headers: { Authorization: `Bearer ${token}` } });
+      const response = await this.fetchImpl(`${base}${API_PREFIX}/account/picture?v=${encodeURIComponent(String(version))}`, { method: "GET", headers: token ? { Authorization: `Bearer ${token}` } : {}, ...(this.cookie ? { credentials: "include" as const } : {}) });
       return response.ok ? await response.blob() : null;
     } catch {
       return null;

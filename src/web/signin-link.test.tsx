@@ -37,7 +37,7 @@ describe("the website's Sign in link (?signin=1)", () => {
   it("opens the account dialog on Sign in and clears the address", async () => {
     window.history.replaceState(null, "", "/setup/?signin=1");
     const { controller, sync } = await services(false);
-    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} /></AccountsProvider>);
+    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} atHome={false} /></AccountsProvider>);
     expect(window.location.search).toBe("");
     const dialog = await screen.findByRole("dialog", { name: "Account" });
     await controller.start();
@@ -47,7 +47,7 @@ describe("the website's Sign in link (?signin=1)", () => {
   it("opens the Account view for a person who is already signed in", async () => {
     window.history.replaceState(null, "", "/setup/?signin=1");
     const { controller, sync } = await services(true);
-    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} /></AccountsProvider>);
+    render(<AccountsProvider controller={controller} sync={sync}><WebApp client={idleCore} atHome={false} /></AccountsProvider>);
     await screen.findByRole("dialog", { name: "Account" });
     // Until the sign-in state is known the dialog says so, instead of showing Sign in to a signed-in person.
     expect(screen.getByText("Checking your account…")).toBeInTheDocument();

@@ -173,7 +173,7 @@ const count = (calls: Array<{ op: Operation }>, op: Operation) => calls.filter((
 /** A new mod up to its Workflows step, with an author typed on the details. */
 async function reachWorkflows(core = fakeCore({ preview: () => integrationsPreview })) {
   stubGitHub();
-  render(<WebApp client={core.client} />);
+  render(<WebApp client={core.client} atHome={false} />);
   await describeNewMod();
   fireEvent.change(screen.getByLabelText("Author (optional)"), { target: { value: "Hoops McCann" } });
   fireEvent.click(continueButton());
@@ -262,7 +262,7 @@ describe("web edition: rail lock, shortcuts and focus", () => {
   it("locks the rail while the assistant is asked, and says so", async () => {
     stubGitHub(() => new Promise<Response>(() => undefined));
     const { client } = fakeCore({ preview: () => integrationsPreview });
-    render(<WebApp client={client} />);
+    render(<WebApp client={client} atHome={false} />);
     fireEvent.click(screen.getByRole("button", { name: /Create new mod/ }));
     chooseAssistant();
     fireEvent.click(continueButton());
