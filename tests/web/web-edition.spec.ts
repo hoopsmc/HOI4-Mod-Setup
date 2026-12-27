@@ -11,7 +11,7 @@ const COMMIT = "0b124ad9d3121fda5eb3cc5ff365f74a28db0f8f";
 const GOLDEN_MOD = fileURLToPath(new URL("../../crates/hoi4-setup-core/tests/golden/event-chain-mod", import.meta.url));
 
 /** The page opens on Home; the rail's first step leads into the setup these tests walk. */
-const leaveHome = (page: Page) => page.getByRole("button", { name: "Project", exact: true }).click();
+const leaveHome = (page: Page) => page.getByRole("button", { name: /^Project/ }).click();
 async function openSetup(page: Page): Promise<void> {
   await page.goto("./");
   await leaveHome(page);

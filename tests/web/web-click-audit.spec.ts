@@ -16,7 +16,7 @@ import { Audit, chooseFolder, readTree, readZip, stubNetwork, writeRows } from "
 import type { TreeFile } from "./audit-kit";
 
 /** The page opens on Home; the rail's first step leads into the setup these tests walk. */
-const leaveHome = (page: Page) => page.getByRole("button", { name: "Project", exact: true }).click();
+const leaveHome = (page: Page) => page.getByRole("button", { name: /^Project/ }).click();
 async function openSetup(page: Page): Promise<void> {
   await page.goto("./");
   await leaveHome(page);
