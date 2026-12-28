@@ -263,6 +263,11 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const [thumbnail, setThumbnail] = useState<string | null>(null);
   // The added image the thumbnail was made from, so its row can say so.
   const [thumbnailId, setThumbnailId] = useState<string | null>(null);
+  const beginDraft = useCallback(() => {
+    homeDraft.current = {};
+    setThumbnail(null);
+    setThumbnailId(null);
+  }, []);
   const [assistantId, setAssistantId] = useState(BROWSER_PROVIDERS[0].id);
   // These choices are read by the account draft below, so they are declared first.
   const [history, setHistory] = useState<HistoryEvent[]>([]);
@@ -534,7 +539,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     }    await flush();
     setBusy({ label: "Scanning", done: 0, total: 0 });
     const result = await client().call("scan", {});
-    homeDraft.current = {};
+    beginDraft();
     setFolder(selection);
     setScan(result);
     setKind("existing");
@@ -571,7 +576,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
         if (image?.primary) setImageChoice({ primary_provider: image.primary, additional_providers: image.additional ?? [], route_settings: {} });
       }
     }
-  }), [client, run]);
+  }), [beginDraft, client, run]);
 
   const onDrop = useCallback(async (event: DragEvent<HTMLElement>) => {
     event.preventDefault();
@@ -605,7 +610,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   };
   const chooseKind = (mode: "new" | "existing") => {
     if (kind === mode) return;
-    homeDraft.current = {};
+    beginDraft();
     setVisited({});
     setKind(mode);
     setFolder(null);
@@ -622,7 +627,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   /** Begin another mod: everything about the last one is cleared; the
    * assistant choice, key, and source stay so they need not be entered again. */
   const startOver = () => {
-    homeDraft.current = {};
+    beginDraft();
     setVisited({});
     setStep("start");
     setError(null);
@@ -641,8 +646,6 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     setDocuments([]);
     setImages([]);
     setRefused([]);
-    setThumbnail(null);
-    setThumbnailId(null);
     setOptional(new Set());
     setAdditional(new Set());
     setImageChoice(null);
@@ -682,11 +685,14 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    const draft = homeDraft.current;
     try {
-      setThumbnail(await renderCoverPng(await readDataUrl(file), 512));
+      const png = await renderCoverPng(await readDataUrl(file), 512);
+      if (draft !== homeDraft.current) return;
+      setThumbnail(png);
       setThumbnailId(null);
     } catch (cause) {
-      showError(cause);
+      if (draft === homeDraft.current) showError(cause);
     }
   };
 
@@ -743,7 +749,10 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   });
 
   const takeThumbnail = (image: ContextImageEntry) => run("Making the thumbnail", async () => {
-    setThumbnail(await renderCoverPng(image.dataUrl, 512));
+    const draft = homeDraft.current;
+    const png = await renderCoverPng(image.dataUrl, 512);
+    if (draft !== homeDraft.current) return;
+    setThumbnail(png);
     setThumbnailId(image.id);
   });
 

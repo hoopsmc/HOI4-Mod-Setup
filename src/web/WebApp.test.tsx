@@ -419,6 +419,13 @@ describe("web edition", () => {
     vi.spyOn(images, "visibleModPicture").mockResolvedValue(true);
     const { client } = fakeCore({ scan: () => ({ ...scanWithSetup(), descriptor: { name: "Demo Mod", picture: "cover.jpg" } }) });
     const { container } = render(<WebApp client={client} atHome={false} />);
+    await describeNewMod();
+    vi.spyOn(images, "renderCoverPng").mockResolvedValue(btoa("first mod"));
+    fireEvent.change(screen.getByLabelText("Use an image as the thumbnail"), { target: { files: [new File(["art"], "old.png", { type: "image/png" })] } });
+    expect(await screen.findByAltText("Thumbnail preview")).toHaveAttribute("src", `data:image/png;base64,${btoa("first mod")}`);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: /Import existing mod/ }));
     const files = [new File(["name=demo"], "descriptor.mod"), new File([new Uint8Array([255, 216, 255, 208])], "cover.jpg")];
     for (const file of files) Object.defineProperty(file, "webkitRelativePath", { value: `demo_mod/${file.name}` });
     fireEvent.change(folderInput(container), { target: { files } });
