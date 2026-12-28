@@ -795,6 +795,10 @@ small, .muted small { font-size: var(--text-caption); }
 .titlebar-help { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 6px var(--space-3); border: 1px solid #3a4669; border-radius: 10px; color: var(--link-hover); font-size: var(--text-body); font-weight: 700; text-decoration: none; }
 .titlebar-help:hover { border-color: #7f93dc; background: #1a2342; color: white; }
 .app-update + .titlebar-help { margin-left: var(--space-3); }
+.titlebar-blog + .titlebar-help { margin-left: var(--space-2); }
+.titlebar-blog .icon { margin: 0; }
+.titlebar:has(> .app-update) { height: auto; min-height: 64px; flex-basis: auto; padding-block: var(--space-2); }
+.titlebar:has(> .app-update) > :is(.brand-name, .titlebar-help) { flex: none; }
 
 /* Sidebar */
 .rail-footer { margin-top: auto; display: grid; gap: 2px; padding-top: var(--space-4); border-top: 1px solid #1f2940; }

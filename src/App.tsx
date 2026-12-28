@@ -2658,6 +2658,9 @@ export default function App() {
             Later
           </button>}
         </div>}
+        <ExternalLink className="titlebar-help titlebar-blog" href={COMMUNITY_LINKS.blog}>
+          <Icon name="book" />Blog <span className="visually-hidden">(opens in your browser)</span>
+        </ExternalLink>
         <button type="button" className="titlebar-help" onClick={() => setHelpOpen(true)}><CommunityIcon id="help" /><span>Help</span></button>
         <SettingsButton buttonRef={settingsButton} onClick={() => setSettingsSection((current) => current ?? "account")} />
       </header>

@@ -13334,6 +13334,10 @@ developer_instructions = "Work on the named files."
 
     #[test]
     fn external_link_opener_accepts_only_product_reviewed_urls() {
+        assert!(is_allowed_external_url("https://hoi4factory.app/blog"));
+        assert!(!is_allowed_external_url(
+            "https://hoi4factory.app/blog?next=x"
+        ));
         assert!(is_allowed_external_url(
             "https://github.com/hoopsmc/Agentic-HOI4-Modding"
         ));

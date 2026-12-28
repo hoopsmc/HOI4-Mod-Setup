@@ -2,7 +2,11 @@
 
 HOI4 Agentic Setup follows semantic versioning.
 
-## Unreleased (web edition)
+## Unreleased
+
+- Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.
+
+### Web edition
 
 - The browser edition opens on **Home** with your mods: the ones worked on in this browser and the ones on your account, with unfinished setups on top.
 - At hoi4factory.app/setup/ the menu and footer are the website's of that day, and signing in on the website signs you in here.

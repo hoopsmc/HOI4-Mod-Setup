@@ -3105,6 +3105,17 @@ describe("HOI4 Agentic Setup wizard", () => {
     expect(screen.getByLabelText("Project folder")).toHaveValue("C:\\mods\\existing");
   });
 
+  it("opens the Factory blog in the system browser from the desktop title bar", async () => {
+    enableTauriRuntime();
+    render(<App />);
+
+    const blog = screen.getByRole("link", { name: /^Blog\s*\(opens in your browser\)$/ });
+    expect(blog.closest("header")).toContainElement(screen.getByRole("button", { name: "Help" }));
+    expect(blog).toHaveAttribute("href", "https://hoi4factory.app/blog");
+    expect(fireEvent.click(blog)).toBe(false);
+    await waitFor(() => expect(openExternalUrlResult).toHaveBeenCalledWith("https://hoi4factory.app/blog"));
+  });
+
   it("opens the source repository through the desktop browser bridge", async () => {
     enableTauriRuntime();
     render(<App />);
