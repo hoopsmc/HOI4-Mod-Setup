@@ -6,6 +6,7 @@ HOI4 Agentic Setup follows semantic versioning.
 
 - Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.
 - Typing a mod name keeps one draft. Home hides the extra entries older versions saved while you typed.
+- Home shows your mod's thumbnail and checks for changes when you switch back to Setup on desktop.
 - Home lists all ten HOI4 Factory tools and checks for new releases. On desktop, **In setup** shows your app version, the selected kit revision and the versions that setup offers.
 - If the website is unavailable, Home keeps the last release labels saved on this device.
 - Setup offers HOI4 Script Extender 0.2.0 for the Windows x64 Steam open beta 1.20.3.0.bb4c (9926).
@@ -17,6 +18,7 @@ HOI4 Agentic Setup follows semantic versioning.
 
 ### Web edition
 
+- Home shows the open mod's picture in this tab. The saved list and your account keep no copy of it.
 - The browser edition opens on **Home** with your mods: the ones worked on in this browser and the ones on your account, with unfinished setups on top.
 - At hoi4factory.app/setup/ the menu and footer are the website's of that day, and signing in on the website signs you in here.
 
