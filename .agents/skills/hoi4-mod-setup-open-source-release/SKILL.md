@@ -102,8 +102,7 @@ Use focused branches and Conventional Commit messages. Rebase personal branches 
 - Pull-request package verification accepts GitHub merge refs; semantic tag and tag-target checks are enforced only when the release workflow enables `HOI4_MOD_SETUP_REQUIRE_RELEASE_IDENTITY=1`.
 - Fuzz targets compile in CI from the pinned Rust toolchain.
   Linux core-only fuzz compilation installs `pkg-config` and `libdbus-1-dev`
-  before its Cargo check: Secret Service remains a native core dependency even
-  without the optional desktop feature. Keep the dependency/order regression
+  before its Cargo check. Keep the dependency/order regression
   in `scripts/test_linux_release_gates.py`.
 - Generated artifacts are uploaded only after tests pass.
 - Linux CI runners install the Tauri/WebKit/GTK build dependencies before all-feature Rust checks; Ubuntu 22.04 x64 native jobs build and test both AppImage and Debian packages.

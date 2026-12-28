@@ -501,6 +501,10 @@ isolated HOME/XDG and D-Bus/Secret Service session; optional
 same opaque-reference read without printing the synthetic secret. Ordinary CI
 must not access a real desktop vault or account.
 
+On Linux, retain encrypted Secret Service sessions and the existing service and
+username lookup attributes across keyring upgrades. Confirm that the build with
+`--no-default-features` still leaves out both keyring and zbus.
+
 Use `bash scripts/test_linux_credentials.sh` for the isolated native vault
 smoke. It starts a dedicated D-Bus session and keyring control directory,
 retains toolchain homes, and cleans up only its generated temporary profile.
