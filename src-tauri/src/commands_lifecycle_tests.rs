@@ -888,8 +888,8 @@ mod offline_lifecycle {
         eprintln!("offline: building fresh all-component plan");
         let (mut plan, prepared) = build_plan(&state).unwrap();
         assert!(!root.exists(), "planning must leave the new root absent");
-        // Since PR 275, HOI4 Live Tools is the one live testing choice and it is
-        // offered on Windows only, so Linux and macOS select no live component.
+        // This fixture also exercises older, Windows-only revisions. It opts
+        // into Live Tools on Windows and tests the disabled choice elsewhere.
         let mut expected = vec![
             "mcp.hoi4_agent_tools",
             "workflow.3d",
@@ -904,7 +904,7 @@ mod offline_lifecycle {
                     .selected_components
                     .iter()
                     .any(|selected| selected.starts_with("workflow.live_")),
-                "no live testing component is selected off Windows"
+                "no live testing component is selected when the fixture opts out"
             );
         }
         for id in expected {

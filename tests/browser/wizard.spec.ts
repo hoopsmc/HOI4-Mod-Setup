@@ -209,17 +209,19 @@ test(`maintenance sends the changed live testing provider on ${platform}`, async
   await page.goto("/?screenshot=maintenance");
   await page.getByRole("button", { name: /Add or remove parts/ }).click();
   const liveTools = page.getByRole("switch", { name: /Live testing/ });
-  if (platform === "windows") {
+  const supported = platform === "windows" || platform === "macos";
+  await expect(liveTools).not.toBeChecked();
+  if (supported) {
+    await expect(liveTools).toBeEnabled();
     await liveTools.click();
     await expect(liveTools).toBeChecked();
   } else {
-    // The source lists HOI4 Live Tools for Windows only.
     await expect(liveTools).toBeDisabled();
   }
   await page.getByRole("button", { name: "Review changes" }).click();
   await expect(page.getByRole("alert")).toContainText("captured live testing request");
   const call = await page.evaluate(() => (window as unknown as { __HOI4_TEST_COMMANDS__: Array<{ command: string; args: Record<string, unknown> }> }).__HOI4_TEST_COMMANDS__.find((entry) => entry.command === "build_maintenance_plan"));
-  expect(call?.args.liveTesting).toEqual({ provider: platform === "windows" ? "hoi4_live_tools" : "none" });
+  expect(call?.args.liveTesting).toEqual({ provider: supported ? "hoi4_live_tools" : "none" });
 });
 }
 

@@ -107,8 +107,9 @@ may use a real account; ordinary CI must not.
 - flattened Chat-source mapping and size/collision policy
 - automatic image-provider route-component synchronization, stale image-route
   removal, and Rust dependency-closure authority
-- manifest-declared HOI4 Live Tools row, its live-testing dependency/provider
-  state, experimental Windows-only status, and honest unsupported-platform UI
+- manifest-declared HOI4 Live Tools row, its live-testing dependency and
+  provider on Windows and macOS, the disabled option on Linux, and older
+  sources that list Windows only
 - read-only scan exclusion of virtual environments, dependency trees, editor
   metadata, caches, generated artifacts, app-managed `.tools/`, `.tmp/`, and
   offline-wiki pages while retaining valid HOI4 files
