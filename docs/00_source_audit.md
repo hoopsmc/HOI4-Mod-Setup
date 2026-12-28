@@ -3,11 +3,11 @@
 ## Audit scope
 
 The checked-in setup package uses the format 7 manifest from
-[Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding/commit/3d6ed95e43a9d716921b77f87da09fd4252757dd).
-The generator read source revision `275819ab20ef76d56e9b5392eff281aea7f56452`.
+[Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding/commit/49ae97f45c7e3727ebe9517cfce0851ebb2f4f72).
+The generator read source revision `660035299884e6b0114f18d5f02756df9385572c`.
 The publication changes only `hoi4-mod-setup.manifest.json`. Its Git blob
-is `83bd8082c13c6a78ca3b387cb6f6a88cf16b5497` and the SHA-256 of its 1,914,070 bytes is
-`4003b8de3f0d4988b5ce6fa775cf7f9827d1db85fc19c8e2b3a0f86cdc46db18`.
+is `171900f7b77d6a403644821a7f9143b508097a17` and the SHA-256 of its 1,914,070 bytes is
+`7efdf979d4399ca8a2f0ca6f3a3fe4b717d861a5cabb6ae61d81c45b3b7967d0`.
 
 `source-audit/current_manifest_identity.json` binds the published bytes to
 the source revision. The 119 components declare HOI4 Agent Tools
