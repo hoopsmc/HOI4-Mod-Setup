@@ -6,7 +6,8 @@ HOI4 Agentic Setup follows semantic versioning.
 
 - Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.
 - Typing a mod name keeps one draft. Home hides the extra entries older versions saved while you typed.
-- Home lists all ten HOI4 Factory tools and explains what each one does.
+- Home lists all ten HOI4 Factory tools and checks for new releases. On desktop, **In setup** shows your app version, the selected kit revision and the versions that setup offers.
+- If the website is unavailable, Home keeps the last release labels saved on this device.
 - Setup offers HOI4 Script Extender 0.2.0 for the Windows x64 Steam open beta 1.20.3.0.bb4c (9926).
 - The current kit includes HOI4 Live Tools 1.6.0 for Windows and Mac and a verified Blender 5.3.1 download for the optional 3D workflow.
 - On Linux, Setup uses the updated Secret Service client for credentials.

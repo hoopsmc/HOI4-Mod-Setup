@@ -99,7 +99,7 @@
 .mods-tools tbody a { color: #c6d6ff; text-decoration: none; }
 .mods-tools tbody a:hover { text-decoration: underline; }
 .mods-tools tbody tr:focus-within, .mods-tools tbody tr:hover { background: #17213a; }
-.mods-tools .mods-tool-version, .mods-tools th:nth-child(3) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mods-tools .mods-tool-version, .mods-tools th:nth-child(n+3) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mods-tools .mods-inline-version { display: none; }
 @container (min-width: 941px) {
   .mods-learn + .mods-tools { display: grid; grid-template-rows: auto 1fr; align-self: stretch; }
@@ -114,7 +114,7 @@
   .mods-tools tbody th { width: 41%; }
   .mods-tools :is(th, td) { padding: 10px; }
   .mods-tools .mods-inline-version { display: block; font-size: var(--text-caption); font-weight: 400; color: var(--muted-strong); font-variant-numeric: tabular-nums; }
-  .mods-tools :is(th, td):nth-child(3) { display: none; }
+  .mods-tools :is(th, td):nth-child(n+3) { display: none; }
 }
 
 @container (max-width: 850px) {

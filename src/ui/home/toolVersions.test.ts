@@ -7,6 +7,9 @@ describe("Desktop setup package versions", () => {
   it("reads Live Tools from the published workflow when there is no provider catalog", () => {
     const manifest = { ...currentManifest, source: { mode: "latest", resolved_revision: "b".repeat(40) } } as unknown as SourceManifestPreview;
     const tools = packageInfoOf(manifest).tools;
+    expect(tools).toContainEqual({ name: "HOI4 Blender Tools", version: "0.1.0" });
+    const other = { ...manifest, components: manifest.components.map((part) => ({ ...part, expected_files: [] })) };
+    expect(packageInfoOf(other).tools.some((tool) => tool.name === "HOI4 Blender Tools")).toBe(false);
     expect(tools.filter((tool) => tool.name === "HOI4 Live Tools")).toEqual([{ name: "HOI4 Live Tools", version: "1.6.0" }]);
   });
 

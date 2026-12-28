@@ -5,8 +5,8 @@
 import { useCallback, useEffect, useState, type ReactNode, type Ref } from "react";
 import "./home.css";
 import { FACTORY_TOOLS } from "../../web/site-chrome.generated";
-import type { FactoryTool } from "../../web/parts/siteChrome";
-import { forgetProject, homeToolVersions, isTauriRuntime, knownProjectCover, knownProjects, openExternalUrlResult, openInCodingEnvironment, previewSourceManifestResult, rememberProjectUse, type KnownProject } from "../../lib/tauri";
+import { usePublicReleases, type ReleaseReader } from "./publicReleases";
+import { forgetProject, homePublicReleases, homeToolVersions, isTauriRuntime, knownProjectCover, knownProjects, openExternalUrlResult, openInCodingEnvironment, previewSourceManifestResult, rememberProjectUse, type KnownProject } from "../../lib/tauri";
 import type { AgentStartResult, SourceManifestPreview } from "../../types";
 import { homeVideos, tutorialVideoUrl, CommunityIcon, type HomeVideo } from "../community";
 import { StartCards, type StartChoice, type StartMode } from "../home";
@@ -14,7 +14,7 @@ import { Icon } from "../Icon";
 import { CopyableCommand, ExpandableList } from "../layout";
 import { clientName, mainClient, openedLine, stoppedLine } from "./format";
 import { FIXTURE_PACKAGE, fixtureCover, fixtureProjects, type FixtureState } from "./fixtures";
-import { packageInfoOf, type PackageInfo } from "./toolVersions";
+import { packageInfoOf, versionText, type PackageInfo } from "./toolVersions";
 
 type Projects = { kind: "loading" } | { kind: "error"; message: string } | { kind: "list"; projects: KnownProject[] };
 
@@ -46,7 +46,7 @@ export interface HomeSource {
   cover: (root: string) => string | null;
   /** Takes the mod off this list only. */
   forget: (root: string) => Promise<void>;
-  catalog?: FactoryTool[];
+  readReleases?: ReleaseReader;
   /** What the list holds, for a screen reader. */
   intro: string;
   /** Where an unfinished setup stopped. */
@@ -55,6 +55,8 @@ export interface HomeSource {
 
 export interface HomePageProps {
   source?: HomeSource;
+  /** The running desktop app, also shown in its title bar. */
+  appVersion?: string;
   /** Shown after the page, such as the website's footer. */
   footer?: ReactNode;
   headingRef?: Ref<HTMLHeadingElement>;
@@ -158,11 +160,12 @@ function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): Pack
 
 interface RowState { busy?: "open" | "go"; message?: string; result?: AgentStartResult }
 
-export function HomePage({ headingRef, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
+export function HomePage({ headingRef, appVersion, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
   const { state, retry, drop } = useProjects(source);
   const projects = state.kind === "list" ? state.projects : [];
   const coverOf = useCovers(projects, source);
   const info = usePackage(manifest, source);
+  const releases = usePublicReleases(source ? source.readReleases : isTauriRuntime() ? homePublicReleases : undefined);
   const [rows, setRows] = useState<Record<string, RowState>>({});
   const setRow = (root: string, row: RowState) => setRows((current) => ({ ...current, [root]: row }));
 
@@ -304,17 +307,19 @@ export function HomePage({ headingRef, manifest, choices, placeholder, source, f
 
       {list.length > 0 && <ExpandableList className="mods-list" label="Other mods" noun="other mods" initial={4} items={list.map((project) => ({ key: project.project_root, node: row(project) }))} />}
 
-      <Learn info={source ? undefined : info} web={Boolean(source)} catalog={source?.catalog} />
+      <Learn appVersion={appVersion} info={source ? undefined : info} web={Boolean(source)} releases={releases?.versions} saved={releases?.saved} />
     </div>
     {footer}
   </div>;
 }
 
-function Learn({ info, web, catalog }: { info?: PackageInfo; web: boolean; catalog?: FactoryTool[] }) {
+function Learn({ appVersion, info, web, releases, saved }: { appVersion?: string; info?: PackageInfo; web: boolean; releases?: ReadonlyMap<string, string>; saved?: boolean }) {
   const tutorial = tutorialVideoUrl();
   const videos: HomeVideo[] = [...(tutorial ? [{ url: tutorial, title: "Video tutorial", subtitle: "", alt: "Video tutorial" }] : []), ...homeVideos()];
-  const tools = catalog?.length ? catalog : FACTORY_TOOLS;
-  const versions = catalog?.length ? "Release" : info?.tools.length ? "In setup" : "";
+  const showRelease = Boolean(releases?.size);
+  const releaseHeading = saved ? "Saved release" : "Release";
+  const showSetup = !web && Boolean(appVersion || info?.tools.length);
+  const revision = info && /^[0-9a-f]{40}$/.test(info.commit) ? info.commit : undefined;
   return <div className="mods-more">
     {videos.length > 0 && <section className="mods-learn" aria-labelledby="mods-learn-title">
       <h2 id="mods-learn-title">Learn</h2>
@@ -336,16 +341,29 @@ function Learn({ info, web, catalog }: { info?: PackageInfo; web: boolean; catal
     <section className="mods-tools" aria-labelledby="mods-tools-title">
       <h2 id="mods-tools-title">HOI4 Factory tools</h2>
       <table aria-labelledby="mods-tools-title">
-        <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th>{versions && <th scope="col">{versions}</th>}</tr></thead>
-        <tbody>{tools.map((tool) => {
-          const version = catalog?.length ? tool.version : info?.tools.find((item) => item.name === tool.name)?.version;
+        <thead><tr>
+          <th scope="col">Tool</th>
+          <th scope="col">What it does</th>
+          {showRelease && <th scope="col">{releaseHeading}</th>}
+          {showSetup && <th scope="col">In setup</th>}
+        </tr></thead>
+        <tbody>{FACTORY_TOOLS.map((tool) => {
+          const release = versionText(releases?.get(tool.docs));
+          const label = !saved && (web || release === "Unreleased" || release === "Online") ? release : releaseHeading + " " + release;
+          const kit = tool.docs === "agentic-hoi4-modding-kit";
+          const included = kit ? revision?.slice(0, 8) : versionText(tool.docs === "hoi4-agentic-setup"
+            ? appVersion : info?.tools.find((item) => item.name === tool.name)?.version);
+          const detail = kit && revision ? "Kit commit " + revision : undefined;
+          const published = kit && release ? "Published kit package " + release : undefined;
           return <tr key={tool.docs}>
             <th scope="row">
               {web ? <a href={'https://docs.hoi4factory.app/' + tool.docs + '/'} target="_blank" rel="noreferrer noopener">{tool.name}<span className="visually-hidden"> (opens in your browser)</span></a> : tool.name}
-              {version && <span className="mods-inline-version">{web ? version : "In setup " + version}</span>}
+              {release && <span className="mods-inline-version" title={published}>{label}</span>}
+              {included && <span className="mods-inline-version" title={detail}>In setup {included}</span>}
             </th>
             <td>{tool.purpose}</td>
-            {versions && <td className="mods-tool-version">{version || "N/A"}</td>}
+            {showRelease && <td className="mods-tool-version" title={published}>{release || "Unknown"}</td>}
+            {showSetup && <td className="mods-tool-version" title={detail}>{included || "N/A"}</td>}
           </tr>;
         })}</tbody>
       </table>

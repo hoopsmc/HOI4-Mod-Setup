@@ -10,6 +10,20 @@ Use a Tauri desktop shell with a Rust core and a TypeScript React UI. Select sup
 
 Owns wizard state, review screens, previews, progress, accessibility, and non-secret preferences. It cannot mutate project files directly.
 
+Home reads public release labels from the Factory site's
+`https://hoi4factory.app/site-chrome.json`. The browser shares the same-origin
+request with the site header and footer. The desktop uses a fixed native GET
+with redirects disabled, an eight-second timeout and a 512 KiB limit.
+The desktop renderer receives only tool IDs, release labels and the entity
+tag. It never uses the feed for links, code, package resolution or downloads.
+
+Both editions check when Home opens, with a one-minute minimum between
+reopens. They recheck after fifteen minutes on a visible Home or on return
+to it. Each device retains only validated public labels and the entity tag
+in local preferences. A cached label is marked as saved when fresh data is
+unavailable. The separate desktop package column uses the running app,
+reviewed pins and the selected source revision.
+
 ### Rust core
 
 Owns project identity, scanner, source resolver, manifest, dependency graph, downloads, hashes, merge, transactions, validators, credentials, MCP, Git, readiness, and recovery.

@@ -1213,6 +1213,7 @@ pub fn run() {
             remember_project_use,
             forget_project,
             home_tool_versions,
+            home_public_releases,
             resume_installation,
             discard_installation_staging,
             open_in_codex,
@@ -9015,6 +9016,16 @@ fn forget_project(project_root: String) -> Result<(), String> {
 #[tauri::command(async)]
 fn home_tool_versions() -> Vec<crate::known_projects::ToolVersion> {
     crate::known_projects::tool_versions()
+}
+
+#[tauri::command(async)]
+async fn home_public_releases(
+    etag: Option<String>,
+) -> Result<Option<crate::known_projects::ReleaseList>, String> {
+    run_blocking_command("home-public-releases", move || {
+        Ok(crate::known_projects::public_releases(etag))
+    })
+    .await
 }
 
 #[tauri::command(async)]

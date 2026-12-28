@@ -5,6 +5,19 @@ start, use the [README](../README.md) or the [quick start](QUICKSTART.md); for
 fixes, see [Troubleshooting](TROUBLESHOOTING.md). The desktop app is the recommended,
 full setup; the web edition is a lighter, faster way to get the basics.
 
+## Home
+
+Choose **Blog** beside Help on desktop to read the HOI4 Factory articles
+in your browser. The web edition uses the site's Blog link.
+
+In the tools table, **Release** comes from the public Factory website.
+**Saved release** means Setup is showing the last values saved on this
+device. Desktop **In setup** gives the running app version, the first eight
+characters of the selected kit commit and the versions offered by that
+package. An older pinned kit can offer an earlier version of a tool.
+These labels do not change an installation. Use **Manage** on a mod to
+review changes to its tools.
+
 ## Requirements
 
 You need a coding client with its own account. Most need a paid plan or API
