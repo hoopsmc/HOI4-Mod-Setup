@@ -4,7 +4,8 @@
 use crate::models::RemoteManifest;
 use serde_json::{json, Value};
 
-const BUNDLED: &[u8] = include_bytes!("../../../docs/source-manifest/hoi4-mod-setup.manifest.json");
+const BUNDLED: &[u8] =
+    include_bytes!("../../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json");
 const ROUTE: &str = include_str!("../tests/fixtures/hoi4-imagegen-route.json");
 
 /// The bundled source manifest with the retired GPTImage provider and

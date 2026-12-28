@@ -3,25 +3,10 @@
 // this computer's local storage only; never synced to an account or written
 // into a project.
 
+import { readPreference as read, writePreference as write } from "./local-preferences";
+
 const PROJECT_KEY = "hoi4-setup.last-project-folder";
 const LAUNCHER_KEY = "hoi4-setup.last-launcher-folder";
-
-function read(key: string): string | undefined {
-  try {
-    return globalThis.localStorage?.getItem(key)?.trim() || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function write(key: string, value: string | null | undefined): void {
-  if (!value) return;
-  try {
-    globalThis.localStorage?.setItem(key, value);
-  } catch {
-    // Storage can be off; the picker then opens where the system chooses.
-  }
-}
 
 /** The folder above a path, or undefined for a root or an empty path. */
 export function parentFolder(path: string): string | undefined {

@@ -166,11 +166,7 @@ function hoi4ImagegenFixture(): NonNullable<SourceManifestPreview["image_generat
 };
 }
 
-/**
- * The bundled snapshot is an older source revision that still lists the retired
- * GPTImage route. The fixture shows the catalog the current package publishes:
- * hoi4-imagegen first and GPTImage gone.
- */
+/** Use one deterministic hoi4-imagegen example across source revisions. */
 function fixtureImageGeneration(): NonNullable<SourceManifestPreview["image_generation"]> {
   const snapshot = (sourceManifest as unknown as SourceManifestPreview).image_generation;
   return {
@@ -178,7 +174,7 @@ function fixtureImageGeneration(): NonNullable<SourceManifestPreview["image_gene
     providers: [
       hoi4ImagegenFixture(),
       ...(snapshot?.providers ?? [])
-        .filter((provider) => provider.id !== "gptimage")
+        .filter((provider) => provider.id !== "gptimage" && provider.id !== "hoi4_imagegen")
         .map((provider) => provider.id === "openai_api" ? { ...provider, replaced_by: { backend: "openai", credential_moves: [{ from_field: "api_key", to_field: "openai_api_key" }] } } : provider),
     ],
   };

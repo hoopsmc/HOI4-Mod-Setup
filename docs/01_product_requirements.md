@@ -349,7 +349,7 @@ When yes:
 - use repository-declared packages, versions, commands, adapters, and health checks
 - include the workflow in dry-run and readiness
 
-A missing key leaves the optional workflow incomplete and does not block core setup.
+The Blender stage can be ready without a Meshy key. An unavailable or rejected selected Meshy credential leaves 3D incomplete without blocking core setup.
 
 ### Optional Super Events workflow
 
@@ -384,14 +384,13 @@ Portrait sourcing remains separate from production. ComfyUI production applies o
 
 ### Live testing workflows
 
-The optional workflow catalog may declare **HOI4 Live Tools** in addition to
-the stable live-testing route. Selecting it also selects
+The current kit offers **HOI4 Live Tools** as an optional, experimental
+workflow on Windows and macOS. Selecting it also selects
 `workflow.live_testing`, sets the provider to `hoi4_live_tools`, and keeps the
-provider route visible through setup and maintenance. The current public
-package is experimental, slower, and verified for Windows only; its macOS
-scaffold is incomplete. Unsupported platforms remain selectable only as an
-honest unavailable state and never receive an invented command. Disabling the
-route removes only its unchanged managed components.
+provider route visible through setup and maintenance. On Linux the option
+is unavailable. Older sources can restrict this route to Windows. Setup
+respects the selected source's platform list. Disabling the route removes
+only its unchanged managed components.
 
 ### MCP setup
 

@@ -7,7 +7,7 @@ import { RevealToggle } from "../ui/RevealToggle";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent, ReactNode, RefObject } from "react";
 import { deriveGeneratedIdentity, HOI4_DESCRIPTOR_TAGS } from "../identity";
-import { renderCoverPng, renderReferenceJpeg } from "../lib/images";
+import { renderCoverPng, renderReferenceJpeg, visibleModPicture } from "../lib/images";
 import { startCoreWorker } from "./core-client";
 import type { CoreClient } from "./core-client";
 import { answeredByName, BEST_FREE_LABEL, BEST_FREE_MODEL, freeModelHint, freeModelLabel, readFreeModels, readOpenRouterFreeModels, type FreeModelList } from "../freeModels";
@@ -148,6 +148,23 @@ function toBase64(bytes: ArrayBuffer): string {
   return btoa(text);
 }
 
+// Only inspect root files from the folder the user picked. Never persist an image with the Home record.
+async function folderPicture(folder: FolderSelection, named?: string): Promise<string | null> {
+  for (const name of new Set([named, "thumbnail.png"])) {
+    if (!name || /[\\/:]/.test(name)) continue;
+    const entry = folder.files.find(item => item.path === name);
+    if (!entry || entry.size > 8 * 1024 * 1024) continue;
+    try {
+      const data = toBase64(await entry.file.arrayBuffer());
+      const type = data.startsWith("iVBORw0KGgo") ? "png" : data.startsWith("/9j/") ? "jpeg" : null;
+      if (!type) continue;
+      const url = `data:image/${type};base64,${data}`;
+      if (await visibleModPicture(url)) return url;
+    } catch { /* Missing or undecodable artwork does not block the rest of the mod. */ }
+  }
+  return null;
+}
+
 function readDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -226,6 +243,8 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   }, [socialReturn, accountServices]);
   const [kind, setKind] = useState<"new" | "existing" | null>(null);
   const [folder, setFolder] = useState<FolderSelection | null>(null);
+  // A new object for each editing session. Queued saves keep the one they started with.
+  const homeDraft = useRef<{ id?: string }>({});
   const [scan, setScan] = useState<ScanSummary | null>(null);
   const [busy, setBusy] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -244,6 +263,11 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const [thumbnail, setThumbnail] = useState<string | null>(null);
   // The added image the thumbnail was made from, so its row can say so.
   const [thumbnailId, setThumbnailId] = useState<string | null>(null);
+  const beginDraft = useCallback(() => {
+    homeDraft.current = {};
+    setThumbnail(null);
+    setThumbnailId(null);
+  }, []);
   const [assistantId, setAssistantId] = useState(BROWSER_PROVIDERS[0].id);
   // These choices are read by the account draft below, so they are declared first.
   const [history, setHistory] = useState<HistoryEvent[]>([]);
@@ -254,7 +278,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const [portrait, setPortrait] = useState<PortraitChoice>(NO_PORTRAITS);
   const [maintenance, setMaintenance] = useState<MaintenanceChoice | null>(null);
   // Accounts (D-403): only while signed in, the project being set up and the assistant choice follow the account.
-  const accountDraft: ProjectDraft | null = PROJECT_ID.test(identity.projectId) && folder
+  const accountDraft: ProjectDraft | null = PROJECT_ID.test(identity.projectId) && folder && step !== "details"
     ? { id: identity.projectId, name: identity.displayName.trim() || identity.projectId, mod_folder: folder.name, git_remote: null, config: webAccountConfig(), preferences: {} }
     : null;
   // The choices the account remembers (no folder path, no key), the step reached and a short history of runs.
@@ -515,6 +539,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     }    await flush();
     setBusy({ label: "Scanning", done: 0, total: 0 });
     const result = await client().call("scan", {});
+    beginDraft();
     setFolder(selection);
     setScan(result);
     setKind("existing");
@@ -551,7 +576,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
         if (image?.primary) setImageChoice({ primary_provider: image.primary, additional_providers: image.additional ?? [], route_settings: {} });
       }
     }
-  }), [client, run]);
+  }), [beginDraft, client, run]);
 
   const onDrop = useCallback(async (event: DragEvent<HTMLElement>) => {
     event.preventDefault();
@@ -585,6 +610,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   };
   const chooseKind = (mode: "new" | "existing") => {
     if (kind === mode) return;
+    beginDraft();
     setVisited({});
     setKind(mode);
     setFolder(null);
@@ -601,6 +627,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   /** Begin another mod: everything about the last one is cleared; the
    * assistant choice, key, and source stay so they need not be entered again. */
   const startOver = () => {
+    beginDraft();
     setVisited({});
     setStep("start");
     setError(null);
@@ -619,8 +646,6 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     setDocuments([]);
     setImages([]);
     setRefused([]);
-    setThumbnail(null);
-    setThumbnailId(null);
     setOptional(new Set());
     setAdditional(new Set());
     setImageChoice(null);
@@ -660,11 +685,14 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    const draft = homeDraft.current;
     try {
-      setThumbnail(await renderCoverPng(await readDataUrl(file), 512));
+      const png = await renderCoverPng(await readDataUrl(file), 512);
+      if (draft !== homeDraft.current) return;
+      setThumbnail(png);
       setThumbnailId(null);
     } catch (cause) {
-      showError(cause);
+      if (draft === homeDraft.current) showError(cause);
     }
   };
 
@@ -721,7 +749,10 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   });
 
   const takeThumbnail = (image: ContextImageEntry) => run("Making the thumbnail", async () => {
-    setThumbnail(await renderCoverPng(image.dataUrl, 512));
+    const draft = homeDraft.current;
+    const png = await renderCoverPng(image.dataUrl, 512);
+    if (draft !== homeDraft.current) return;
+    setThumbnail(png);
     setThumbnailId(image.id);
   });
 
@@ -1229,7 +1260,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const stepIndex = steps.indexOf(step);
   // What Home lists of this mod: kept in this browser from the moment it has a name of its own.
   const homeKind = kind === "existing" ? "existing" : "new";
-  const homeMod: WebMod | null = PROJECT_ID.test(identity.projectId) && (folder || kind === "new") ? {
+  const homeMod: WebMod | null = PROJECT_ID.test(identity.projectId) && (folder || (kind === "new" && identity.displayName.trim())) ? {
     id: identity.projectId,
     name: identity.displayName.trim() || identity.projectId,
     folder: folder?.name ?? "",
@@ -1243,14 +1274,24 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const homeModKey = homeMod ? JSON.stringify(homeMod) : "";
   const removed = step === "done" && maintenance === "remove";
   useEffect(() => {
-    if (homeMod && !removed) void rememberMod({ ...homeMod, at: new Date().toISOString() });
+    if (homeMod && !removed) void rememberMod({ ...homeMod, at: new Date().toISOString() }, homeDraft.current);
     // homeModKey stands for the record's content.
   }, [homeModKey, removed]);
-  const { source: homeSource, mod: knownMod } = useHomeSource(home);
+  const [importedPicture, setImportedPicture] = useState<string | null>(null);
+  const namedPicture = scan?.descriptor?.picture;
+  useEffect(() => {
+    if (!home || !folder || thumbnail) return;
+    let active = true;
+    void folderPicture(folder, namedPicture).then(image => { if (active) setImportedPicture(image); });
+    return () => { active = false; setImportedPicture(null); };
+  }, [home, folder, namedPicture, thumbnail]);
+  const { source: homeSource, mod: knownMod } = useHomeSource(home, homeMod && !removed ? {
+    id: homeMod.id, url: thumbnail ? `data:image/png;base64,${thumbnail}` : importedPicture,
+  } : null);
   const startFromHome = (mode: "new" | "existing") => {
     setHome(false);
-    // A half filled start of the same kind is kept; a finished one gives way to a clean one.
-    if (step === "done") {
+    // Continue owns the saved draft. Create starts another one.
+    if (step === "done" || homeMod) {
       startOver();
       setKind(mode);
     } else {
@@ -1261,7 +1302,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   /** Takes a mod of the list up again. The one still open in this page is simply shown. */
   const resume = (id: string, managing: boolean) => {
     setHome(false);
-    if (identity.projectId === id && step !== "done") return;
+    if (identity.projectId === id && homeDraft.current.id === id && step !== "done" && !managing) return;
     const mod = knownMod(id);
     if (!mod) return;
     startOver();
@@ -1272,6 +1313,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
       setMailNotice({ tone: "success", heading: `${managing ? "Manage" : "Continue"} ${mod.name}`, body: `Choose or drop the folder ${mod.folder || "of this mod"}. A browser does not keep it. Setup reads the files and shows every change before anything is written.` });
       return;
     }
+    homeDraft.current = { id: mod.id };
     const config = mod.config;
     const names = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
     setKind("new");

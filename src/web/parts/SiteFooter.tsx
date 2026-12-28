@@ -14,9 +14,8 @@ const FOOTER_CSS = `
 p { margin: 0; }
 .sprite { position: absolute; }
 [hidden] { display: none !important; }
-footer.site { margin: 0; background: transparent; }
+footer.site { margin: 0; padding-block-start: var(--space-4); background: transparent; }
 footer.site .wrap, footer.site .wrap.fwide { width: 100%; margin: 0; }
-footer.site .fgroups { column-gap: var(--space-3); }
 `;
 
 export function SiteFooter({ onSignIn }: { onSignIn?: () => void }) {

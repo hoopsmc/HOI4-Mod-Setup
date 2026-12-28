@@ -8,19 +8,37 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { SITE_CHROME_FALLBACK } from "../site-chrome.generated";
 
-export interface SiteChrome { header: string; footer: string; css: string }
+export interface SiteChrome { header: string; footer: string; css: string; tools?: unknown; etag?: string | null }
 
 /** The one host that publishes the live file. */
 const LIVE_HOST = "hoi4factory.app";
 
 let live: Promise<SiteChrome | null> | undefined;
+let checked = 0;
+
+function loadChrome() {
+  checked = Date.now();
+  live = fetchChrome();
+  return live;
+}
+
+/** Share Home's first request with the header and footer. Only Home reads labels. */
+export async function readSiteReleases() {
+  if (window.location.hostname !== LIVE_HOST) return undefined;
+  const chrome = await (!live || Date.now() - checked >= 60_000 ? loadChrome() : live);
+  return chrome ? { tools: chrome.tools, etag: chrome.etag } : undefined;
+}
 
 async function fetchChrome(): Promise<SiteChrome | null> {
   try {
-    const response = await fetch("/site-chrome.json");
+    const response = await fetch("/site-chrome.json", {
+      credentials: "omit", redirect: "error", cache: "no-cache", signal: AbortSignal.timeout(8000),
+    });
     if (!response.ok) return null;
     const value = await response.json() as Partial<SiteChrome>;
-    return typeof value.header === "string" && typeof value.footer === "string" && typeof value.css === "string" ? value as SiteChrome : null;
+    if (!value) return null;
+    if (typeof value.header !== "string" || typeof value.footer !== "string" || typeof value.css !== "string") return null;
+    return { header: value.header, footer: value.footer, css: value.css, tools: value.tools, etag: response.headers.get("etag") };
   } catch {
     return null;
   }
@@ -36,8 +54,7 @@ export function useSiteChrome(hostname = window.location.hostname): SiteChrome {
   useEffect(() => {
     if (hostname !== LIVE_HOST) return undefined;
     let active = true;
-    live ??= fetchChrome();
-    void live.then((value) => { if (active && value) setChrome(value); });
+    void (live ?? loadChrome()).then((value) => { if (active && value) setChrome(value); });
     return () => { active = false; };
   }, [hostname]);
   return chrome;

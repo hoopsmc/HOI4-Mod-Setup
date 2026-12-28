@@ -4,7 +4,9 @@
 
 import { useCallback, useEffect, useState, type ReactNode, type Ref } from "react";
 import "./home.css";
-import { forgetProject, homeToolVersions, isTauriRuntime, knownProjectCover, knownProjects, openExternalUrlResult, openInCodingEnvironment, previewSourceManifestResult, rememberProjectUse, type KnownProject } from "../../lib/tauri";
+import { FACTORY_TOOLS } from "../../web/site-chrome.generated";
+import { usePublicReleases, type ReleaseReader } from "./publicReleases";
+import { forgetProject, homePublicReleases, homeToolVersions, isTauriRuntime, knownProjectCover, knownProjects, openExternalUrlResult, openInCodingEnvironment, previewSourceManifestResult, rememberProjectUse, type KnownProject } from "../../lib/tauri";
 import type { AgentStartResult, SourceManifestPreview } from "../../types";
 import { homeVideos, tutorialVideoUrl, CommunityIcon, type HomeVideo } from "../community";
 import { StartCards, type StartChoice, type StartMode } from "../home";
@@ -12,20 +14,20 @@ import { Icon } from "../Icon";
 import { CopyableCommand, ExpandableList } from "../layout";
 import { clientName, mainClient, openedLine, stoppedLine } from "./format";
 import { FIXTURE_PACKAGE, fixtureCover, fixtureProjects, type FixtureState } from "./fixtures";
-import { packageInfoOf, type PackageInfo } from "./toolVersions";
+import { packageInfoOf, versionText, type PackageInfo } from "./toolVersions";
 
 type Projects = { kind: "loading" } | { kind: "error"; message: string } | { kind: "list"; projects: KnownProject[] };
 
 // Kept while the app runs, so coming back to Home shows the list at once.
 let lastProjects: KnownProject[] | undefined;
 let loadedPackage: PackageInfo | undefined;
-const coverCache = new Map<string, string | null>();
+// Only visible cards queue a read. Keep at most one full image in transit from the desktop.
+let coverQueue = Promise.resolve();
 
 /** For tests: forget what an earlier render loaded. */
 export function resetHomeCache() {
   lastProjects = undefined;
   loadedPackage = undefined;
-  coverCache.clear();
 }
 
 /** The fixture stands in only for a development build in a plain browser. */
@@ -44,7 +46,7 @@ export interface HomeSource {
   cover: (root: string) => string | null;
   /** Takes the mod off this list only. */
   forget: (root: string) => Promise<void>;
-  info: () => Promise<PackageInfo | undefined>;
+  readReleases?: ReleaseReader;
   /** What the list holds, for a screen reader. */
   intro: string;
   /** Where an unfinished setup stopped. */
@@ -53,6 +55,8 @@ export interface HomeSource {
 
 export interface HomePageProps {
   source?: HomeSource;
+  /** The running desktop app, also shown in its title bar. */
+  appVersion?: string;
   /** Shown after the page, such as the website's footer. */
   footer?: ReactNode;
   headingRef?: Ref<HTMLHeadingElement>;
@@ -105,61 +109,73 @@ function useProjects(source?: HomeSource) {
   }) };
 }
 
-function useCovers(projects: KnownProject[], source?: HomeSource) {
-  const [, setVersion] = useState(0);
+function ModCover({ project, source, placeholder, mark }: {
+  project: KnownProject; source?: HomeSource; placeholder?: string; mark?: string;
+}) {
+  const root = project.project_root;
   const fixture = source ? undefined : fixtureState();
-  const roots = projects.filter((project) => project.state !== "missing").map((project) => project.project_root).join("\n");
+  const missing = project.state === "missing";
+  const local = !source && !fixture && !missing;
+  const [picture, setPicture] = useState<string | null>(null);
+  const [broken, setBroken] = useState<string>();
   useEffect(() => {
-    if (fixture || source) return;
+    if (!local) return;
+    let active = true;
+    let pending = false;
+    const refresh = () => {
+      if (pending) return;
+      pending = true;
+      coverQueue = coverQueue.then(async () => {
+        if (!active) return;
+        const cover = await knownProjectCover(root).catch(() => null);
+        pending = false;
+        if (active) setPicture(cover);
+      });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
+  }, [local, root]);
+  const cover = missing ? null : source ? source.cover(root) : fixture ? fixtureCover(root) : picture;
+  return cover && cover !== broken
+    ? <img src={cover} alt="" onError={() => setBroken(cover)} />
+    : placeholder ? <img className={mark} src={placeholder} alt="" /> : null;
+}
+
+/** A selected revision takes precedence. Only cache the latest package across setups. */
+function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): PackageInfo | undefined {
+  const fixture = source ? undefined : fixtureState();
+  const [latest, setLatest] = useState<PackageInfo | undefined>(loadedPackage);
+  const [built, setBuilt] = useState<PackageInfo["tools"]>([]);
+  useEffect(() => {
+    if (source || fixture || !isTauriRuntime()) return;
     let active = true;
     void (async () => {
-      // One at a time: a cover is a file read, and the list is already on screen.
-      for (const root of roots ? roots.split("\n") : []) {
-        if (coverCache.has(root)) continue;
-        const cover = await knownProjectCover(root);
-        if (!active) return;
-        coverCache.set(root, cover);
-        setVersion((value) => value + 1);
+      const versions = await homeToolVersions();
+      if (!active) return;
+      setBuilt(versions);
+      if (manifest ? manifest.source.mode !== "latest" : loadedPackage) return;
+      const value = manifest ?? (await previewSourceManifestResult("latest", "")).value;
+      if (active && value) {
+        loadedPackage = packageInfoOf(value, versions);
+        setLatest(loadedPackage);
       }
     })();
     return () => { active = false; };
-  }, [roots, fixture]);
-  return (root: string) => source ? source.cover(root) : fixture ? fixtureCover(root) : coverCache.get(root) ?? null;
-}
-
-/** The newest package: the wizard's, else this run's. Until one is loaded, the tools built into the app. */
-function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): PackageInfo | undefined {
-  const fixture = source ? undefined : fixtureState();
-  const [info, setInfo] = useState<PackageInfo | undefined>(() => fixture ? FIXTURE_PACKAGE : loadedPackage);
-  useEffect(() => {
-    if (source) {
-      let shown = true;
-      void source.info().then((value) => { if (shown && value) setInfo(value); });
-      return () => { shown = false; };
-    }
-    if (fixture || !isTauriRuntime()) return;
-    const keep = (value: PackageInfo) => { loadedPackage = value; setInfo(value); };
-    const wizard = manifest?.source.mode === "latest" ? manifest : undefined;
-    if (!wizard && loadedPackage) return;
-    let active = true;
-    void (async () => {
-      const built = await homeToolVersions();
-      if (active && !loadedPackage) setInfo({ commit: "", tools: built });
-      const value = wizard ?? (await previewSourceManifestResult("latest", "")).value;
-      if (active && value) keep(packageInfoOf(value, built));
-    })();
-    return () => { active = false; };
-  }, [manifest, fixture]);
-  return info;
+  }, [manifest, fixture, source]);
+  if (source) return undefined;
+  if (fixture) return FIXTURE_PACKAGE;
+  if (manifest) return packageInfoOf(manifest, built);
+  return latest ?? (built.length ? { commit: "", tools: built } : undefined);
 }
 
 interface RowState { busy?: "open" | "go"; message?: string; result?: AgentStartResult }
 
-export function HomePage({ headingRef, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
+export function HomePage({ headingRef, appVersion, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
   const { state, retry, drop } = useProjects(source);
   const projects = state.kind === "list" ? state.projects : [];
-  const coverOf = useCovers(projects, source);
   const info = usePackage(manifest, source);
+  const releases = usePublicReleases(source ? source.readReleases : isTauriRuntime() ? homePublicReleases : undefined);
   const [rows, setRows] = useState<Record<string, RowState>>({});
   const setRow = (root: string, row: RowState) => setRows((current) => ({ ...current, [root]: row }));
 
@@ -227,9 +243,8 @@ export function HomePage({ headingRef, manifest, choices, placeholder, source, f
   const row = (project: KnownProject): ReactNode => {
     const missing = project.state === "missing";
     const unrecorded = project.state === "unrecorded";
-    const cover = missing ? null : coverOf(project.project_root);
     return <article className={`mods-row${missing ? " missing" : ""}`} aria-label={project.name}>
-      <span className="mods-thumb" aria-hidden="true">{cover ? <img src={cover} alt="" /> : <img className="mods-thumb-mark" src={placeholder} alt="" />}</span>
+      <span className="mods-thumb" aria-hidden="true"><ModCover project={project} source={source} placeholder={placeholder} mark="mods-thumb-mark" /></span>
       <div className="mods-text">
         <h2 title={project.shown_path}>{project.name}</h2>
         {missing ? <p className="mods-missing"><Icon name="warning" />Folder not found: <span>{project.shown_path}</span></p> : unrecorded ? <p className="mods-missing"><Icon name="warning" />Setup has no record of this mod any more.</p> : openedLine(project.last_used) && <p>{openedLine(project.last_used)}</p>}
@@ -242,8 +257,6 @@ export function HomePage({ headingRef, manifest, choices, placeholder, source, f
           : actions(project, false)}
     </article>;
   };
-
-  const heroCover = hero && coverOf(hero.project_root);
 
   return <div className="content-scroll mods-scroll">
     <div className="mods-page">
@@ -274,6 +287,7 @@ export function HomePage({ headingRef, manifest, choices, placeholder, source, f
         const label = RECOVERY_LABEL[project.interrupted?.action ?? ""];
         const stopped = source ? source.stopped(project) : stoppedLine(project.interrupted?.state ?? "");
         return <article key={project.project_root} className="mods-interrupted" aria-label={project.name}>
+          <ModCover project={project} source={source} />
           <div className="mods-text">
             <h2 title={project.shown_path}>{project.name}</h2>
             <p>{stopped}</p>
@@ -287,7 +301,7 @@ export function HomePage({ headingRef, manifest, choices, placeholder, source, f
       })}
 
       {hero && <article className={`mods-hero${solo ? " solo" : ""}`} aria-label={hero.name}>
-        <span className="mods-hero-art" aria-hidden="true">{heroCover ? <img src={heroCover} alt="" /> : <img className="mods-hero-mark" src={placeholder} alt="" />}</span>
+        <span className="mods-hero-art" aria-hidden="true"><ModCover key={hero.project_root} project={hero} source={source} placeholder={placeholder} mark="mods-hero-mark" /></span>
         <div className="mods-hero-text">
           <h2 className={hero.name.length > 32 ? "long" : undefined} title={hero.shown_path}>{hero.name}</h2>
           {openedLine(hero.last_used) && <p>{openedLine(hero.last_used)}</p>}
@@ -301,17 +315,19 @@ export function HomePage({ headingRef, manifest, choices, placeholder, source, f
 
       {list.length > 0 && <ExpandableList className="mods-list" label="Other mods" noun="other mods" initial={4} items={list.map((project) => ({ key: project.project_root, node: row(project) }))} />}
 
-      <Learn info={info} />
+      <Learn appVersion={appVersion} info={source ? undefined : info} web={Boolean(source)} releases={releases?.versions} saved={releases?.saved} />
     </div>
     {footer}
   </div>;
 }
 
-function Learn({ info }: { info?: PackageInfo }) {
+function Learn({ appVersion, info, web, releases, saved }: { appVersion?: string; info?: PackageInfo; web: boolean; releases?: ReadonlyMap<string, string>; saved?: boolean }) {
   const tutorial = tutorialVideoUrl();
   const videos: HomeVideo[] = [...(tutorial ? [{ url: tutorial, title: "Video tutorial", subtitle: "", alt: "Video tutorial" }] : []), ...homeVideos()];
-  const tools = info?.tools ?? [];
-  if (!videos.length && !tools.length) return null;
+  const showRelease = Boolean(releases?.size);
+  const releaseHeading = saved ? "Saved release" : "Release";
+  const showSetup = !web && Boolean(appVersion || info?.tools.length);
+  const revision = info && /^[0-9a-f]{40}$/.test(info.commit) ? info.commit : undefined;
   return <div className="mods-more">
     {videos.length > 0 && <section className="mods-learn" aria-labelledby="mods-learn-title">
       <h2 id="mods-learn-title">Learn</h2>
@@ -330,12 +346,35 @@ function Learn({ info }: { info?: PackageInfo }) {
         </a>
       </li>)}</ul>
     </section>}
-    {tools.length > 0 && <section className="mods-tools" aria-labelledby="mods-tools-title">
-      <h2 id="mods-tools-title">New in the tools</h2>
-      <ul>{tools.map((tool) => <li key={tool.name}>
-        <span><strong>{tool.name}</strong>{tool.line && <small>{tool.line}</small>}</span>
-        <span className="mods-tool-version">{tool.version}</span>
-      </li>)}</ul>
-    </section>}
+    <section className="mods-tools" aria-labelledby="mods-tools-title">
+      <h2 id="mods-tools-title">HOI4 Factory tools</h2>
+      <table aria-labelledby="mods-tools-title">
+        <thead><tr>
+          <th scope="col">Tool</th>
+          <th scope="col">What it does</th>
+          {showRelease && <th scope="col">{releaseHeading}</th>}
+          {showSetup && <th scope="col">In setup</th>}
+        </tr></thead>
+        <tbody>{FACTORY_TOOLS.map((tool) => {
+          const release = versionText(releases?.get(tool.docs));
+          const label = !saved && (web || release === "Unreleased" || release === "Online") ? release : releaseHeading + " " + release;
+          const kit = tool.docs === "agentic-hoi4-modding-kit";
+          const included = kit ? revision?.slice(0, 8) : versionText(tool.docs === "hoi4-agentic-setup"
+            ? appVersion : info?.tools.find((item) => item.name === tool.name)?.version);
+          const detail = kit && revision ? "Kit commit " + revision : undefined;
+          const published = kit && release ? "Published kit package " + release : undefined;
+          return <tr key={tool.docs}>
+            <th scope="row">
+              {web ? <a href={'https://docs.hoi4factory.app/' + tool.docs + '/'} target="_blank" rel="noreferrer noopener">{tool.name}<span className="visually-hidden"> (opens in your browser)</span></a> : tool.name}
+              {release && <span className="mods-inline-version" title={published}>{label}</span>}
+              {included && <span className="mods-inline-version" title={detail}>In setup {included}</span>}
+            </th>
+            <td>{tool.purpose}</td>
+            {showRelease && <td className="mods-tool-version" title={published}>{release || "Unknown"}</td>}
+            {showSetup && <td className="mods-tool-version" title={detail}>{included || "N/A"}</td>}
+          </tr>;
+        })}</tbody>
+      </table>
+    </section>
   </div>;
 }

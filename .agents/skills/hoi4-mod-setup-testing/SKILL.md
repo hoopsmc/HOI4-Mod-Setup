@@ -509,7 +509,7 @@ asset/dependency-evidence separation. CI also runs
 native gates and unsuccessful or foreign-app main-protection evidence.
 
 Linux core-only fuzz jobs install `pkg-config` and `libdbus-1-dev` before
-compilation because the native Secret Service adapter is part of the core.
+compilation. The release workflow checks that order.
 Native Linux CI, preview, and release run the isolated credential smoke through
 `env -u HOI4_TEST_IMAGE_VAULT_ADAPTER bash scripts/test_linux_credentials.sh`.
 Require the exact ignored test to exist and execute; a zero-test success is not

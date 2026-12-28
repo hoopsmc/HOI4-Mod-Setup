@@ -10,7 +10,13 @@ import { createInterface } from "node:readline";
 const root = resolve(import.meta.dirname, "..");
 const clientVersion = JSON.parse(await readFile(resolve(root, "package.json"), "utf8")).version;
 const manifestPath = resolve(root, "docs", "source-manifest", "hoi4-mod-setup.manifest.json");
-const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const manifestBytes = await readFile(manifestPath);
+const identity = JSON.parse(await readFile(resolve(root, "docs/source-audit/current_manifest_identity.json"), "utf8"));
+if (manifestBytes.length !== identity.manifest_size
+    || createHash("sha256").update(manifestBytes).digest("hex") !== identity.manifest_sha256) {
+  throw new Error("The bundled manifest does not match the reviewed source snapshot.");
+}
+const manifest = JSON.parse(manifestBytes.toString("utf8"));
 const component = manifest.components.find((candidate) => candidate.id === "mcp.hoi4_agent_tools");
 const health = component?.validation?.find((rule) => rule.id === "mcp.hoi4.health")?.parameters;
 const platform = process.platform === "win32" ? "windows" : process.platform;
@@ -24,7 +30,12 @@ function requireEvidence() {
   if (!health || health.package_name !== "hoi4-agent-tools" || !/^\d+\.\d+\.\d+$/.test(health.package_version ?? "")) {
     throw new Error("The bundled manifest does not declare an exact reviewed MCP package version.");
   }
-  if (!Array.isArray(health.required_tools) || health.required_tools.length !== 28) {
+  // The pinned package decides the route list. Use the same bounds as mcp_target.rs.
+  const tools = health.required_tools;
+  if (!Array.isArray(tools) || tools.length < 1 || tools.length > 4096
+      || new Set(tools).size !== tools.length
+      || tools.some((tool) => typeof tool !== "string" || !tool.startsWith("hoi4.")
+        || Buffer.byteLength(tool) > 256 || /\p{Cc}/u.test(tool))) {
     throw new Error("The bundled MCP tool list does not match the current source contract.");
   }
   if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(health.package_integrity ?? "")

@@ -108,13 +108,11 @@ Show the title:
 
 **3D models workflow**
 
-When yes, explain Meshy.ai and possible cost, store the key in Windows Credential Manager or macOS Keychain, save only an opaque reference, inject only as `MESHY_API_KEY`, and never log or serialize it.
+For optional Meshy use, explain provider costs, store the key in Windows Credential Manager, macOS Keychain or Linux Secret Service, save only an opaque reference, inject only as `MESHY_API_KEY`, and never log or serialize it.
 
 Derive every package, command, version, adapter, and health check from the manifest or verified repository script. Install the repository-declared skill, subagent, bootstrap, wrappers, adapters, and support files. Show external actions in dry run and run approved health checks.
 
-The current repository route is Windows-oriented. Mark it unsupported on macOS until the repository supplies a verified route. Do not invent one.
-
-Missing key leaves 3D incomplete without blocking core readiness. Add Configure key to Update and Repair.
+Use only platforms declared by the selected source. Verify the Blender stage without a key. If a selected Meshy key is unavailable, leave 3D incomplete without blocking core readiness. Offer Configure key in Update and Repair.
 
 ## ComfyUI HOI4 portrait workflow
 

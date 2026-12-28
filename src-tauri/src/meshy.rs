@@ -13,9 +13,13 @@ use std::path::{Path, PathBuf};
 const CLI_MARKER: &str = "--run-verified-meshy-mcp";
 const PACKAGE_NAME: &str = "@meshy-ai/meshy-mcp-server";
 const PACKAGE_VERSION: &str = "0.6.9";
-/// The reviewed runtimes: the tree and its file count. The kit pins one of them, and a computer
-/// keeps the one it installed, so the older one stays accepted when the kit moves to the newer.
-const REVIEWED_RUNTIMES: [(&str, u64); 2] = [
+/// Each kit revision pins one complete tree and file count. Keep prior pairs
+/// for installations made from the corresponding earlier locks.
+const REVIEWED_RUNTIMES: [(&str, u64); 3] = [
+    (
+        "6843d822b296546cf2ba8f49771975122122a7abec5c8a3d1ccf5215feeb5c0e",
+        3950,
+    ),
     (
         "25ee1fcbe68f931c1786725a252dff4b5e06a0f464c6ac13ffb0e31bb88506cd",
         3950,
@@ -247,6 +251,31 @@ pub fn run_cli_if_requested() -> Option<i32> {
 mod tests {
     use super::*;
     use crate::mcp::materialize_verified_package_tree;
+
+    #[test]
+    fn current_kit_lock_and_runtime_are_reviewed_together() {
+        let manifest: crate::models::RemoteManifest = serde_json::from_slice(include_bytes!(
+            "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+        ))
+        .unwrap();
+        let lock = manifest
+            .components
+            .iter()
+            .find(|component| component.id == "workflow.3d")
+            .unwrap()
+            .expected_files
+            .iter()
+            .find(|file| file.path == ".tools/3d_pipeline/meshy_runtime/package-lock.json")
+            .unwrap();
+        assert_eq!(
+            lock.sha256.as_deref(),
+            Some("570a50c18d32af09e8e2f51a71cdda33d53d1a823c133339cf46f761482cbc20")
+        );
+        assert!(REVIEWED_RUNTIMES.contains(&(
+            "6843d822b296546cf2ba8f49771975122122a7abec5c8a3d1ccf5215feeb5c0e",
+            3950,
+        )));
+    }
 
     #[test]
     fn credential_route_accepts_only_the_exact_app_owned_cli_marker() {

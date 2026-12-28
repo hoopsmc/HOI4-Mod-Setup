@@ -2115,7 +2115,7 @@ mod tests {
     #[test]
     fn removed_compare_route_cannot_satisfy_current_technology_inspectors() {
         let manifest: RemoteManifest = serde_json::from_slice(include_bytes!(
-            "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+            "../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
         ))
         .unwrap();
         let target = manifest_target(&manifest).unwrap();

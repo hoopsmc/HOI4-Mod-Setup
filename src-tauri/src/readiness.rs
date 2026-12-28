@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 #[cfg(test)]
 pub(crate) fn manifest_wiki_pages() -> Vec<String> {
     serde_json::from_slice::<RemoteManifest>(include_bytes!(
-        "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+        "../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
     ))
     .map(|manifest| manifest.wiki.required_pages)
     .unwrap_or_default()
@@ -1686,7 +1686,7 @@ fn add_workflow_3d_check(checks: &mut Vec<ReadinessCheck>, status: &str, reason:
         status: normalized.into(),
         blocking: false,
         message: Some(match normalized {
-            "pass" => "Blender, its HOI4 add-ons and the 3D tools of the mod are set up.".into(),
+            "pass" => "Blender, HOI4 Blender Tools and the 3D tools of the mod are set up.".into(),
             "unsupported_platform" => "Not available on this computer.".into(),
             "not_selected" => "The 3D workflow was not selected.".into(),
             _ => format!("The 3D models workflow is not set up. {}", reason.trim())

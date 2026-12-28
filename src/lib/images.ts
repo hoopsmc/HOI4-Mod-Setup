@@ -58,6 +58,16 @@ export async function renderCoverPng(dataUrl: string, size: number): Promise<str
   return base64FromDataUrl(canvas.toDataURL("image/png"), "image/png");
 }
 
+// Setup generates an opaque black 600px PNG when a new mod has no art.
+// A browser imports files without the desktop's generated-file record.
+export async function visibleModPicture(url: string): Promise<boolean> {
+  const image = await loadImage(url);
+  if (!url.startsWith("data:image/png;") || image.naturalWidth !== 600 || image.naturalHeight !== 600) return true;
+  const { context } = canvasContext(600, 600);
+  context.drawImage(image, 0, 0);
+  return context.getImageData(0, 0, 600, 600).data.some((value, i) => value !== (i % 4 === 3 ? 255 : 0));
+}
+
 /** Render the image as a JPEG whose longest edge is at most `maxEdge` pixels
  * and whose size is at most `maxBytes`, lowering quality and then size. */
 export async function renderReferenceJpeg(dataUrl: string, maxEdge: number, maxBytes: number): Promise<string> {

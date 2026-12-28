@@ -120,7 +120,7 @@ Do not display permanent keyboard shortcut hints in the footer. Keyboard support
 
 ## Screen direction
 
-1. **Welcome and project selection**: two choices and a compact recent-project list. Hide source policy and installation policy details.
+1. **Home and project selection** show Create and Import, saved projects, tutorials and a table of all HOI4 Factory tools. Both editions show published releases when available. Label saved values when working offline. The separate desktop column identifies the running app, selected kit revision and package versions. The desktop Blog link opens in the system browser and precedes Help in the tab order. Keep the table and footer in the content column at phone and desktop widths.
 2. **New mod description**: mod name plus one large brief field with optional inferred-topic chips.
 3. **Project identity and descriptor setup**: populated generated identity fields, auto-filled root and launcher paths with editable overrides, compact form, generated-file rows, previews on demand, advanced fields collapsed.
 4. **Existing project scan**: visible bounded launcher-candidate confirmation before one progress surface with current scan stage, detected count, and cancel or pause.
@@ -137,15 +137,14 @@ Do not display permanent keyboard shortcut hints in the footer. Keyboard support
    models workflow**, **Super Events workflow**, and **ComfyUI portrait
    production**. Compatible additional manifest-declared optional workflows
    appear after those rows using their source title and description.
-   The 3D row says that the verified Meshy/Blender workflow is installed and
-   prepared automatically; action/network/write details remain in dry run.
+   The 3D row explains that Setup prepares Blender for Tripo or Meshy models.
+   Show actions, network access and writes in the dry run.
    The Super Events row shows no credential control or provider-specific
    status. The portrait row shows a provider choice and the minimum resource
    recommendation (16 GB VRAM and 25 GB storage) only when enabled, and
    provider-specific setup evidence uses progressive disclosure.
-   When present, **HOI4 Live Tools** appears as an additional manifest row. Its
-   selection also selects the live-testing route and provider; show its
-   experimental, Windows-only state without inventing a macOS action.
+   **HOI4 Live Tools** appears on the Live testing step. Show the supported
+   platforms for the selected source and keep the provider choice in sync.
    Selecting an image provider automatically checks its manifest route
    component and switching routes removes stale image route rows; the final
    plan remains the Rust dependency authority.

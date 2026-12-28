@@ -2,33 +2,31 @@
 
 ## Audit scope
 
-This planning package uses two evidence sets:
+The checked-in setup package uses the format 7 manifest from
+[Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding/commit/49ae97f45c7e3727ebe9517cfce0851ebb2f4f72).
+The generator read source revision `660035299884e6b0114f18d5f02756df9385572c`.
+The publication changes only `hoi4-mod-setup.manifest.json`. Its Git blob
+is `171900f7b77d6a403644821a7f9143b508097a17` and the SHA-256 of its 1,914,070 bytes is
+`7efdf979d4399ca8a2f0ca6f3a3fe4b717d861a5cabb6ae61d81c45b3b7967d0`.
 
-1. The project files supplied with the request, including all Markdown skills, all supplied subagent TOML files, the project instruction file, the mechanics guide, and the current event, cluster, and scenario catalog CSV snapshots.
-2. The historical audit in `source-audit/live_repository_inventory.json` records immutable source revision `4c06817803a6c64ae54d43063d019617fd991c24`. Its inventory remains valid historical evidence, not the current app pin. The package includes canonical Claude sources and native client projections, portraits, the offline wiki, bounded 3D tooling, the published HOI4 Agent Tools 4.0.3 contract with explicit Windows/Linux integrity, and the verified optional Windows Live Tools release.
+`source-audit/current_manifest_identity.json` binds the published bytes to
+the source revision. The 119 components declare HOI4 Agent Tools
+4.25.0, the bounded Blender workflow, the optional Meshy runtime and
+HOI4 Live Tools 1.6.0. Setup resolves each installation at a single
+commit and checks the selected files against that manifest.
 
-The current app pin is `package-2026-10-14.1`, manifest publication commit
-`9799c33ee0b1e5c9c5e2913b3ff7f93b40ce6175`, generated from source commit
-`4ce68a2f090de9fc885b63b1398b9f8999b84fbf`. The
-checked-in app manifest is that published manifest without the retired
-live-testing option and the retired Comfy Cloud portrait components, and with the current account name in its links, with Git blob `00d185472655943afb619c161f7c190c70981b8f`;
-its SHA-256 is `8d5982da27d46599e6d983a227067dfb514923f7ee9e68fc1a8c3965487ce925`.
-This delta adds a source-verified private npm toolchain and matching guidance,
-without changing MCP package/tree/entry pins. Source CI verified Windows/Linux
-x64 with Node 22 and 24. Runtime resolution still binds the manifest and every
-selected file to one immutable commit.
-The machine-readable binding for this current fixture is
-`source-audit/current_manifest_identity.json`; tests use it instead of the
-historical repository inventory.
+The [format 5 compatibility fixture](fixtures/README.md#format-5-bootstrap-fixture)
+remains available to older locks with its exact hash. The inventories in
+`source-audit/uploaded_sources_inventory.json` and
+`source-audit/live_repository_inventory.json` describe the original audit
+at revision `4c06817803a6c64ae54d43063d019617fd991c24`.
 
-Historical machine-readable inventories remain in `source-audit/uploaded_sources_inventory.json` and `source-audit/live_repository_inventory.json`. Their revision fields identify the snapshots actually inspected; current file evidence is in the canonical `source-manifest/hoi4-mod-setup.manifest.json`.
-
-## Fully read and processed
+## Original audit
 
 The supplied text sources were loaded, parsed, section-indexed, and reviewed. This covers `AGENTS(4).md`, `CHAOS_REDUX_MECHANICS(4).md`, every supplied skill Markdown file, every supplied `chaosx_*.toml` subagent file, and all three supplied catalog CSV snapshots.
 
 The live repository inspection re-inventoried every manifest-declared skill and
-Codex subagent path and verified its immutable Git-blob evidence. The current
+Codex subagent path and verified its immutable Git-blob evidence. That
 sync inspected the added and changed contract surfaces, including:
 
 - `README.md`
@@ -52,29 +50,33 @@ sync inspected the added and changed contract surfaces, including:
 - `.tools/sync/` generators and drift checks for canonical Claude sources
 
 Unchanged workflow prose remains covered by its prior full-read audit plus the
-new exact path, size, and SHA-256 inventory. The current sync does not claim a
-fresh line-by-line semantic review of every unchanged wiki or workflow file.
+new exact path, size, and SHA-256 inventory. The present update checks file evidence without claiming a fresh line-by-line
+review of every unchanged wiki or workflow file.
 
 ## Verification limits
 
 The body of every offline wiki article was not fully read. The installer design inspected the distribution, observed page set, required core page names, and snapshot marker. Binary media in the wiki and visual reference libraries were not individually inspected. Their paths, containment, hashes, and component ownership belong to installation validation.
 
-The root `LICENSE` declares Apache-2.0 for original package code and guidance. Third-party material retains separate terms; the package license does not establish missing wiki or inherited visual-asset rights. Wiki provenance remains `repository_only` and its formal license status remains `not_found`.
+The original audit recorded the source license and the wiki separately.
+The format 7 manifest reports verified source and license metadata for the
+wiki. It distinguishes wiki text from images, which retain their own terms.
+Older projects use the provenance recorded at installation.
 
 The schema-5 manifest at `cbefeb75cb469ec8b851baa542de53c47dcd754e` was generated from `7c3667037abd32422e5b9073add36098f208be17`. Its exact Git-blob SHA-256 is `2d2b2908959fa7ddd0148cbf8575a841d597776b0f735438288f3c2e76b0025c`; it contains 1665 file-evidence records. The MCP pin comes from npm registry integrity and a clean isolated published-package installation. Runtime resolution verifies every selected blob against the same immutable source revision before staging.
 
-### Corrected publication declarations
+### Health and installation checks
 
-The publication now names the implemented Technology Tree Viewer tools exactly
-as `hoi4.tech_inspect` and `hoi4.tech_render`; comparison uses
-`hoi4.tech_inspect` with `mode: "compare"`. It also
-declares `uv` as a required 3D tool and binds the reviewed bootstrap arguments,
-network access, expected external writes, current-user privilege, and rollback
-boundary. The upstream workflow regenerates manifest file evidence whenever a
-declared source tree changes, so new or changed skills and subagents can be
-consumed by the app without releasing a new app binary.
+The current Agent Tools health rule names 13 required tools. Setup compares
+the server's advertised version and tool list with the selected revision.
+The format 5 compatibility fixture separately requires its original 28 tools,
+including the Technology Tree Viewer routes.
 
-## Live repository inventory
+The 3D manifest declares uv and records the reviewed bootstrap arguments,
+network access, expected external writes, current-user privilege and rollback
+boundary. The upstream workflow regenerates file evidence when a declared
+tree changes. File-only additions can then reach Setup without an app update.
+
+## Original repository inventory
 
 | Group | Observed role |
 | --- | --- |
@@ -145,25 +147,30 @@ Selected-only workflow subagents reviewed:
 
 Repository directory pages and cached listings can lag or differ. The application must resolve a commit first and expand that exact tree. A branch directory listing alone cannot define an installation.
 
-### MCP configuration has explicit Windows and Linux routes
+### MCP package identity depends on the platform
 
-The source declares Windows `hoi4-agent-tools.cmd` and native Linux `hoi4-agent-tools` targets with separate complete package-tree evidence. Linux uses a current-user XDG npm prefix and two exact contained links; the app registers verified native Node plus the absolute server entry for each selected client. macOS keeps its unsupported core-server state.
+The current manifest names the Windows launcher and the native Linux and
+Apple silicon launchers. Each has a separate package-tree identity. Setup
+checks the matching tree, verifies Node and starts the declared server entry.
+An older project uses only the routes declared by its locked revision.
 
-### Current 3D setup is Windows-oriented
+### 3D setup follows the selected source
 
-The bootstrap, production `blender_hoi4` adapter, and wrappers use `.cmd`, PowerShell guidance, `winget`, `blender.exe`, Windows Program Files, and LocalAppData. The app must not invent Homebrew packages, shell scripts, Blender paths, or macOS commands. On macOS and Linux, this optional workflow is `unsupported_platform` until the repository adds a route.
-
-### 3D version policy documentation has drift
-
-The README describes pinned dependencies. The bootstrap resolves several dependencies at setup time and records observed versions and hashes. The app must show executable repository behavior as the source of truth, preserve the exact observed resolution in the project lock, and surface the wording mismatch to maintainers.
+The current workflow provides Windows and shell wrappers for HOI4 Blender
+Tools. The selected source supplies the bootstrap, dependency locks and
+optional Meshy runtime. Setup checks the declared files and keeps the motion
+library choice when running a health check. See the [3D installation
+contract](07_3d_meshy_credentials.md) for supported systems and credentials.
 
 ### Generic files still contain project-specific examples
 
 Some reusable skills include absolute Chaos Redux paths or project-specific reference locations. The scanner must report them. AGENTS adaptation must replace, preserve by explicit approval, or remove them. They cannot become defaults for another mod.
 
-### Wiki provenance is incomplete
+### Wiki location follows the selected revision
 
-The wiki is a Markdown and media tree with an observed marker `_last_updated_on_27_Nov_2025.txt`. No formal source or license metadata was verified. The app may install repository content, but it must show provenance as repository-only and licensing as unverified.
+Setup uses the destination, required pages, media policy and provenance from
+the selected source. See [wiki installation](05_wiki_installation.md) for
+the change of directory and the checks on older projects.
 
 ## Catalog observations
 
@@ -178,7 +185,7 @@ The supplied Chaos Redux event catalog snapshot contains hundreds of mixed-state
 
 ## Remaining source limitations
 
-- add formal Agentic repository and wiki license evidence when available
+- keep source, wiki text and media provenance separate when refreshing the manifest
 - publish new or changed executable routes only alongside a reviewed app-owned
   allowlisted adapter; file-only component additions remain dynamic
 - retain the current immutable MCP package-tree and live tool-list health

@@ -1213,6 +1213,7 @@ pub fn run() {
             remember_project_use,
             forget_project,
             home_tool_versions,
+            home_public_releases,
             resume_installation,
             discard_installation_staging,
             open_in_codex,
@@ -3093,7 +3094,7 @@ fn remove_meshy_credential(reference: CredentialReference) -> Result<(), String>
 fn resolve_installed_manifest(lock: &InstallationLock) -> Result<RemoteManifest, AppError> {
     if lock.source.manifest_origin == "bundled_revision_bootstrap" {
         let bundled_bytes =
-            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json");
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json");
         if sha256_bytes(bundled_bytes) != lock.source.manifest_sha256 {
             return Err(AppError::Source(
                 "the bundled manifest no longer matches its lock evidence".into(),
@@ -4468,14 +4469,12 @@ fn run_3d_health_check_blocking(project_root: String) -> Result<WorkflowHealthRe
     let spec = crate::process::ProcessSpec {
         executable: python.clone(),
         executable_sha256: Some(sha256_file(&python).map_err(command_error)?),
-        args: vec![
-            "-I".into(),
-            private_script.display().to_string(),
-            "--project-root".into(),
-            root.display().to_string(),
-            "--verify-reviewed-config".into(),
-            "--quiet".into(),
-        ],
+        args: three_d_bootstrap_arguments(
+            &private_script,
+            &root,
+            &script_bytes,
+            lock.three_d_motion_library.unwrap_or(true),
+        ),
         cwd: Some(root.clone()),
         platform,
         environment_names,
@@ -9020,6 +9019,16 @@ fn home_tool_versions() -> Vec<crate::known_projects::ToolVersion> {
 }
 
 #[tauri::command(async)]
+async fn home_public_releases(
+    etag: Option<String>,
+) -> Result<Option<crate::known_projects::ReleaseList>, String> {
+    run_blocking_command("home-public-releases", move || {
+        Ok(crate::known_projects::public_releases(etag))
+    })
+    .await
+}
+
+#[tauri::command(async)]
 fn resume_installation(
     project_root: String,
     transaction_id: String,
@@ -10553,7 +10562,7 @@ mod tests {
                 .unwrap();
         assert!(legacy.image_generation.is_none());
         let current: RemoteManifest = serde_json::from_slice(include_bytes!(
-            "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+            "../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
         ))
         .unwrap();
         assert!(current.image_generation.is_some());
@@ -10611,7 +10620,7 @@ mod tests {
     #[test]
     fn many_image_providers_use_a_bounded_skill_and_complete_managed_reference() {
         let manifest: RemoteManifest = serde_json::from_slice(include_bytes!(
-            "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+            "../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
         ))
         .unwrap();
         let providers = manifest.image_generation.as_ref().unwrap()["providers"]
@@ -12350,7 +12359,7 @@ config_file = "agents/hoi4_super_event_art_researcher.toml"
         // hoopsmc/HOI4-Mod-Setup#188: an update on macOS required action
         // evidence for the Windows/Linux-only HOI4 Agent Tools component.
         let mut manifest = crate::source::parse_manifest(
-            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json"),
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"),
             None,
         )
         .unwrap();
@@ -12396,7 +12405,7 @@ config_file = "agents/hoi4_super_event_art_researcher.toml"
     #[test]
     fn default_profile_additions_are_adopted_without_hardcoded_component_ids() {
         let mut manifest = crate::source::parse_manifest(
-            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json"),
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"),
             None,
         )
         .unwrap();
@@ -12428,7 +12437,7 @@ config_file = "agents/hoi4_super_event_art_researcher.toml"
     #[test]
     fn fresh_planning_records_unknown_optional_components_as_not_selected() {
         let mut manifest = crate::source::parse_manifest(
-            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json"),
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"),
             None,
         )
         .unwrap();
@@ -12455,7 +12464,7 @@ config_file = "agents/hoi4_super_event_art_researcher.toml"
     #[test]
     fn a_declined_optional_component_is_not_silently_adopted_when_it_becomes_default() {
         let mut previous_manifest = crate::source::parse_manifest(
-            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json"),
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"),
             None,
         )
         .unwrap();
@@ -12802,6 +12811,27 @@ config_file = "agents/hoi4_super_event_art_researcher.toml"
         )
         .unwrap();
 
+        let workflow = manifest
+            .components
+            .iter()
+            .find(|component| component.id == "workflow.3d")
+            .unwrap();
+        for path in [
+            ".tools/3d_pipeline/config/dependencies.lock.json",
+            ".tools/3d_pipeline/adapter/uv.lock",
+            ".tools/3d_pipeline/doctor.py",
+            ".tools/3d_pipeline/wrappers/run_blender_hoi4_adapter.cmd",
+            ".tools/3d_pipeline/wrappers/run_blender_hoi4_adapter.sh",
+        ] {
+            assert!(
+                workflow.expected_files.iter().any(|file| {
+                    file.path == path
+                        && file.size.is_some_and(|size| size > 0)
+                        && file.sha256.is_some()
+                }),
+                "missing 3D source evidence for {path}"
+            );
+        }
         let actions = manifest_external_actions(&manifest, &["workflow.3d".into()]);
         let action = actions
             .iter()
@@ -12832,6 +12862,27 @@ config_file = "agents/hoi4_super_event_art_researcher.toml"
         )
         .unwrap();
 
+        let workflow = manifest
+            .components
+            .iter()
+            .find(|component| component.id == LIVE_TOOLS_COMPONENT_ID)
+            .unwrap();
+        assert_eq!(
+            workflow.platforms,
+            [ManifestPlatform::Windows, ManifestPlatform::Macos]
+        );
+        let release = &workflow
+            .validation
+            .iter()
+            .find(|rule| rule.id == "live.bootstrap")
+            .unwrap()
+            .parameters;
+        assert_eq!(release["release_version"], "1.6.0");
+        assert_eq!(release["release_size"], 9_158_888);
+        assert_eq!(
+            release["release_sha256"],
+            "682cbc7e74e82eb46e3df44b255cb3dee77d5191609d966335f03b7814a8e164"
+        );
         let actions = manifest_external_actions(&manifest, &[LIVE_TOOLS_COMPONENT_ID.into()]);
         let action = actions
             .iter()
@@ -12882,9 +12933,9 @@ config_file = "agents/hoi4_super_event_art_researcher.toml"
     }
 
     #[test]
-    fn published_mcp_actions_bind_the_automatic_bootstrap_and_all_technology_routes() {
+    fn format_five_mcp_actions_bind_the_automatic_bootstrap_and_all_technology_routes() {
         let manifest = crate::source::parse_manifest(
-            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json"),
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"),
             None,
         )
         .unwrap();
@@ -13176,7 +13227,7 @@ developer_instructions = "Work on the named files."
     #[test]
     fn shared_mcp_route_is_requested_for_every_coding_environment() {
         let manifest = crate::source::parse_manifest(
-            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json"),
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"),
             None,
         )
         .unwrap();
@@ -13334,6 +13385,10 @@ developer_instructions = "Work on the named files."
 
     #[test]
     fn external_link_opener_accepts_only_product_reviewed_urls() {
+        assert!(is_allowed_external_url("https://hoi4factory.app/blog"));
+        assert!(!is_allowed_external_url(
+            "https://hoi4factory.app/blog?next=x"
+        ));
         assert!(is_allowed_external_url(
             "https://github.com/hoopsmc/Agentic-HOI4-Modding"
         ));

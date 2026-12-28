@@ -257,9 +257,9 @@ inside a new HOME/XDG profile and D-Bus session, with a temporary unlocked
 keyring and a synthetic value. It verifies save/read/delete and opaque-reference
 serialization without touching the desktop vault. CI explicitly removes
 `HOI4_TEST_IMAGE_VAULT_ADAPTER`; local developers may set it only to crosscheck
-an explicitly selected source Python vault adapter. Core-only Linux fuzz builds
-still need `pkg-config` and `libdbus-1-dev` because Secret Service is a native
-dependency of the core, independent of the optional Tauri desktop feature.
+an explicitly selected source Python vault adapter. Linux uses the keyring v1 facade over encrypted Secret Service through zbus.
+The service and username attributes identify entries created by earlier versions.
+The build without default features omits this client.
 
 The Tauri CLI uses the workspace-root `target/release` directory for native
 bundles; the release and launch-smoke scripts also accept the alternate

@@ -1,5 +1,11 @@
 # Acceptance criteria
 
+## Home
+
+- HOME-01. Type a name one letter at a time, reload, then change its generated ID. Home keeps one resumable project and preserves any separate finished project sharing a prefix.
+- HOME-02. The full tools table stays readable offline and at a phone width. Changing a version or omitting a release cannot remove a tool.
+- HOME-03. Home uses the mod picture in the large card and the smaller rows. Add, replace or remove artwork and return to Setup. Missing, unreadable and generated blank images fall back to the app mark. Browser artwork stays out of stored and synced project records.
+
 ## Source and manifest
 
 - SRC-01: The app installs from GitHub without cloning Agentic-HOI4-Modding.
@@ -205,19 +211,19 @@
 - 3D-04: Project stores only an opaque reference.
 - 3D-05: Approved processes receive `MESHY_API_KEY`.
 - 3D-06: Key never appears in logs, manifest, lock, config, Git, or previews.
-- 3D-07: Missing key leaves 3D incomplete.
-- 3D-08: Missing key does not block core readiness.
+- 3D-07: Without a selected key, Blender can be ready and Meshy is skipped.
+- 3D-08: A selected key that cannot be read or verified leaves 3D incomplete without blocking core readiness.
 - 3D-09: Packages, versions, commands, adapters, and tools come from repository evidence.
 - 3D-10: No substitute MCP or Blender command is invented.
 - 3D-11: Dependency and MCP health checks are visible.
-- 3D-12: Current unsupported macOS route is reported.
+- 3D-12: Only platforms declared by the selected 3D manifest are offered.
 - 3D-13: Every executable required by the selected repository wrapper,
   including `uv` when required by the bounded Blender adapter, is declared by
   the exact manifest revision before the workflow can be called complete.
 - 3D-14: Selecting the supported 3D workflow installs the exact source package,
   prepares reviewed MCP routes, and runs the verified bootstrap during
-  post-install checks. A successful bootstrap persists `ready`; missing
-  credentials or tools persists an honest non-blocking `incomplete` state.
+  post-install checks. A successful bootstrap records `ready`. A missing tool
+  or unavailable selected credential records a non-blocking `incomplete`.
 - 3D-15: The reviewed action discloses network access, external writes,
   current-user privilege, and the external rollback boundary. Managed project
   files remain transactionally reversible; downloaded runtimes and Blender

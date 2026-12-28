@@ -23,6 +23,7 @@
 <p align="center">
   <a href="#desktop-app-recommended">Desktop app</a> ·
   <a href="#web-edition-lightweight">Web edition</a> ·
+  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864302265">Also on Steam</a> ·
   <a href="docs/QUICKSTART.md">Quick start</a> ·
   <a href="docs/USER_GUIDE.md">User guide</a> ·
   <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a>

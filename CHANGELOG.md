@@ -2,8 +2,26 @@
 
 HOI4 Agentic Setup follows semantic versioning.
 
-## Unreleased (web edition)
+## Unreleased
 
+## 1.0.6 - 2026-12-28
+
+- Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.
+- Typing a mod name keeps one draft. Home hides the extra entries older versions saved while you typed.
+- Home shows your mod's thumbnail and checks for changes when you switch back to Setup on desktop.
+- Home lists all ten HOI4 Factory tools and checks for new releases. On desktop, **In setup** shows your app version, the selected kit revision and the versions that setup offers.
+- If the website is unavailable, Home keeps the last release labels saved on this device.
+- Setup offers HOI4 Script Extender 0.2.0 for the Windows x64 Steam open beta 1.20.3.0.bb4c (9926).
+- The current kit includes HOI4 Live Tools 1.6.0 for Windows and Mac and a verified Blender 5.3.1 download for the optional 3D workflow.
+- On Linux, Setup uses the updated Secret Service client for credentials.
+- A 3D health check keeps your choice to skip the humanoid motion library.
+- Setup accepts the updated Meshy runtime and keeps earlier verified installations working.
+- Home shows the Live Tools version in the selected package, including older versions you pinned.
+- The titles of the Learn videos on Home stay readable in narrow windows.
+
+### Web edition
+
+- Home shows the open mod's picture in this tab. The saved list and your account keep no copy of it.
 - The browser edition opens on **Home** with your mods: the ones worked on in this browser and the ones on your account, with unfinished setups on top.
 - At hoi4factory.app/setup/ the menu and footer are the website's of that day, and signing in on the website signs you in here.
 
@@ -664,7 +682,7 @@ stand in for those results.
   credentials, declare and prepare `uv`, and persist honest optional readiness
   without weakening core setup or rollback boundaries.
 - Isolate the verified Python bootstrap, keep Meshy credentials out of Blender
-  and dependency children, pin Meshy registry integrity and the io_pdx_mesh
+  and dependency children, pin Meshy registry integrity and the mesh exporter
   archive digest, execute Meshy from a complete lockfile-verified private
   runtime through the app-owned executable instead of project/PATH launchers,
   and checkpoint each selected external action separately.
