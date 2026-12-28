@@ -4,6 +4,8 @@ HOI4 Agentic Setup follows semantic versioning.
 
 ## Unreleased
 
+## 1.0.6 - 2026-12-28
+
 - Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.
 - Typing a mod name keeps one draft. Home hides the extra entries older versions saved while you typed.
 - Home shows your mod's thumbnail and checks for changes when you switch back to Setup on desktop.
@@ -15,6 +17,7 @@ HOI4 Agentic Setup follows semantic versioning.
 - A 3D health check keeps your choice to skip the humanoid motion library.
 - Setup accepts the updated Meshy runtime and keeps earlier verified installations working.
 - Home shows the Live Tools version in the selected package, including older versions you pinned.
+- The titles of the Learn videos on Home stay readable in narrow windows.
 
 ### Web edition
 
