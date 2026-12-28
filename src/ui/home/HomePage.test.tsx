@@ -1,12 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
-import { buildMaintenancePlanResult, findInterruptedTransaction, forgetProject, knownProjectCover, knownProjects, openInCodingEnvironment, rememberProjectUse, scanProject, type KnownProject } from "../../lib/tauri";
-import { resetHomeCache } from "./HomePage";
+import { buildMaintenancePlanResult, findInterruptedTransaction, forgetProject, homePublicReleases, knownProjectCover, knownProjects, openInCodingEnvironment, previewSourceManifestResult, rememberProjectUse, scanProject, type KnownProject } from "../../lib/tauri";
+import type { SourceManifestPreview } from "../../types";
+import { HomePage, resetHomeCache } from "./HomePage";
 
 vi.mock("../../lib/tauri", async () => {
   const actual = await vi.importActual<typeof import("../../lib/tauri")>("../../lib/tauri");
-  return { ...actual, buildMaintenancePlanResult: vi.fn(), checkForAppUpdate: vi.fn(async () => ({ value: null })), findInterruptedTransaction: vi.fn(), forgetProject: vi.fn(), knownProjectCover: vi.fn(), knownProjects: vi.fn(), openInCodingEnvironment: vi.fn(), rememberProjectUse: vi.fn(), scanProject: vi.fn(), readAiAccount: vi.fn(async (provider: string, model: string) => ({ available: true, authenticated: true, provider, model, auth_mode: "claude_account", usage_limited: false })), readCodexAccount: vi.fn(async () => null), homeToolVersions: vi.fn(async () => []), previewSourceManifestResult: vi.fn(async () => ({ value: null })) };
+  return { ...actual, buildMaintenancePlanResult: vi.fn(), checkForAppUpdate: vi.fn(async () => ({ value: null })), findInterruptedTransaction: vi.fn(), forgetProject: vi.fn(), knownProjectCover: vi.fn(), knownProjects: vi.fn(), openInCodingEnvironment: vi.fn(), rememberProjectUse: vi.fn(), scanProject: vi.fn(), readAiAccount: vi.fn(async (provider: string, model: string) => ({ available: true, authenticated: true, provider, model, auth_mode: "claude_account", usage_limited: false })), readCodexAccount: vi.fn(async () => null), homePublicReleases: vi.fn(async () => null), homeToolVersions: vi.fn(async () => []), previewSourceManifestResult: vi.fn(async () => ({ value: null })) };
 });
 
 function mod(name: string, patch: Partial<KnownProject> = {}): KnownProject {
@@ -28,6 +29,53 @@ afterEach(() => {
 });
 
 describe("desktop Home", () => {
+  it("uses the selected package's Live Tools version without overwriting the latest one", async () => {
+    const preview = (mode: "latest" | "pinned_commit", version: string) => ({
+      source: { mode, resolved_revision: "a".repeat(40) },
+      components: [{ id: "workflow.live_tools", validation: [{ id: "live.bootstrap", parameters: { release_version: version } }] }],
+    }) as unknown as SourceManifestPreview;
+    vi.mocked(knownProjects).mockResolvedValue({ value: [] });
+    vi.mocked(homePublicReleases).mockResolvedValueOnce({ tools: [{ docs: "hoi4-live-tools", version: "v1.6.0" }], etag: null, unchanged: false });
+    vi.mocked(previewSourceManifestResult).mockResolvedValueOnce({ value: preview("latest", "1.5.2") });
+    const page = (manifest?: SourceManifestPreview) => <HomePage manifest={manifest} appVersion="1.0.5" placeholder=""
+      choices={{ new: { title: "New", detail: "" }, existing: { title: "Existing", detail: "" } }}
+      onStart={vi.fn()} onContinue={vi.fn()} onManage={vi.fn()} onSetUpAgain={vi.fn()} />;
+    const { rerender } = render(page());
+    expect(await screen.findByRole("cell", { name: "v1.5.2" })).toBeInTheDocument();
+    rerender(page(preview("pinned_commit", "1.4.2")));
+    expect(screen.getByRole("cell", { name: "v1.4.2" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Release" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "In setup" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "v1.6.0" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "v1.0.5" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "aaaaaaaa" })).toHaveAttribute("title", "Kit commit " + "a".repeat(40));
+    rerender(page());
+    expect(screen.getByRole("cell", { name: "v1.5.2" })).toBeInTheDocument();
+    expect(previewSourceManifestResult).toHaveBeenCalledTimes(1);
+  });
+
+  it("refreshes the mod picture on return and recovers when the file is replaced or missing", async () => {
+    vi.mocked(knownProjects).mockResolvedValue({ value: [mod("Meridian")] });
+    const read = vi.mocked(knownProjectCover);
+    const { container } = render(<App />);
+    const hero = () => container.querySelector(".mods-hero-art img");
+    await vi.waitFor(() => expect(read).toHaveBeenCalledWith("C:/mods/Meridian"));
+    expect(hero()).toHaveClass("mods-hero-mark");
+    for (const picture of ["data:image/png;base64,QQ==", "data:image/jpeg;base64,Qg=="]) {
+      read.mockResolvedValue(picture);
+      fireEvent.focus(window);
+      await vi.waitFor(() => expect(hero()).toHaveAttribute("src", picture));
+    }
+    fireEvent.error(hero()!);
+    expect(hero()).toHaveClass("mods-hero-mark");
+    read.mockResolvedValue("data:image/png;base64,Qw==");
+    fireEvent.focus(window);
+    await vi.waitFor(() => expect(hero()).not.toHaveClass("mods-hero-mark"));
+    read.mockResolvedValue(null);
+    fireEvent.focus(window);
+    await vi.waitFor(() => expect(hero()).toHaveClass("mods-hero-mark"));
+  });
+
   it("opens a mod in its own coding client and remembers the use", async () => {
     vi.mocked(knownProjects).mockResolvedValue({ value: [mod("Iron Meridian")] });
     vi.mocked(openInCodingEnvironment).mockResolvedValue({ opened: true, message: "Codex opened." });

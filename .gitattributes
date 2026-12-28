@@ -2,6 +2,7 @@
 
 # Upstream audit artifacts retain their exact committed bytes and SHA-256.
 docs/source-manifest/*.json -text
+docs/fixtures/bootstrap/*.json -text
 
 *.bat text eol=crlf
 *.cmd text eol=crlf

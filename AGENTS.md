@@ -360,7 +360,7 @@ The optional-workflow titles are declarative:
 
 **Super Events workflow**
 
-A missing or invalid `MESHY_API_KEY` leaves the optional workflow incomplete and keeps core setup usable. Derive packages, commands, versions, adapters, Blender integration, and health checks from verified repository files. Do not invent a macOS route for a Windows-only repository workflow.
+The Blender stage can run without Meshy. A selected Meshy credential that is missing or invalid leaves 3D incomplete and keeps core setup usable. Derive packages, commands, versions, adapters, Blender integration, and health checks from verified repository files. Do not invent a macOS route for a Windows-only repository workflow.
 
 The HOI4 portrait-production workflow is a bounded optional
 workflow with Cloud, Local, RunPod, and Disabled choices. Its non-secret

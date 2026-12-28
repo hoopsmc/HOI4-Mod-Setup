@@ -51,8 +51,7 @@ may use a real account; ordinary CI must not.
   output; compatible new default-profile components are adopted on Update
   without restoring previously declined optional choices
 - platform resolution
-- documentation fixtures preserve manifest-declared Windows-only MCP and 3D
-  routes instead of presenting them as all-platform
+- documentation fixtures preserve the selected revision's MCP and 3D platforms
 - hashing
 - file classification
 - bounded project profiling: separate metadata counts and samples, content
@@ -108,8 +107,9 @@ may use a real account; ordinary CI must not.
 - flattened Chat-source mapping and size/collision policy
 - automatic image-provider route-component synchronization, stale image-route
   removal, and Rust dependency-closure authority
-- manifest-declared HOI4 Live Tools row, its live-testing dependency/provider
-  state, experimental Windows-only status, and honest unsupported-platform UI
+- manifest-declared HOI4 Live Tools row, its live-testing dependency and
+  provider on Windows and macOS, the disabled option on Linux, and older
+  sources that list Windows only
 - read-only scan exclusion of virtual environments, dependency trees, editor
   metadata, caches, generated artifacts, app-managed `.tools/`, `.tmp/`, and
   offline-wiki pages while retaining valid HOI4 files
@@ -240,11 +240,11 @@ installed shortcut rather than an active terminal.
 
 ### New macOS project
 
-Install platform-neutral core, report unsupported current Windows-only MCP and 3D routes, and keep core usable.
+Install the core on both Mac architectures. Offer the declared MCP and 3D routes on Apple silicon. Keep the core usable on Intel Macs and with Windows-only older revisions.
 
 ### Missing Meshy key
 
-Select 3D, omit key, complete core, verify incomplete optional status, configure later, and rerun health.
+Select 3D without Meshy and verify that the Blender stage can finish. Check that the health run preserves a declined motion library. Then select a key, deny vault access and verify that 3D stays incomplete while core setup can finish.
 
 ### Super Events workflow
 

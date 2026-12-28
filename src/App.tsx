@@ -2658,6 +2658,9 @@ export default function App() {
             Later
           </button>}
         </div>}
+        <ExternalLink className="titlebar-help titlebar-blog" href={COMMUNITY_LINKS.blog}>
+          <Icon name="book" />Blog <span className="visually-hidden">(opens in your browser)</span>
+        </ExternalLink>
         <button type="button" className="titlebar-help" onClick={() => setHelpOpen(true)}><CommunityIcon id="help" /><span>Help</span></button>
         <SettingsButton buttonRef={settingsButton} onClick={() => setSettingsSection((current) => current ?? "account")} />
       </header>
@@ -2710,7 +2713,7 @@ export default function App() {
           <div className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{copy.title}</div>
           {closeWarning && <div className="close-warning" role="alert">{closeWarning}</div>}
           <AccountDefaultsProvider value={{ preferences: accountPrefs, keys: state.accountDefaultKeys, open: () => setAccountOpenRequest((value) => value + 1) }}>
-          {state.screen === "home" ? <HomePage headingRef={headingRef} manifest={state.manifestPreview} choices={WELCOME_CHOICES} placeholder={appIcon} onStart={startFromHome} onContinue={continueKnownMod} onManage={manageKnownMod} onSetUpAgain={(project) => startFromHome("existing", project.project_root)} /> : <ScreenFrame screen={state.screen} copy={copy} state={state} canAdvance={!semanticAnalysisPending && !planPreparationPending && !installationPending && !recoveryPending && canAdvanceFromScreen(state, { scanComplete, scanError, scanPartial, findings })} scanStopped={Boolean(scanError)} scanDone={scanComplete && !scanError} pending={semanticAnalysisPending || recoveryPending} semanticProgressStage={semanticProgressStage} semanticProgressStartedAt={semanticProgressStartedAt} semanticProgressNow={semanticProgressNow} preparingPlan={planPreparationPending} planPreparationStartedAt={planPreparationStartedAt} planPreparationNow={planPreparationNow} headingRef={headingRef} onBack={goBack} onNext={goNext} forward={returnTarget && returnLabel ? { label: `Return to ${returnLabel}`, onClick: () => void jumpTo(returnTarget) } : undefined} onMaintenance={openMaintenance} onPrepareConflicts={prepareSetupPlan} onGoTo={(screen) => update({ screen, transactionError: undefined })}>
+          {state.screen === "home" ? <HomePage headingRef={headingRef} appVersion={appVersion} manifest={state.manifestPreview} choices={WELCOME_CHOICES} placeholder={appIcon} onStart={startFromHome} onContinue={continueKnownMod} onManage={manageKnownMod} onSetUpAgain={(project) => startFromHome("existing", project.project_root)} /> : <ScreenFrame screen={state.screen} copy={copy} state={state} canAdvance={!semanticAnalysisPending && !planPreparationPending && !installationPending && !recoveryPending && canAdvanceFromScreen(state, { scanComplete, scanError, scanPartial, findings })} scanStopped={Boolean(scanError)} scanDone={scanComplete && !scanError} pending={semanticAnalysisPending || recoveryPending} semanticProgressStage={semanticProgressStage} semanticProgressStartedAt={semanticProgressStartedAt} semanticProgressNow={semanticProgressNow} preparingPlan={planPreparationPending} planPreparationStartedAt={planPreparationStartedAt} planPreparationNow={planPreparationNow} headingRef={headingRef} onBack={goBack} onNext={goNext} forward={returnTarget && returnLabel ? { label: `Return to ${returnLabel}`, onClick: () => void jumpTo(returnTarget) } : undefined} onMaintenance={openMaintenance} onPrepareConflicts={prepareSetupPlan} onGoTo={(screen) => update({ screen, transactionError: undefined })}>
             {renderScreen(state, update, updateIdentity, updateDescription, findings, selectedFinding, setSelectedFinding, setFindings, scanComplete, scanError, scanProgress, scanPartial, scanLimitsHit, scanRequestId, scanCancellationRequested, cancelActiveScan, openMaintenance, startMaintenance, runMaintenanceReanalysis, chooseConflict, chooseProjectFolder, chooseLauncherFolder, async () => { await confirmAnalysis(); }, recoveryPending, maintenancePending)}
           </ScreenFrame>}
           </AccountDefaultsProvider>
@@ -4522,10 +4525,13 @@ export function offeredLiveTesting(selection: LiveTestingSelection): LiveTesting
   return { provider: OFFERED_LIVE_TESTING.includes(selection.provider) ? selection.provider : "none" };
 }
 
-/** The source says where HOI4 Live Tools runs. Without a catalog, Setup's own list applies. */
-function liveToolsSupported(state: Pick<WizardState, "manifestPreview">): boolean {
+/** Read the platform list from the selected kit, including its older provider catalog. */
+function liveToolsSupported({ manifestPreview }: Pick<WizardState, "manifestPreview">): boolean {
   const platform = currentUiPlatform();
-  return state.manifestPreview?.live_testing?.providers.find((item) => item.id === "hoi4_live_tools")?.supported_platforms.some((name) => name === "all" || name === platform) ?? (platform === "windows" || platform === "macos");
+  const component = manifestPreview?.components.find((item) => item.id === "workflow.live_tools");
+  if (component) return manifestComponentSupportsPlatform(component, platform);
+  const provider = manifestPreview?.live_testing?.providers.find((item) => item.id === "hoi4_live_tools");
+  return provider?.supported_platforms.some((name) => name === "all" || name === platform) ?? false;
 }
 
 /** 1.0.0 shows no experimental or internal labels: the kit's own wording is shown neutrally. */
@@ -4672,7 +4678,7 @@ const EXTENDER: GamePart = {
   icon: "code",
   title: "HOI4 Script Extender (experimental)",
   detail: "Lets a mod do what the game's own scripting cannot, such as changing the terrain or a border while you play. Off by default.",
-  note: <>An early version. In multiplayer every player needs the same version and the same mods. This is not tested yet, and the effects of this version pause in shared games. What a mod changed in a save with it stays there, so back up your saves first. Setup puts one file, winmm.dll, into the game folder and changes no file of the game. After a game update it stays off until a new version is out. <ExternalLink href={EXTENDER_SOURCE}>Source</ExternalLink>, <ExternalLink href={`${EXTENDER_SOURCE}/blob/main/LICENSE`}>MIT licence</ExternalLink></>,
+  note: <>Version 0.2.0 supports the 1.20.3 open beta (bb4c) on 64-bit Windows. Multiplayer is untested. Everyone needs the same extender version and mods. Rules and scenes stay off in shared games. Back up your saves first. Changes to a saved game stay there even after you remove the extender. Setup puts one file, winmm.dll, into the game folder and changes no file of the game. After a game update it stays off until a new version is out. <ExternalLink href={EXTENDER_SOURCE}>Source</ExternalLink>, <ExternalLink href={`${EXTENDER_SOURCE}/blob/main/LICENSE`}>MIT licence</ExternalLink></>,
   status: extenderStatus, install: extenderInstall, remove: extenderRemove,
 };
 
@@ -5415,7 +5421,7 @@ function PortraitProviderSetup({
   return <div className="stack narrow workflows-step">
     <section className="panel">
       <FromAccount settingKey="workflows" value={state.selectedComponents.filter((id) => workflowsOffered.includes(id))} offered={workflowsOffered} also={[{ settingKey: "portraits_route", value: portrait.provider }]} />
-      <ToggleRow icon="box" label="3D models workflow" detail={meshUnavailable ? meshUnavailableReason : "Prepares Blender with the HOI4 mesh tools and HOI4 Blender Tools, for Tripo or Meshy models"} checked={state.meshSelected && !meshUnavailable} disabled={Boolean(meshUnavailable)} onChange={(checked) => setWorkflow("workflow.3d", checked, { meshSelected: checked })} />
+      <ToggleRow icon="box" label="3D models workflow" detail={meshUnavailable ? meshUnavailableReason : "Prepares Blender and HOI4 Blender Tools for Tripo or Meshy models"} checked={state.meshSelected && !meshUnavailable} disabled={Boolean(meshUnavailable)} onChange={(checked) => setWorkflow("workflow.3d", checked, { meshSelected: checked })} />
       {state.meshSelected && !meshUnavailable && <ThreeDSubSteps state={state} update={update} />}
       <ToggleRow icon="star" label="Super Events workflow" detail={superEventsUnavailable ? (superEventsComponentUnavailableOnComputer(state) ? "Not available on this computer" : "Unavailable in the selected source version") : "Adds a ready-to-use popup, templates, example, and reusable registration workflow"} checked={state.superEventsSelected && !superEventsUnavailable} disabled={superEventsUnavailable} onChange={(checked) => setWorkflow("workflow.super_events", checked, { superEventsSelected: checked })} />
       <ToggleRow icon="portrait" label="ComfyUI portrait production" detail={!portraitAvailable ? (portraitPlatformUnavailable ? "Not available on this computer" : "Unavailable in the selected source version") : "Optional portraits drawn with your own ComfyUI or a RunPod server"} checked={portrait.enabled && portraitAvailable} disabled={!portraitAvailable} onChange={(checked) => choosePortraitProvider(checked ? "local" : "disabled")} />
@@ -5617,7 +5623,7 @@ export function DryRun({ state, update }: { state: WizardState; update: (patch: 
   const setupCheckLabel = (componentId: string) => componentId === "mcp.hoi4_agent_tools"
     ? "Check the installed AI tools"
     : componentId === "workflow.3d"
-      ? "Set up Blender and its HOI4 add-ons"
+      ? "Set up Blender and HOI4 Blender Tools"
       : componentId === "runtime.agent_sync"
         ? "Prepare the development tools"
         : "Check an installed integration";

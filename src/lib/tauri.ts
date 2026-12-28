@@ -93,6 +93,7 @@ interface TauriCommandMap {
   known_project_cover: { args: { projectRoot: string }; result: string | null };
   remember_project_use: { args: { projectRoot: string }; result: void };
   forget_project: { args: { projectRoot: string }; result: void };
+  home_public_releases: { args: { etag?: string }; result: { tools: { docs: string; version: string }[]; etag: string | null; unchanged: boolean } | null };
   home_tool_versions: { args: Record<string, never>; result: { name: string; version: string; line?: string }[] };
   app_update_check: { args: Record<string, never>; result: AppUpdateStatus };
   app_update_install: { args: Record<string, never>; result: void };
@@ -984,6 +985,10 @@ export async function forgetProject(projectRoot: string): Promise<CommandResult<
 }
 
 /** The tools Home names whose version the setup package does not state. */
+export async function homePublicReleases(etag?: string) {
+  return invokeCommand("home_public_releases", { etag });
+}
+
 export async function homeToolVersions(): Promise<{ name: string; version: string; line?: string }[]> {
   return (await invokeCommand("home_tool_versions", {})) ?? [];
 }

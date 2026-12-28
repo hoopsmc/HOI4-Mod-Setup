@@ -55,6 +55,8 @@ export const PORTRAIT_CHOICES: Choice[] = [
 ];
 export const COMPONENT_CHOICES: Choice[] = [
   { id: "docs.source", label: "Source workflow documentation" },
+  { id: "docs.linux", label: "Native Linux setup guide" },
+  { id: "runtime.chatgpt_sources", label: "Script for packaging ChatGPT project sources" },
 ];
 export const WORKFLOW_CHOICES: Choice[] = [
   { id: "workflow.3d", label: "3D models with HOI4 Blender Tools" },

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KnownProject } from "../lib/tauri";
 import type { HomeSource } from "../ui/home/HomePage";
-import { useSiteChrome } from "./parts/siteChrome";
+import { readSiteReleases } from "./parts/siteChrome";
 import { useMaybeAccountServices } from "../ui/accounts/AccountsContext";
 import { forgetMod, homeProject, webMods, type WebMod } from "./home-store";
 
@@ -21,9 +21,8 @@ const STEP_LINE: Record<string, string> = {
 };
 
 /** Home's list, and the mod behind each of its rows. */
-export function useHomeSource(open: boolean): { source: HomeSource; mod: (id: string) => WebMod | undefined } {
+export function useHomeSource(open: boolean, picture: { id: string; url: string | null } | null): { source: HomeSource; mod: (id: string) => WebMod | undefined } {
   const services = useMaybeAccountServices();
-  const chrome = useSiteChrome();
   const [revision, setRevision] = useState(0);
   const [byId] = useState(() => new Map<string, WebMod>());
   const last = useRef<KnownProject[]>(undefined);
@@ -45,9 +44,9 @@ export function useHomeSource(open: boolean): { source: HomeSource; mod: (id: st
       return last.current;
     },
     last: last.current,
-    cover: () => null,
+    cover: id => picture?.id === id ? picture.url : null,
     forget: (id) => forgetMod(id),
-    catalog: chrome.tools,
+    readReleases: readSiteReleases,
     intro: "The mods set up in this browser and on your account.",
     stopped: (project) => STEP_LINE[project.interrupted?.state ?? ""] ?? "The setup is not finished",
   };

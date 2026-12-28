@@ -576,7 +576,7 @@ export interface ManifestComponentPreview {
   environment: Array<{ name: string; secret: boolean; required: boolean; storage?: string | null; non_empty: boolean }>;
   expected_files: Array<{ path: string; sha256?: string | null; size?: number | null }>;
   capabilities: string[];
-  validation: Array<{ id: string; severity: string; kind: string; target?: string | null }>;
+  validation: Array<{ id: string; severity: string; kind: string; target?: string | null; parameters?: Record<string, unknown> }>;
   update: { strategy: string; remove_obsolete: boolean; preserve_local_additions: boolean };
 }
 

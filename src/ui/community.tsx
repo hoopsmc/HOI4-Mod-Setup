@@ -28,6 +28,7 @@ export const COMMUNITY_LINKS = links as {
   desktopDownload: string;
   /** The product website, the setup guide and the app's own licence, for Settings' About section. */
   website: string;
+  blog: string;
   docs: string;
   licence: string;
   /** The published videos Home shows. The thumbnail is a file in src/ui/videos. */

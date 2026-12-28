@@ -12,35 +12,37 @@ mod offline_lifecycle {
 
     #[test]
     fn fresh_planning_uses_the_resolved_manifest_default_when_primary_is_omitted() {
-        let manifest: RemoteManifest = serde_json::from_slice(include_bytes!(
-            "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
-        ))
-        .unwrap();
-        let (requested, selection) = requested_components_for_selection(
-            &manifest,
-            &serde_json::json!({"selectedComponents": []}),
-            "codex",
-        )
-        .unwrap();
-        assert_eq!(
-            selection.primary,
-            coding_environment::default_primary(&manifest)
-        );
-        assert_eq!(selection.primary, "claude_code");
-        let selected = expand_components(&manifest, &requested).unwrap();
-        assert!(selected.iter().any(|id| id == "core.claude.instructions"));
-        let native = manifest
-            .components
-            .iter()
-            .filter(|component| {
-                component.coding_environment.as_deref() == Some(selection.primary.as_str())
-                    && !component.optional
-            })
-            .collect::<Vec<_>>();
-        assert!(!native.is_empty());
-        assert!(native
-            .iter()
-            .all(|component| selected.contains(&component.id)));
+        for bytes in [
+            include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json").as_slice(),
+            include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json").as_slice(),
+        ] {
+            let manifest: RemoteManifest = serde_json::from_slice(bytes).unwrap();
+            let (requested, selection) = requested_components_for_selection(
+                &manifest,
+                &serde_json::json!({"selectedComponents": []}),
+                "codex",
+            )
+            .unwrap();
+            assert_eq!(
+                selection.primary,
+                coding_environment::default_primary(&manifest)
+            );
+            assert_eq!(selection.primary, "claude_code");
+            let selected = expand_components(&manifest, &requested).unwrap();
+            assert!(selected.iter().any(|id| id == "core.claude.instructions"));
+            let native = manifest
+                .components
+                .iter()
+                .filter(|component| {
+                    component.coding_environment.as_deref() == Some(selection.primary.as_str())
+                        && !component.optional
+                })
+                .collect::<Vec<_>>();
+            assert!(!native.is_empty());
+            assert!(native
+                .iter()
+                .all(|component| selected.contains(&component.id)));
+        }
     }
 
     struct IsolatedProfile {
@@ -886,8 +888,8 @@ mod offline_lifecycle {
         eprintln!("offline: building fresh all-component plan");
         let (mut plan, prepared) = build_plan(&state).unwrap();
         assert!(!root.exists(), "planning must leave the new root absent");
-        // Since PR 275, HOI4 Live Tools is the one live testing choice and it is
-        // offered on Windows only, so Linux and macOS select no live component.
+        // This fixture also exercises older, Windows-only revisions. It opts
+        // into Live Tools on Windows and tests the disabled choice elsewhere.
         let mut expected = vec![
             "mcp.hoi4_agent_tools",
             "workflow.3d",
@@ -902,7 +904,7 @@ mod offline_lifecycle {
                     .selected_components
                     .iter()
                     .any(|selected| selected.starts_with("workflow.live_")),
-                "no live testing component is selected off Windows"
+                "no live testing component is selected when the fixture opts out"
             );
         }
         for id in expected {

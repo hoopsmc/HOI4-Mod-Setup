@@ -178,7 +178,7 @@ describe("the offered ids match the setup package", () => {
   it("lists the components and workflows its manifest offers for a new mod", () => {
     const parts = (repoManifest as unknown as { components: Parameters<typeof optionalComponentUniverse>[0] }).components;
     expect(optionalComponentUniverse(parts).filter((id) => !id.startsWith("imagegen.")).sort()).toEqual(COMPONENT_CHOICES.map((choice) => choice.id).sort());
-    // The stored copy of the package is older than the extender's part, so the app may know more, never less.
+    // Older sources can omit workflows that Setup already knows.
     const known = WORKFLOW_CHOICES.map((choice) => choice.id);
     expect(workflowUniverse(parts).filter((id) => !known.includes(id))).toEqual([]);
   });

@@ -74,7 +74,7 @@ describe("the website's header and footer", () => {
     cleanup();
     const view = render(<Probe host="hoi4factory.app" />);
     await waitFor(() => expect(view.container.textContent).toBe("<nav>today</nav>"));
-    expect(fetchImpl).toHaveBeenCalledWith("/site-chrome.json");
+    expect(fetchImpl).toHaveBeenCalledWith("/site-chrome.json", expect.objectContaining({ credentials: "omit", redirect: "error", cache: "no-cache" }));
     cleanup();
     forgetSiteChrome();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 404 })));

@@ -272,7 +272,18 @@ Setup installs from the kit's `main`, so a kit change that moves, splits or rewr
 - Manifest paths must use canonical slash-separated spelling (with an optional directory trailing slash); collision keys use Unicode NFC plus case folding so composed and decomposed macOS names cannot map to two managed destinations.
 - The runtime rejects manifests whose wiki provenance/license status is outside the schema enums, whose latest policy does not require default-branch resolution plus recorded commit evidence, or whose signing policy requires verification that the build does not implement. Pinned commit/release modes are checked against the manifest's explicit allow flags.
 - Release tags are resolved through typed GitHub objects, including annotated-tag dereferencing, and pinned revisions are verified as commit objects before manifest or file access.
-- The MCP component is optional, verified on Windows and Linux, and provider-neutral; it depends on its verified bootstrap rather than `codex.config`. The setup-assistant choice does not change component selection or generated Codex TOML. Installed `codex.config` and MCP declarations independently control their later-development integrations. macOS retains an explicit unsupported state and never receives a substitute command. Its package-backed route requires exact npm integrity, canonical full-package-tree SHA-256/file count, runtime-entry identity, and required tools. The wrapper locates the current-user npm prefix but is never executed. On Windows require an OpenJS Foundation-signed Node executable; Linux requires a root-owned, non-writable, dpkg-verified native tool. Capture its local SHA-256 and recheck it at spawn. Linux uses explicit platform_targets and platform_pins, the XDG current-user npm prefix, and only the two source-pinned contained npm symlinks; all other links fail closed. Any missing evidence blocks execution. The offline wiki is always rooted at `paradox_wiki/`; the plan and lock copy the exact manifest `wiki.required_pages` list plus snapshot/media/provenance/license metadata for the resolved revision, and readiness blocks legacy locks that lack that evidence instead of using a newer bundle.
+- HOI4 Agent Tools is optional and independent of the setup assistant and
+  `codex.config`. Resolve the selected revision's platform targets and pins.
+  Require npm integrity, the exact installed tree hash and count, the runtime
+  entry identity and the required tools. The wrapper identifies the npm prefix.
+  Never execute it. On Windows require the signed Node executable. Apple
+  silicon requires the verified private Node runtime. On Linux require a
+  root-owned, non-writable, dpkg-verified native tool and the current-user XDG
+  prefix. Allow only the two source-pinned, contained npm links. Recheck the
+  executable hash before spawn. Missing evidence blocks execution.
+- Keep the selected revision's wiki destination, required pages, snapshot,
+  media policy and provenance in the plan and lock. An older lock without
+  that evidence needs repair before readiness can pass.
 - The MCP health probe requires exact protocol negotiation, an advertised
   server version matching the reviewed package version, a `tools` capability,
   and a `tools/list` result containing every declared
@@ -282,7 +293,7 @@ Setup installs from the kit's `main`, so a kit change that moves, splits or rewr
   file, 256 MiB total, and 10,000 files. A hidden npm lock is additional
   integrity evidence when npm emits it; full manifest integrity and exact
   package-tree identity remain required regardless.
-- The selected Windows 3D component may publish its exact npm lock and runtime
+- The selected 3D component may publish its exact npm lock and runtime
   identity dynamically, but the credential-bearing Codex route is rendered by
   the app as the absolute installed HOI4 Agentic Setup executable plus the one
   fixed Meshy CLI marker. Never preserve or generate a project batch/Python
@@ -344,8 +355,10 @@ Setup installs from the kit's `main`, so a kit change that moves, splits or rewr
   manifest `generated_for_revision` is its parent and which changes nothing but
   the manifest. Source validation compares evidence with the generated
   revision, so a later commit that edits an installed file still passes there
-  but fails the app's download hash check. Take the regenerated manifest from
-  that commit's `hoi4-mod-setup-manifest-preview` artifact.
+  but fails the app's download hash check. Take the exact manifest blob from
+  the publication commit. Compare it with the generator run and the pull
+  request's `hoi4-mod-setup-manifest-preview` artifact, allowing only the
+  expected `generated_for_revision` change. Verify the published file hashes.
 - Coding-client packages are also manifest data. Components tagged with
   `coding_environment` form the complete closure for exactly one primary and
   any additional environment selected by the user. Keep environment packages
@@ -423,11 +436,11 @@ Setup installs from the kit's `main`, so a kit change that moves, splits or rewr
   the repository's HOI4 Agent Tools capability, evidence, recovery, and
   troubleshooting guide. It depends on `mcp.hoi4_agent_tools`; documentation
   never substitutes for immutable executable or platform evidence.
-- The optional Windows 3D component includes the repository-owned
+- The optional 3D component includes the repository-owned
   `blender_hoi4` production adapter, worker, asset profiles, Meshy tool
   contract, and wrapper alongside the bootstrap evidence. Keep unrestricted
   Blender Lab development-only, derive every installed path from the verified
-  manifest, require declared `uv`, and do not infer a macOS route. The
+  manifest and require declared `uv` and platform wrappers. The
   manifest command must match the app-owned allowlisted action ID and fixed
   arguments and must declare network access, expected external writes,
   current-user privilege, and the rollback boundary. The app may run only that
@@ -497,7 +510,7 @@ Setup installs from the kit's `main`, so a kit change that moves, splits or rewr
 - cache corruption
 - wiki page coverage
 - unsupported platform state
-- source-backed fixtures preserve Windows/Linux MCP declarations and Windows-only 3D declarations
+- current fixtures check 3D on Windows, macOS and Linux and keep older Windows-only contracts covered
 - external-action declaration and approval binding
 - manifest provenance/update/signing policy rejection
 - manifest-owned image provider/model catalog expansion without adding app

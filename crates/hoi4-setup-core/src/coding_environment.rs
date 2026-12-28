@@ -1317,7 +1317,19 @@ mod tests {
         assert_eq!(image_and_live_config_path("kilo_code"), None);
     }
 
-    fn format_six(mut manifest: RemoteManifest) -> RemoteManifest {
+    // These synthetic clients must start from the original five-client catalog.
+    // The current package already has Kiro, Gemini CLI and the other adapters.
+    fn format_five_fixture() -> RemoteManifest {
+        let manifest: RemoteManifest = serde_json::from_slice(include_bytes!(
+            "../../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
+        ))
+        .expect("format 5 fixture parses");
+        assert_eq!(manifest.schema_version, "5.0.0");
+        manifest
+    }
+
+    fn format_six() -> RemoteManifest {
+        let mut manifest = format_five_fixture();
         manifest.schema_version = "6.0.0".into();
         for definition in &mut manifest.coding_environments {
             let client = native_client(&definition.id).unwrap();
@@ -1374,7 +1386,7 @@ mod tests {
     #[test]
     fn format_six_offers_only_clients_with_a_matching_adapter_or_manual_setup() {
         use crate::models::ManifestPlatform;
-        let mut manifest = format_six(published_manifest());
+        let mut manifest = format_six();
         add_client(
             &mut manifest,
             "gemini_cli",
@@ -1468,7 +1480,7 @@ mod tests {
             assert!(error.to_string().contains("cannot be installed"));
         }
         // A format 5 package never offers a client it did not ship.
-        let mut legacy = published_manifest();
+        let mut legacy = format_five_fixture();
         add_client(
             &mut legacy,
             "gemini_cli",
@@ -1614,7 +1626,7 @@ mod tests {
 
     #[test]
     fn shared_components_serve_every_listed_client_without_duplicate_destinations() {
-        let mut manifest = format_six(published_manifest());
+        let mut manifest = format_six();
         add_client(
             &mut manifest,
             "antigravity",

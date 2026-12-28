@@ -55,10 +55,6 @@ pub struct ToolVersion {
     pub line: Option<String>,
 }
 
-/// The HOI4 Blender Tools release the setup package pins in its 3D workflow's
-/// dependency lock, which the app reads only while it installs that workflow.
-const BLENDER_TOOLS_VERSION: &str = "0.1.0";
-
 /// "Works on the open beta 1.20.3" from a pin's "1.20.3.0.bb4c (9926), Steam open beta, Windows".
 fn works_on(build: &str) -> String {
     let version = build.splitn(4, '.').take(3).collect::<Vec<_>>().join(".");
@@ -79,12 +75,119 @@ pub fn tool_versions() -> Vec<ToolVersion> {
             version: pin.version,
             line: pin.game_builds.first().map(|(build, _)| works_on(build)),
         })
-        .chain([ToolVersion {
-            name: "HOI4 Blender Tools",
-            version: BLENDER_TOOLS_VERSION,
-            line: None,
-        }])
         .collect()
+}
+
+/// A label for the Home directory. It has no installation or navigation authority.
+#[derive(Debug, Serialize)]
+pub struct PublicRelease {
+    docs: String,
+    version: String,
+}
+
+const RELEASE_LIST: &str = "https://hoi4factory.app/site-chrome.json";
+const MAX_RELEASE_LIST_BYTES: u64 = 512 * 1024;
+
+/// Never expose the website's HTML, CSS, URLs or descriptions to the desktop.
+fn release_labels(reader: impl std::io::Read) -> Option<Vec<PublicRelease>> {
+    use std::io::Read as _;
+    let mut bytes = Vec::new();
+    reader
+        .take(MAX_RELEASE_LIST_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    if bytes.len() as u64 > MAX_RELEASE_LIST_BYTES {
+        return None;
+    }
+    let body: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+    let tools = body.get("tools")?.as_array()?;
+    if tools.len() > 64 {
+        return None;
+    }
+    Some(
+        tools
+            .iter()
+            .filter_map(|tool| {
+                let docs = tool.get("docs")?.as_str()?;
+                let version = tool.get("version")?.as_str()?;
+                if docs.is_empty()
+                    || docs.len() > 64
+                    || version.is_empty()
+                    || version.len() > 32
+                    || !docs
+                        .bytes()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+                    || !version
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-'))
+                {
+                    return None;
+                }
+                Some(PublicRelease {
+                    docs: docs.into(),
+                    version: version.into(),
+                })
+            })
+            .collect(),
+    )
+}
+
+#[derive(Debug, Serialize)]
+pub struct ReleaseList {
+    etag: Option<String>,
+    tools: Vec<PublicRelease>,
+    unchanged: bool,
+}
+
+/// Only accept the strong or weak hex tag emitted by the Factory site.
+fn release_etag(value: &str) -> bool {
+    let tag = value.strip_prefix("W/").unwrap_or(value);
+    tag.len() == 34
+        && tag.starts_with('"')
+        && tag.ends_with('"')
+        && tag.as_bytes()[1..33].iter().all(u8::is_ascii_hexdigit)
+}
+
+/// Only the fixed public directory. The sole optional input is a prior entity tag.
+pub fn public_releases(etag: Option<String>) -> Option<ReleaseList> {
+    let etag = etag.filter(|tag| release_etag(tag));
+    let mut request = reqwest::blocking::Client::builder()
+        .user_agent(concat!("HOI4-Agentic-Setup/", env!("CARGO_PKG_VERSION")))
+        .timeout(std::time::Duration::from_secs(8))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .ok()?
+        .get(RELEASE_LIST)
+        .header(reqwest::header::ACCEPT, "application/json");
+    if let Some(tag) = &etag {
+        request = request.header(reqwest::header::IF_NONE_MATCH, tag.as_str());
+    }
+    let response = request.send().ok()?;
+    if etag.is_some() && response.status() == reqwest::StatusCode::NOT_MODIFIED {
+        return Some(ReleaseList {
+            etag,
+            tools: Vec::new(),
+            unchanged: true,
+        });
+    }
+    if response.status() != reqwest::StatusCode::OK
+        || response
+            .content_length()
+            .is_some_and(|size| size > MAX_RELEASE_LIST_BYTES)
+    {
+        return None;
+    }
+    let etag = response
+        .headers()
+        .get(reqwest::header::ETAG)
+        .and_then(|value| value.to_str().ok())
+        .filter(|tag| release_etag(tag))
+        .map(str::to_owned);
+    Some(ReleaseList {
+        etag,
+        tools: release_labels(response)?,
+        unchanged: false,
+    })
 }
 
 /// What the app itself remembers. A damaged file costs the dates, never the list.
@@ -380,6 +483,31 @@ pub fn forget(app_root: &Path, root: &Path) -> Result<(), AppError> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn public_releases_expose_only_bounded_labels() {
+        let bytes = serde_json::to_vec(&json!({
+            "header": "<script>ignored</script>",
+            "tools": [
+                {"docs":"hoi4-imagegen","version":"v1.0.3","url":"https://example.test/"},
+                {"docs":"../other","version":"v3.0.0"},
+                {"docs":"hoi4-live-tools","version":"<b>1.0.0</b>"},
+                {"docs":"hoi4-agent-tools"}
+            ]
+        }))
+        .unwrap();
+        let labels = release_labels(bytes.as_slice()).unwrap();
+        assert_eq!(
+            serde_json::to_value(labels).unwrap(),
+            json!([{"docs":"hoi4-imagegen","version":"v1.0.3"}])
+        );
+        assert!(release_labels(std::io::repeat(b' ')).is_none());
+        let tag = r#""0b0c87eba30de957b6b75391be6eafe7""#;
+        assert!(release_etag(tag));
+        assert!(release_etag(&format!("W/{tag}")));
+        assert!(!release_etag(&format!("{tag}\r\nOther: x")));
+        assert!(!release_etag("*"));
+    }
 
     /// A real folder without links in its path, which macOS temp folders have.
     fn folder() -> (tempfile::TempDir, PathBuf) {

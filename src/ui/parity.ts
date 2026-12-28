@@ -51,6 +51,7 @@ export const ASSISTANT_PARITY: Record<AiProviderId, string> = {
 
 /** Desktop commands the web edition covers in the page, by what covers them. */
 export const WEB_COMMANDS: Record<string, string[]> = {
+  "public release labels on Home": ["home_public_releases"],
   "the setup assistant panel": ["ai_provider_profiles", "ai_model_list", "ai_analyze", "ai_account_read", "store_ai_provider_credential", "remove_ai_provider_credential", "openrouter_sign_in", "openrouter_sign_in_cancel", "openrouter_sign_in_link", "draft_mod_description"],
   "the folder chooser, scan findings and added files": ["scan_project", "cancel_scan", "pick_project_folder", "approve_scan_evidence", "confirm_codex_analysis", "pick_context_documents", "pick_context_images", "forget_context_attachment"],
   "the source and component steps": ["preview_source_manifest", "preview_descriptors"],

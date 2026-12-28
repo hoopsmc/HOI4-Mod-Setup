@@ -70,11 +70,11 @@ Read:
 - Secrets never enter target project files or locks.
 - Transactions are staged and reversible.
 - Optional workflows cannot block core readiness when unselected or incomplete.
-- Selecting the verified Windows 3D workflow prepares its MCP routes and runs
+- Selecting 3D on a declared platform prepares its MCP routes and runs
   the reviewed source bootstrap during transaction post-install checks.
-  Persist `ready` only after the verified-config run succeeds; otherwise keep
-  the optional workflow honestly `incomplete`. Managed rollback does not claim
-  to remove source-declared external runtimes or Blender extensions.
+  Meshy is optional. Persist `ready` only after the verified-config run
+  succeeds. A failure leaves the optional workflow `incomplete`.
+  Managed rollback leaves external runtimes and Blender extensions installed.
 - `workflow.super_events` is a provider-neutral optional component. Its
   recommendation uses the checked-in `codex-analysis` component ID/schema
   contract, unselected installs add no Super Events guidance to `AGENTS.md`,

@@ -18,7 +18,7 @@ use tempfile::{tempdir, TempDir};
 const LOCAL_ENDPOINT: &str = "http://127.0.0.1:11434/v1/chat/completions";
 
 fn source_resolution() -> SourceResolution {
-    let bytes = include_bytes!("../../../docs/source-manifest/hoi4-mod-setup.manifest.json");
+    let bytes = include_bytes!("../../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json");
     SourceResolution {
         identity: SourceIdentity {
             repository: format!("{SOURCE_OWNER}/{SOURCE_NAME}"),

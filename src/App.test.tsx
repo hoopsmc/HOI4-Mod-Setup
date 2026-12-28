@@ -1453,7 +1453,7 @@ describe("HOI4 Agentic Setup wizard", () => {
     Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)" });
     try {
       const mesh = {
-        id: "workflow.3d", display_name: "3D models workflow", description: "Blender and the HOI4 mesh tools", category: "workflow", optional: true,
+        id: "workflow.3d", display_name: "3D models workflow", description: "Blender and HOI4 Blender Tools", category: "workflow", optional: true,
         platforms: ["windows", "linux"], source: { kind: "tree", path: ".tools/3d_pipeline" }, destination: { path: ".tools/3d_pipeline/", ownership: "managed" },
         dependencies: [], required_tools: [], environment: [], expected_files: [], capabilities: [], validation: [],
         update: { strategy: "replace_if_unmodified", remove_obsolete: true, preserve_local_additions: true },
@@ -3105,6 +3105,17 @@ describe("HOI4 Agentic Setup wizard", () => {
     expect(screen.getByLabelText("Project folder")).toHaveValue("C:\\mods\\existing");
   });
 
+  it("opens the Factory blog in the system browser from the desktop title bar", async () => {
+    enableTauriRuntime();
+    render(<App />);
+
+    const blog = screen.getByRole("link", { name: /^Blog\s*\(opens in your browser\)$/ });
+    expect(blog.closest("header")).toContainElement(screen.getByRole("button", { name: "Help" }));
+    expect(blog).toHaveAttribute("href", "https://hoi4factory.app/blog");
+    expect(fireEvent.click(blog)).toBe(false);
+    await waitFor(() => expect(openExternalUrlResult).toHaveBeenCalledWith("https://hoi4factory.app/blog"));
+  });
+
   it("opens the source repository through the desktop browser bridge", async () => {
     enableTauriRuntime();
     render(<App />);
@@ -3541,7 +3552,7 @@ describe("HOI4 Agentic Setup wizard", () => {
     expect(screen.queryByText(/high risk|approval required|external tools/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("Setup checks", { selector: "summary" }));
     expect(screen.getByText("Check the installed AI tools")).toBeInTheDocument();
-    expect(screen.getByText("Set up Blender and its HOI4 add-ons")).toBeInTheDocument();
+    expect(screen.getByText("Set up Blender and HOI4 Blender Tools")).toBeInTheDocument();
   });
 
   it("lists a setup check one line each, in words", () => {
@@ -4184,9 +4195,9 @@ describe("live testing selection", () => {
     expect(card()).toContain("Version 0.1.0 is installed.");
     rerender(show({ game: game("newer", "1.20.4") }));
     expect(card()).toContain("Version 0.1.0 is installed, but not active: your game version (1.20.4) is newer than 1.20.3. An update comes with a new version of Setup.");
-    rerender(show({ game: game("newer", "1.20.4"), version: "0.1.1" }));
+    rerender(show({ game: game("newer", "1.20.4"), version: "0.2.0" }));
     expect(card()).toContain("newer than 1.20.3. Update it here.");
-    expect(screen.getByRole("button", { name: "Update the extender to 0.1.1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Update the extender to 0.2.0" })).toBeInTheDocument();
     rerender(show({ game: game("other_build", "1.20.3") }));
     expect(card()).toContain("but not active: your game is another build of version 1.20.3.");
     // Before the installation, for a player who is not in the open beta.

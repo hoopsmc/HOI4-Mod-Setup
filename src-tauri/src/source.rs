@@ -1756,13 +1756,12 @@ mod tests {
     }
 
     #[test]
-    fn checked_in_manifest_matches_the_supported_source_contract() {
+    fn historical_bootstrap_matches_the_format_five_contract() {
         assert_eq!(MANIFEST_PATH, "hoi4-mod-setup.manifest.json");
-        let bytes = include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json");
-        let inventory: Value = serde_json::from_str(include_str!(
-            "../../docs/source-audit/current_manifest_identity.json"
-        ))
-        .unwrap();
+        let bytes = include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json");
+        let inventory: Value =
+            serde_json::from_str(include_str!("../../docs/fixtures/bootstrap/identity.json"))
+                .unwrap();
         let manifest_sha256 = sha256_bytes(bytes);
         assert_eq!(
             inventory["manifest_sha256"].as_str(),
@@ -2132,6 +2131,9 @@ mod tests {
 
         assert_eq!(origin, "remote");
         assert_eq!(selected_bytes, remote_bytes);
+        assert_eq!(inventory["manifest_size"], bundled_bytes.len() as u64);
+        assert_eq!(inventory["manifest_sha256"], sha256_bytes(bundled_bytes));
+        assert_eq!(manifest.schema_version, "7.0.0");
         assert_eq!(
             manifest.generated_for_revision.as_deref(),
             inventory
@@ -2141,11 +2143,10 @@ mod tests {
     }
 
     fn live_tools_manifest_value() -> (Value, String) {
-        let bytes = include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json");
-        let inventory: Value = serde_json::from_str(include_str!(
-            "../../docs/source-audit/current_manifest_identity.json"
-        ))
-        .unwrap();
+        let bytes = include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json");
+        let inventory: Value =
+            serde_json::from_str(include_str!("../../docs/fixtures/bootstrap/identity.json"))
+                .unwrap();
         (
             serde_json::from_slice(bytes).unwrap(),
             inventory["manifest_generated_for_revision"]
@@ -2460,7 +2461,7 @@ mod tests {
 
     #[test]
     fn core_profile_keeps_windows_only_mcp_components_nonblocking_on_macos() {
-        let bytes = include_bytes!("../../docs/source-manifest/hoi4-mod-setup.manifest.json");
+        let bytes = include_bytes!("../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json");
         let manifest =
             parse_manifest(bytes, Some("32a85b3db800dcf2920c65a6093caaf1b9b81c8b")).unwrap();
         let profile = manifest
@@ -3100,7 +3101,7 @@ mod tests {
 
     fn format_six_fixture() -> Value {
         let mut value: Value = serde_json::from_slice(include_bytes!(
-            "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+            "../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
         ))
         .unwrap();
         value["schema_version"] = serde_json::json!("6.0.0");
@@ -3126,7 +3127,7 @@ mod tests {
     #[test]
     fn format_six_mcp_declarations_and_shared_components_are_validated() {
         let mut legacy: Value = serde_json::from_slice(include_bytes!(
-            "../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+            "../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
         ))
         .unwrap();
         legacy["coding_environments"][0]["mcp_support"] = serde_json::json!("project");

@@ -5,6 +5,25 @@ start, use the [README](../README.md) or the [quick start](QUICKSTART.md); for
 fixes, see [Troubleshooting](TROUBLESHOOTING.md). The desktop app is the recommended,
 full setup; the web edition is a lighter, faster way to get the basics.
 
+## Home
+
+Choose **Blog** beside Help on desktop to read the HOI4 Factory articles
+in your browser. The web edition uses the site's Blog link.
+
+Home shows the picture named in the mod's `descriptor.mod` or the file
+`thumbnail.png` in the mod folder. Use a PNG or JPEG up to 8 MB.
+Desktop checks again when you return to Home or switch back to Setup.
+The web edition can show artwork for the mod open in this tab. The picture
+stays out of the saved list and your account.
+
+In the tools table, **Release** comes from the public Factory website.
+**Saved release** means Setup is showing the last values saved on this
+device. Desktop **In setup** gives the running app version, the first eight
+characters of the selected kit commit and the versions offered by that
+package. An older pinned kit can offer an earlier version of a tool.
+These labels do not change an installation. Use **Manage** on a mod to
+review changes to its tools.
+
 ## Requirements
 
 You need a coding client with its own account. Most need a paid plan or API
@@ -141,7 +160,7 @@ project files for a ChatGPT project.
 
 ![Choose the optional workflows](screenshots/05-integrations.png)
 
-- **3D models workflow** prepares Blender, the HOI4 mesh tools and
+- **3D models workflow** prepares Blender and
   [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools), with the same
   one-tick install on Windows, Apple silicon Macs and Linux when the selected source version supports
   your system. It needs Python 3.11, 3.12 or 3.13 on every system. Under the switch:
@@ -215,16 +234,16 @@ project files for a ChatGPT project.
   See the [portrait workflow guide](32_comfyui_portrait_pipeline.md).
 - **HOI4 Script Extender** (experimental, Windows) lets a mod do what the
   game's own scripting cannot. Setup puts one file, `winmm.dll`, beside
-  `hoi4.exe`. It works only with the game version that Setup names, so the
-  screen says when it stays off in your game. In multiplayer every player needs
-  the same version of the extender and the same mods. This is new and not tested
-  yet, and in 0.1.1 the effects pause in shared games. To remove it, open the
+  `hoi4.exe`. Version 0.2.0 works with the 64-bit Windows Steam open beta
+  1.20.3.0.bb4c (9926). Setup tells you if your game is a different build.
+  Multiplayer is untested. Everyone needs the same extender version and mods.
+  Rules and scenes stay off in shared games. To remove it, open the
   mod, then **Update and repair**, **Add or remove parts**.
   Without a mod in Setup, close the game and delete the extender's `winmm.dll`
   in the game folder.
-- **Live testing** opens a separate step that offers HOI4 Live Tools. It is
-  experimental, slower and not fully tested, and installs on Windows and macOS
-  only. None disables live testing.
+- **Live testing** offers HOI4 Live Tools on Windows and macOS. Home shows
+  the version your selected package installs. The native reader in 1.6.0
+  supports Windows x64 and Apple silicon Macs. Choose **None** to skip it.
 
 HOI4 Agent Tools installs and registers its MCP server for your selected coding
 clients on Windows, Linux x64 and Apple silicon Macs, including `.mcp.json` for
@@ -320,8 +339,8 @@ folders left empty. Edited setup files are shown for review; your mod content
 stays in place, including `descriptor.mod`, the launcher file, `thumbnail.png`,
 `README.md`, and any documents or images you added through the app, which are
 left as they are and no longer managed. Removal needs no AI assistant.
-Blender and its add-ons stay too, because your other mods use them. You remove an
-add-on in Blender under **Edit**, **Preferences**, **Add-ons**.
+Blender and HOI4 Blender Tools stay available to other mods. You can remove
+HOI4 Blender Tools under **Edit**, **Preferences**, **Add-ons** in Blender.
 
 The app checks for updates when it opens. When a newer signed version is out,
 the title bar says so with **Update now** and **Later**. Update now installs it

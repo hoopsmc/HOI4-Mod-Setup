@@ -297,10 +297,10 @@ Apply in deterministic order and checkpoint every operation. An existing destina
 ### 10. Post-install checks
 
 Hash live files, parse final configuration, run approved health checks, and
-verify Git actions. A selected Windows 3D workflow then runs only its reviewed
+verify Git actions. A selected 3D workflow on a declared platform runs only its reviewed
 manifest action: the core rechecks the installed bootstrap hash/size, fixed
 arguments, declared network/writes/privilege/rollback evidence, Python identity,
-and OS-vault Meshy reference before spawn. The bounded sanitized outcome updates
+and any selected OS-vault Meshy reference before spawn. The bounded sanitized outcome updates
 an effective plan used for readiness and the final lock. Only `ready`,
 `incomplete`, or `unsupported_platform` are accepted; the original reviewed
 plan remains authoritative for final managed-file verification.

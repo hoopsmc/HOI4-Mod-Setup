@@ -130,11 +130,10 @@ components, the bounded portrait subagent, and non-secret configuration. The
 router is a dependency of each provider component; it is not synthesized by
 the app or installed for Disabled projects.
 
-The current Windows-only `workflow.3d` package includes the repository-owned
-`blender_hoi4` production adapter, bounded worker, asset profiles, Meshy tool
-contract, dependency record, bootstrap, and reviewed wrappers. Unrestricted
-Blender Lab remains development-only; none of this evidence creates a macOS
-route.
+The current `workflow.3d` package declares Windows, macOS and Linux. It
+includes the bounded `blender_hoi4` adapter, worker, asset profiles, Meshy
+contract, dependency locks, bootstrap and platform wrappers. Blender Lab is
+for development only. Setup respects the platform list of each revision.
 
 Its reviewed `3d.bootstrap` command runs automatically during transaction
 post-install checks only after managed files validate. The manifest must match
@@ -142,10 +141,10 @@ the app-owned allowlisted command ID and fixed arguments; it also declares
 network access, expected external writes, current-user privilege, and rollback
 boundary. The app never executes arbitrary manifest commands, so changing the
 3D command contract requires an app release. The runner verifies the installed
-bootstrap bytes, injects `MESHY_API_KEY` only from the OS vault, and persists
-`ready` only after an exit-zero verified-config run. Missing credentials or
-prerequisites leave the optional workflow `incomplete` without blocking core
-readiness.
+bootstrap bytes, injects `MESHY_API_KEY` only for a selected vault reference
+and records `ready` only after an exit-zero verified-config run. Blender
+works without a key. An invalid selected credential or a missing tool leaves
+3D `incomplete` without blocking core readiness.
 
 The complete schema is `schemas/remote-manifest.schema.json`.
 
@@ -368,7 +367,7 @@ Reject absolute project destinations, parent traversal, reserved Windows names, 
 
 ## Platform support
 
-Manifest major 5 adds `linux` to `windows`, `macos`, and `all`. `all` covers all supported platforms; command routes still require explicit platform evidence. HOI4 Agent Tools declares platform-specific launcher names and immutable package-tree pins for Windows and Linux. macOS keeps its unsupported runtime state; 3D remains Windows-only. Older manifest majors 2, 3, and 4 remain readable. Linux core routes must use the declared native launcher and current-user XDG npm prefix, never an inferred `.cmd` translation.
+Manifest major 5 adds `linux` to `windows`, `macos`, and `all`. `all` covers all supported platforms; command routes still require explicit platform evidence. HOI4 Agent Tools declares platform-specific launcher names and immutable package-tree pins for Windows and Linux. The historical format 5 fixture supports 3D on Windows only. Older manifest majors 2, 3, and 4 remain readable. Linux core routes must use the declared native launcher and current-user XDG npm prefix, never an inferred `.cmd` translation.
 
 Manifest major 7 adds an optional `macos` entry to the HOI4 Agent Tools health action's `platform_targets` (`hoi4-agent-tools`) and `platform_pins`. Format 6 forbids additional keys there, so a format 6 reader could not accept them. On macOS the source bootstrap installs a private official Node.js at `~/Library/Application Support/hoi4-mod-setup/npm/node/bin/node`. The app accepts it only with the Node.js Foundation Developer ID signature (Team ID `HX7739G8FX`). Client registrations start that runtime with the package entry under the same prefix, as on Linux. Older majors 2 to 6 remain readable.
 
