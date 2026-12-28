@@ -5,7 +5,7 @@
 1. Start the app.
 2. Check for an incomplete local transaction.
 3. Open recovery first when a journal is incomplete.
-4. Otherwise show Welcome.
+4. Otherwise open Home. Offer Create and Import alongside the saved projects. Keep one unfinished browser draft while its name and ID change. Begin syncing the account project after the identity step. Continue reopens the draft and New mod starts a separate one.
 5. Show the setup assistant, model catalog, and model-supported reasoning-effort selection before semantic planning, with concise copy that this does not choose the later development client. Keep verified hosted defaults selectable when a live refresh fails; keep Local and Custom model names editable.
 6. For Codex, start the local Codex App Server and read account state; for a known hosted provider, fill its verified defaults and validate the vault reference; for local or custom providers, validate the entered address.
 7. Require the selected provider to be configured before Create, Import, Update, or Repair planning. There is no setup without a provider.

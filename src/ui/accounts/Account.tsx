@@ -8,6 +8,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Account as AccountRecord, ProjectDraft, SessionInfo, SyncProject } from "../../accounts/client";
 import { EARLY_SETUP_ID } from "../../accounts/supportState";
+import { typingFragments } from "../../accounts/continueProject";
 import { ASSISTANT_PREFERENCE } from "../../accounts/preferences";
 import { MultiSelect } from "../MultiSelect";
 import { readSetupDefault, setupDefaultChange as changeOf } from "../../accounts/setupDefaults";
@@ -438,7 +439,9 @@ function YourData({ account, offline, refresh, saveExport, onDeleted, onContinue
     setExportNote({ tone: "success", text: copy.exported });
   });
 
-  const list = projects.kind === "server" || projects.kind === "local" ? projects.projects : [];
+  const all = projects.kind === "server" || projects.kind === "local" ? projects.projects : [];
+  const fragments = typingFragments(all);
+  const list = all.filter((project) => !fragments.has(project.id));
   return <section className="panel form-panel" aria-labelledby="account-data">
     <h2 className="panel-title" id="account-data" tabIndex={-1}>{copy.data}</h2>
     <h3 className="account-subtitle">{copy.projects}</h3>

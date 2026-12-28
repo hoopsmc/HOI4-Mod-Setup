@@ -17,6 +17,10 @@ Read:
 - `docs/22_acceptance_criteria.md`
 - `docs/screenshots/README.md` when adding or auditing implementation screenshots
 
+## Home
+
+Check Create and Import, a resumed draft, and the full tools table at desktop and phone widths. A typed ID belongs to one draft until accepted. Never sync intermediate IDs. Keep real projects with similar names separate. For the embedded edition use the tool directory in the same site response as the header and footer. Refresh the offline copy with `node scripts/sync_site_chrome.mjs <path to the site repository>`.
+
 ## Design baseline
 
 Use a clean dark desktop interface with restrained blue and violet accents.

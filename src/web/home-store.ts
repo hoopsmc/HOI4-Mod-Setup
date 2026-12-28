@@ -4,6 +4,7 @@
 // join them. If storage is blocked, the list lasts until the page closes.
 
 import type { ProjectDraft } from "../accounts/client";
+import { typingFragments } from "../accounts/continueProject";
 import { EARLY_SETUP_ID } from "../accounts/supportState";
 import type { KnownProject } from "../lib/tauri";
 
@@ -22,6 +23,8 @@ export interface WebMod {
   config: Record<string, unknown>;
   identity?: Record<string, unknown>;
   brief?: string;
+  /** A superseded keystroke saved by an older browser. Keep its data off the list. */
+  typingFragment?: boolean;
 }
 
 interface Saved { mods: WebMod[]; hidden: string[] }
@@ -99,9 +102,18 @@ function change<T>(work: (saved: Saved) => T): Promise<T> {
 }
 
 /** Keeps the mod. A setup once finished stays finished while it is managed again. */
-export function rememberMod(mod: WebMod): Promise<void> {
+export function rememberMod(mod: WebMod, draft?: { id?: string }): Promise<void> {
   return change((saved) => {
-    const earlier = saved.mods.find((item) => item.id === mod.id);
+    const earlier = saved.mods.find((item) => item.id === mod.id && !item.typingFragment);
+    // A name being typed may pass through a different project's exact ID.
+    // Move only the unfinished record owned by this wizard, never a prefix match.
+    if (draft) {
+      if (earlier && draft.id !== mod.id && !mod.completed && (mod.kind === "new" || earlier.folder !== mod.folder)) return;
+      if (draft.id && draft.id !== mod.id) {
+        saved.mods = saved.mods.filter((item) => item.id !== draft.id || item.completed);
+      }
+      draft.id = mod.id;
+    }
     const kept = { ...mod, completed: mod.completed || earlier?.completed === true };
     saved.mods = [kept, ...saved.mods.filter((item) => item.id !== mod.id)].slice(0, LIMIT);
     saved.hidden = saved.hidden.filter((id) => id !== mod.id);
@@ -138,9 +150,24 @@ export function accountMod(project: ProjectDraft): WebMod {
 export async function webMods(account: ProjectDraft[]): Promise<WebMod[]> {
   await chain;
   const saved = await read();
-  const known = new Set(saved.mods.map((mod) => mod.id));
-  const added = account.filter((project) => project.id !== EARLY_SETUP_ID && !known.has(project.id) && !saved.hidden.includes(project.id)).map(accountMod);
-  return [...saved.mods, ...added].sort((a, b) => b.at.localeCompare(a.at));
+  const visible = saved.mods.filter((mod) => !mod.typingFragment);
+  const known = new Set(visible.map((mod) => mod.id));
+  const remoteFragments = typingFragments(account);
+  const added = account.filter((project) => project.id !== EARLY_SETUP_ID && !known.has(project.id)
+    && !remoteFragments.has(project.id) && !saved.hidden.includes(project.id)).map(accountMod);
+  const localFragments = typingFragments(visible.filter((mod) =>
+    mod.kind === "new" && !mod.folder && !mod.completed && !mod.brief && mod.identity?.displayName === mod.name
+  ).map((mod) => ({
+    id: mod.id, name: mod.name, updated_at: mod.at, mod_folder: "", git_remote: null, preferences: {}, config: mod.config,
+  })));
+  if (localFragments.size) {
+    // Otherwise renaming or forgetting the surviving draft reveals its previous letter.
+    await change((next) => {
+      next.mods = next.mods.map((mod) => localFragments.has(mod.id) && visible.some((old) => old.id === mod.id && old.at === mod.at)
+        ? { ...mod, typingFragment: true } : mod);
+    });
+  }
+  return [...visible.filter((mod) => !localFragments.has(mod.id)), ...added].sort((a, b) => b.at.localeCompare(a.at));
 }
 
 /** A mod as Home shows it. */

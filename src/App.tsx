@@ -913,7 +913,9 @@ export function maintenanceReviewScreen(plan: Pick<InstallationPlan, "conflicts"
 /** The project as the account keeps it: names, folder, remote and the choices made, never secrets. */
 export function accountDraft(state: WizardState): ProjectDraft | null {
   const id = state.identity.projectId?.trim();
-  if (!id || !state.identity.projectRoot) return null;
+  // The name and its generated folder change on each keystroke. A sync ID
+  // is a durable account project, so wait until the identity has been accepted.
+  if (!id || !state.identity.projectRoot || ["home", "welcome", "description", "identity", "findings"].includes(state.screen)) return null;
   return {
     id,
     name: state.identity.displayName || id,

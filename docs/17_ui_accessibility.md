@@ -120,7 +120,7 @@ Do not display permanent keyboard shortcut hints in the footer. Keyboard support
 
 ## Screen direction
 
-1. **Welcome and project selection**: two choices and a compact recent-project list. Hide source policy and installation policy details.
+1. **Home and project selection** show Create and Import, saved projects, tutorials and a table of all HOI4 Factory tools. The browser edition shows published releases when the website supplies them. The desktop column identifies package versions. Keep the table and footer in the content column at phone and desktop widths.
 2. **New mod description**: mod name plus one large brief field with optional inferred-topic chips.
 3. **Project identity and descriptor setup**: populated generated identity fields, auto-filled root and launcher paths with editable overrides, compact form, generated-file rows, previews on demand, advanced fields collapsed.
 4. **Existing project scan**: visible bounded launcher-candidate confirmation before one progress surface with current scan stage, detected count, and cancel or pause.

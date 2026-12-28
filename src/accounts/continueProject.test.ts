@@ -8,6 +8,13 @@ const deviceA = { ...initialState, identity: { ...initialState.identity, project
 const synced = accountDraft(deviceA) as ProjectDraft;
 
 describe("what the account keeps", () => {
+  it("only syncs a project once its identity has been accepted", () => {
+    for (const screen of ["home", "welcome", "description", "identity", "findings"] as const) {
+      expect(accountDraft({ ...deviceA, screen })).toBeNull();
+    }
+    expect(accountDraft({ ...deviceA, screen: "components" })?.id).toBe("atlantis");
+  });
+
   it("holds the choices, the step, completed and the history, and no path", () => {
     expect(synced.config).toMatchObject({ primaryCodingEnvironment: "codex", additionalCodingEnvironments: ["claude_code"], selectedComponents: ["mcp.hoi4_agent_tools", "workflow.live_tools"], workflows: { mesh: true }, integrations: { git: "preserve" }, step: "ready", completed: true });
     expect((synced.config.history as unknown[]).length).toBe(1);

@@ -6,11 +6,44 @@
 // (scan and re-read its files, so the review and dry-run show any change before
 // anything is written). Nothing here writes a file.
 
+import { deriveGeneratedIdentity } from "../identity";
 import type { ProjectDraft } from "./client";
 import type { CodingEnvironmentId, ScreenId, WizardState } from "../types";
 
 export type HistoryEvent = { event: "set_up" | "updated" | "repaired"; at: string; app_version: string };
 export const HISTORY_LIMIT = 20;
+
+// Older versions saved the auto-generated ID after every key. Recognise only
+// an uninterrupted run from the first letter with the same untouched choices.
+// This affects lists only. The underlying projects, exports and sync stay intact.
+export function typingFragments(projects: (ProjectDraft & { updated_at?: string })[]): Set<string> {
+  const hidden = new Set<string>();
+  const entries = new Map<string, typeof projects[number]>();
+  for (const project of projects) {
+    const { id, name, config, git_remote } = project;
+    if (!name || git_remote || config.completed !== false || !["welcome", "description", "identity", "describe", "details"].includes(String(config.step))) continue;
+    if (Array.isArray(config.history) && config.history.length) continue;
+    if (deriveGeneratedIdentity(name, "").projectId === id) entries.set(name, project);
+  }
+  for (const end of entries.values()) {
+    if (end.name.length < 4) continue;
+    const run: string[] = [];
+    let next = end;
+    while (next.name.length > 1) {
+      const prev = entries.get(next.name.slice(0, -1));
+      if (!prev || JSON.stringify(prev.config) !== JSON.stringify(end.config)) break;
+      if (prev.mod_folder && prev.mod_folder !== prev.id && prev.mod_folder !== next.mod_folder) break;
+      if (prev.updated_at && next.updated_at) {
+        const elapsed = Date.parse(next.updated_at) - Date.parse(prev.updated_at);
+        if (!(elapsed >= 0 && elapsed <= 5000)) break;
+      }
+      run.push(prev.id);
+      next = prev;
+    }
+    if (next.name.length === 1) for (const id of run) hidden.add(id);
+  }
+  return hidden;
+}
 
 /** Adds an event to the project's history, newest last, at most HISTORY_LIMIT. */
 export function appendHistory(history: unknown, entry: HistoryEvent): HistoryEvent[] {

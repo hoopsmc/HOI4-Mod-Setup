@@ -226,6 +226,8 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   }, [socialReturn, accountServices]);
   const [kind, setKind] = useState<"new" | "existing" | null>(null);
   const [folder, setFolder] = useState<FolderSelection | null>(null);
+  // A new object for each editing session. Queued saves keep the one they started with.
+  const homeDraft = useRef<{ id?: string }>({});
   const [scan, setScan] = useState<ScanSummary | null>(null);
   const [busy, setBusy] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -254,7 +256,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const [portrait, setPortrait] = useState<PortraitChoice>(NO_PORTRAITS);
   const [maintenance, setMaintenance] = useState<MaintenanceChoice | null>(null);
   // Accounts (D-403): only while signed in, the project being set up and the assistant choice follow the account.
-  const accountDraft: ProjectDraft | null = PROJECT_ID.test(identity.projectId) && folder
+  const accountDraft: ProjectDraft | null = PROJECT_ID.test(identity.projectId) && folder && step !== "details"
     ? { id: identity.projectId, name: identity.displayName.trim() || identity.projectId, mod_folder: folder.name, git_remote: null, config: webAccountConfig(), preferences: {} }
     : null;
   // The choices the account remembers (no folder path, no key), the step reached and a short history of runs.
@@ -515,6 +517,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     }    await flush();
     setBusy({ label: "Scanning", done: 0, total: 0 });
     const result = await client().call("scan", {});
+    homeDraft.current = {};
     setFolder(selection);
     setScan(result);
     setKind("existing");
@@ -585,6 +588,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   };
   const chooseKind = (mode: "new" | "existing") => {
     if (kind === mode) return;
+    homeDraft.current = {};
     setVisited({});
     setKind(mode);
     setFolder(null);
@@ -601,6 +605,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   /** Begin another mod: everything about the last one is cleared; the
    * assistant choice, key, and source stay so they need not be entered again. */
   const startOver = () => {
+    homeDraft.current = {};
     setVisited({});
     setStep("start");
     setError(null);
@@ -1229,7 +1234,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const stepIndex = steps.indexOf(step);
   // What Home lists of this mod: kept in this browser from the moment it has a name of its own.
   const homeKind = kind === "existing" ? "existing" : "new";
-  const homeMod: WebMod | null = PROJECT_ID.test(identity.projectId) && (folder || kind === "new") ? {
+  const homeMod: WebMod | null = PROJECT_ID.test(identity.projectId) && (folder || (kind === "new" && identity.displayName.trim())) ? {
     id: identity.projectId,
     name: identity.displayName.trim() || identity.projectId,
     folder: folder?.name ?? "",
@@ -1243,14 +1248,14 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   const homeModKey = homeMod ? JSON.stringify(homeMod) : "";
   const removed = step === "done" && maintenance === "remove";
   useEffect(() => {
-    if (homeMod && !removed) void rememberMod({ ...homeMod, at: new Date().toISOString() });
+    if (homeMod && !removed) void rememberMod({ ...homeMod, at: new Date().toISOString() }, homeDraft.current);
     // homeModKey stands for the record's content.
   }, [homeModKey, removed]);
   const { source: homeSource, mod: knownMod } = useHomeSource(home);
   const startFromHome = (mode: "new" | "existing") => {
     setHome(false);
-    // A half filled start of the same kind is kept; a finished one gives way to a clean one.
-    if (step === "done") {
+    // Continue owns the saved draft. Create starts another one.
+    if (step === "done" || homeMod) {
       startOver();
       setKind(mode);
     } else {
@@ -1261,7 +1266,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
   /** Takes a mod of the list up again. The one still open in this page is simply shown. */
   const resume = (id: string, managing: boolean) => {
     setHome(false);
-    if (identity.projectId === id && step !== "done") return;
+    if (identity.projectId === id && homeDraft.current.id === id && step !== "done" && !managing) return;
     const mod = knownMod(id);
     if (!mod) return;
     startOver();
@@ -1272,6 +1277,7 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
       setMailNotice({ tone: "success", heading: `${managing ? "Manage" : "Continue"} ${mod.name}`, body: `Choose or drop the folder ${mod.folder || "of this mod"}. A browser does not keep it. Setup reads the files and shows every change before anything is written.` });
       return;
     }
+    homeDraft.current = { id: mod.id };
     const config = mod.config;
     const names = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
     setKind("new");

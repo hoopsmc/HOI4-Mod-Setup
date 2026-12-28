@@ -199,6 +199,10 @@
 .web-review-files > details.manifest-details > :not(summary) { margin-inline: var(--inset); }
 
 @media (max-width: 760px) {
+  /* In the embedded edition Home, Help and Account share the same line. */
+  .web-shell.web-embedded .phase-rail { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; }
+  .web-shell.web-embedded .phase-rail :is(.rail-home, .rail-help, .account-entry) { grid-row: 1; width: auto; min-width: 0; margin: 0; padding-inline: 8px; gap: 6px; min-height: 40px; }
+  .web-shell.web-embedded .phase-rail :is(.rail-summary, .phase-list) { grid-column: 1 / -1; order: 1; }
   /* The steps become a short bar and one line, so no step is ever cut off. */
   .web-shell .rail-summary { display: block; order: -1; padding: 0; }
   .web-shell .web-step-summary { display: block; margin: 0 0 8px; color: var(--muted-strong); font-size: var(--text-body); font-weight: 600; }
@@ -256,6 +260,7 @@
 }
 .web-shell .home-hero { flex-wrap: nowrap; }
 .web-home-community { max-width: var(--content-max); }
+.web-shell .mods-scroll > .hf-site-footer { max-width: var(--home-width); margin-inline: auto; }
 /* On a phone the header keeps the brand, an icon-only Help and the desktop link,
  * and the heading drops the second brand mark the header already shows. */
 @media (max-width: 760px) {

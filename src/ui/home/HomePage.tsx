@@ -4,6 +4,8 @@
 
 import { useCallback, useEffect, useState, type ReactNode, type Ref } from "react";
 import "./home.css";
+import { FACTORY_TOOLS } from "../../web/site-chrome.generated";
+import type { FactoryTool } from "../../web/parts/siteChrome";
 import { forgetProject, homeToolVersions, isTauriRuntime, knownProjectCover, knownProjects, openExternalUrlResult, openInCodingEnvironment, previewSourceManifestResult, rememberProjectUse, type KnownProject } from "../../lib/tauri";
 import type { AgentStartResult, SourceManifestPreview } from "../../types";
 import { homeVideos, tutorialVideoUrl, CommunityIcon, type HomeVideo } from "../community";
@@ -44,7 +46,7 @@ export interface HomeSource {
   cover: (root: string) => string | null;
   /** Takes the mod off this list only. */
   forget: (root: string) => Promise<void>;
-  info: () => Promise<PackageInfo | undefined>;
+  catalog?: FactoryTool[];
   /** What the list holds, for a screen reader. */
   intro: string;
   /** Where an unfinished setup stopped. */
@@ -132,12 +134,7 @@ function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): Pack
   const fixture = source ? undefined : fixtureState();
   const [info, setInfo] = useState<PackageInfo | undefined>(() => fixture ? FIXTURE_PACKAGE : loadedPackage);
   useEffect(() => {
-    if (source) {
-      let shown = true;
-      void source.info().then((value) => { if (shown && value) setInfo(value); });
-      return () => { shown = false; };
-    }
-    if (fixture || !isTauriRuntime()) return;
+    if (source || fixture || !isTauriRuntime()) return;
     const keep = (value: PackageInfo) => { loadedPackage = value; setInfo(value); };
     const wizard = manifest?.source.mode === "latest" ? manifest : undefined;
     if (!wizard && loadedPackage) return;
@@ -149,7 +146,7 @@ function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): Pack
       if (active && value) keep(packageInfoOf(value, built));
     })();
     return () => { active = false; };
-  }, [manifest, fixture]);
+  }, [manifest, fixture, source]);
   return info;
 }
 
@@ -301,17 +298,17 @@ export function HomePage({ headingRef, manifest, choices, placeholder, source, f
 
       {list.length > 0 && <ExpandableList className="mods-list" label="Other mods" noun="other mods" initial={4} items={list.map((project) => ({ key: project.project_root, node: row(project) }))} />}
 
-      <Learn info={info} />
+      <Learn info={source ? undefined : info} web={Boolean(source)} catalog={source?.catalog} />
     </div>
     {footer}
   </div>;
 }
 
-function Learn({ info }: { info?: PackageInfo }) {
+function Learn({ info, web, catalog }: { info?: PackageInfo; web: boolean; catalog?: FactoryTool[] }) {
   const tutorial = tutorialVideoUrl();
   const videos: HomeVideo[] = [...(tutorial ? [{ url: tutorial, title: "Video tutorial", subtitle: "", alt: "Video tutorial" }] : []), ...homeVideos()];
-  const tools = info?.tools ?? [];
-  if (!videos.length && !tools.length) return null;
+  const tools = catalog?.length ? catalog : FACTORY_TOOLS;
+  const versions = catalog?.length ? "Release" : info?.tools.length ? "In setup" : "";
   return <div className="mods-more">
     {videos.length > 0 && <section className="mods-learn" aria-labelledby="mods-learn-title">
       <h2 id="mods-learn-title">Learn</h2>
@@ -330,12 +327,22 @@ function Learn({ info }: { info?: PackageInfo }) {
         </a>
       </li>)}</ul>
     </section>}
-    {tools.length > 0 && <section className="mods-tools" aria-labelledby="mods-tools-title">
-      <h2 id="mods-tools-title">New in the tools</h2>
-      <ul>{tools.map((tool) => <li key={tool.name}>
-        <span><strong>{tool.name}</strong>{tool.line && <small>{tool.line}</small>}</span>
-        <span className="mods-tool-version">{tool.version}</span>
-      </li>)}</ul>
-    </section>}
+    <section className="mods-tools" aria-labelledby="mods-tools-title">
+      <h2 id="mods-tools-title">HOI4 Factory tools</h2>
+      <table aria-labelledby="mods-tools-title">
+        <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th>{versions && <th scope="col">{versions}</th>}</tr></thead>
+        <tbody>{tools.map((tool) => {
+          const version = catalog?.length ? tool.version : info?.tools.find((item) => item.name === tool.name)?.version;
+          return <tr key={tool.docs}>
+            <th scope="row">
+              {web ? <a href={'https://docs.hoi4factory.app/' + tool.docs + '/'} target="_blank" rel="noreferrer noopener">{tool.name}<span className="visually-hidden"> (opens in your browser)</span></a> : tool.name}
+              {version && <span className="mods-inline-version">{web ? version : "In setup " + version}</span>}
+            </th>
+            <td>{tool.purpose}</td>
+            {versions && <td className="mods-tool-version">{version || "N/A"}</td>}
+          </tr>;
+        })}</tbody>
+      </table>
+    </section>
   </div>;
 }

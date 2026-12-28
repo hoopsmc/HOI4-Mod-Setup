@@ -1,5 +1,5 @@
-// "New in the tools" on Home: the versions the loaded setup package declares.
-// Without a network only the tools built into the app are named.
+// The optional "In setup" column on desktop Home. The directory itself
+// includes tools outside the setup package and remains available offline.
 
 import type { SourceManifestPreview } from "../../types";
 

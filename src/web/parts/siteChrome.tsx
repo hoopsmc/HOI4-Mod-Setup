@@ -8,7 +8,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { SITE_CHROME_FALLBACK } from "../site-chrome.generated";
 
-export interface SiteChrome { header: string; footer: string; css: string }
+export interface SiteChrome { header: string; footer: string; css: string; tools?: FactoryTool[] }
+export interface FactoryTool { name: string; purpose: string; docs: string; version: string }
 
 /** The one host that publishes the live file. */
 const LIVE_HOST = "hoi4factory.app";
@@ -20,6 +21,9 @@ async function fetchChrome(): Promise<SiteChrome | null> {
     const response = await fetch("/site-chrome.json");
     if (!response.ok) return null;
     const value = await response.json() as Partial<SiteChrome>;
+    if (!value) return null;
+    if (!Array.isArray(value.tools) || !value.tools.every((t) => t && typeof t.name === "string" && typeof t.purpose === "string"
+      && typeof t.version === "string" && typeof t.docs === "string" && /^[a-z0-9-]+$/.test(t.docs))) delete value.tools;
     return typeof value.header === "string" && typeof value.footer === "string" && typeof value.css === "string" ? value as SiteChrome : null;
   } catch {
     return null;

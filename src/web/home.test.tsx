@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WebApp from "./WebApp";
+import { deriveGeneratedIdentity } from "../identity";
 import type { CoreClient } from "./core-client";
 import { accountMod, rememberMod, resetWebMods, webMods, forgetMod, type WebMod } from "./home-store";
-import { resetPackageInfo } from "./home-source";
 
 const client = { call: vi.fn(async () => ({})), terminate: vi.fn() } as unknown as CoreClient;
 
@@ -14,7 +14,6 @@ const mod = (name: string, day: number, patch: Partial<WebMod> = {}): WebMod => 
 
 beforeEach(() => {
   resetWebMods();
-  resetPackageInfo();
   vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -23,6 +22,10 @@ describe("the web edition's Home", () => {
   it("is the start page and the first entry of the rail; empty, it offers to start", async () => {
     render(<WebApp client={client} />);
     expect(await screen.findByRole("heading", { level: 1, name: "Start your first mod" })).toBeInTheDocument();
+    const tools = screen.getByRole("table", { name: "HOI4 Factory tools" });
+    expect(within(tools).getAllByRole("row")).toHaveLength(11);
+    expect(within(tools).getByText("HOI4 Script Extender")).toBeInTheDocument();
+    expect(within(tools).getByText("ChaosX Bot")).toBeInTheDocument();
     const rail = screen.getByRole("navigation", { name: "Setup steps" });
     expect(within(rail).getAllByRole("button")[0]).toHaveTextContent("Home");
     expect(within(rail).getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
@@ -30,6 +33,43 @@ describe("the web edition's Home", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Start a mod project" })).toBeInTheDocument();
     fireEvent.click(within(rail).getByRole("button", { name: "Home" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Start your first mod" })).toBeInTheDocument();
+  });
+
+  it("keeps a single draft through typing, a reload and a manual ID change", async () => {
+    const view = render(<WebApp client={client} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Create new mod/ }));
+    fireEvent.change(screen.getByLabelText("AI provider"), { target: { value: "claude" } });
+    fireEvent.change(screen.getByLabelText("API key"), { target: { value: "demo" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    const name = screen.getByLabelText("Mod name");
+    await rememberMod(mod("At", 20));
+    for (const value of ["A", "At", "Atl", "Atla", "Atlan", "Atla", "", "Atlan", "Atlant", "Atlanti", "Atlantis"]) {
+      fireEvent.change(name, { target: { value } });
+    }
+    expect((await webMods([])).map((item) => item.name)).toEqual(["Atlantis", "At"]);
+    view.unmount();
+    render(<WebApp client={client} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Continue setup: Atlantis" }));
+    const id = await screen.findByLabelText(/Mod ID/);
+    for (const value of ["", "west", "west_sea"]) fireEvent.change(id, { target: { value } });
+    expect((await webMods([])).map((item) => [item.id, item.completed])).toEqual([["west_sea", false], ["at", true]]);
+  });
+
+  it("groups old typing fragments on Home without deleting account projects or separate names", async () => {
+    const old = ["a", "at", "atl", "atla", "atlan", "atlant", "atlanti", "atlantis"].map((name) => {
+      const id = deriveGeneratedIdentity(name, "").projectId;
+      return { id, name, mod_folder: id, git_remote: null, config: { step: "description", completed: false, history: [] }, preferences: {} };
+    });
+    expect((await webMods(old)).map((item) => item.name)).toEqual(["atlantis"]);
+    expect(old).toHaveLength(8);
+    expect(await webMods(old.slice(1))).toHaveLength(7);
+    for (const [index, item] of old.entries()) {
+      await rememberMod(mod(item.name, 1, { id: item.id, completed: false, step: "describe", identity: { displayName: item.name },
+        config: { step: "describe", completed: false }, at: new Date(1700000000000 + index * 100).toISOString() }));
+    }
+    expect((await webMods([])).map((item) => item.name)).toEqual(["atlantis"]);
+    await forgetMod("atlantis");
+    expect(await webMods([])).toEqual([]);
   });
 
   it("lists one mod and opens its management, asking for the folder again", async () => {

@@ -1,5 +1,10 @@
 # Acceptance criteria
 
+## Home
+
+- HOME-01. Type a name one letter at a time, reload, then change its generated ID. Home keeps one resumable project and preserves any separate finished project sharing a prefix.
+- HOME-02. The full tools table stays readable offline and at a phone width. Changing a version or omitting a release cannot remove a tool.
+
 ## Source and manifest
 
 - SRC-01: The app installs from GitHub without cloning Agentic-HOI4-Modding.

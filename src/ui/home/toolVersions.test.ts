@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SourceManifestPreview } from "../../types";
 import { packageInfoOf } from "./toolVersions";
 
-describe("New in the tools", () => {
+describe("Desktop setup package versions", () => {
   it("names all five tools from the real shape of a setup package", () => {
     const manifest = {
       source: { mode: "latest", resolved_revision: "a".repeat(40) },
