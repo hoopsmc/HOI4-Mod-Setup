@@ -54,6 +54,28 @@ describe("desktop Home", () => {
     expect(previewSourceManifestResult).toHaveBeenCalledTimes(1);
   });
 
+  it("refreshes the mod picture on return and recovers when the file is replaced or missing", async () => {
+    vi.mocked(knownProjects).mockResolvedValue({ value: [mod("Meridian")] });
+    const read = vi.mocked(knownProjectCover);
+    const { container } = render(<App />);
+    const hero = () => container.querySelector(".mods-hero-art img");
+    await vi.waitFor(() => expect(read).toHaveBeenCalledWith("C:/mods/Meridian"));
+    expect(hero()).toHaveClass("mods-hero-mark");
+    for (const picture of ["data:image/png;base64,QQ==", "data:image/jpeg;base64,Qg=="]) {
+      read.mockResolvedValue(picture);
+      fireEvent.focus(window);
+      await vi.waitFor(() => expect(hero()).toHaveAttribute("src", picture));
+    }
+    fireEvent.error(hero()!);
+    expect(hero()).toHaveClass("mods-hero-mark");
+    read.mockResolvedValue("data:image/png;base64,Qw==");
+    fireEvent.focus(window);
+    await vi.waitFor(() => expect(hero()).not.toHaveClass("mods-hero-mark"));
+    read.mockResolvedValue(null);
+    fireEvent.focus(window);
+    await vi.waitFor(() => expect(hero()).toHaveClass("mods-hero-mark"));
+  });
+
   it("opens a mod in its own coding client and remembers the use", async () => {
     vi.mocked(knownProjects).mockResolvedValue({ value: [mod("Iron Meridian")] });
     vi.mocked(openInCodingEnvironment).mockResolvedValue({ opened: true, message: "Codex opened." });

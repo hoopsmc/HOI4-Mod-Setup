@@ -21,13 +21,13 @@ type Projects = { kind: "loading" } | { kind: "error"; message: string } | { kin
 // Kept while the app runs, so coming back to Home shows the list at once.
 let lastProjects: KnownProject[] | undefined;
 let loadedPackage: PackageInfo | undefined;
-const coverCache = new Map<string, string | null>();
+// Only visible cards queue a read. Keep at most one full image in transit from the desktop.
+let coverQueue = Promise.resolve();
 
 /** For tests: forget what an earlier render loaded. */
 export function resetHomeCache() {
   lastProjects = undefined;
   loadedPackage = undefined;
-  coverCache.clear();
 }
 
 /** The fixture stands in only for a development build in a plain browser. */
@@ -109,26 +109,37 @@ function useProjects(source?: HomeSource) {
   }) };
 }
 
-function useCovers(projects: KnownProject[], source?: HomeSource) {
-  const [, setVersion] = useState(0);
+function ModCover({ project, source, placeholder, mark }: {
+  project: KnownProject; source?: HomeSource; placeholder?: string; mark?: string;
+}) {
+  const root = project.project_root;
   const fixture = source ? undefined : fixtureState();
-  const roots = projects.filter((project) => project.state !== "missing").map((project) => project.project_root).join("\n");
+  const missing = project.state === "missing";
+  const local = !source && !fixture && !missing;
+  const [picture, setPicture] = useState<string | null>(null);
+  const [broken, setBroken] = useState<string>();
   useEffect(() => {
-    if (fixture || source) return;
+    if (!local) return;
     let active = true;
-    void (async () => {
-      // One at a time: a cover is a file read, and the list is already on screen.
-      for (const root of roots ? roots.split("\n") : []) {
-        if (coverCache.has(root)) continue;
-        const cover = await knownProjectCover(root);
+    let pending = false;
+    const refresh = () => {
+      if (pending) return;
+      pending = true;
+      coverQueue = coverQueue.then(async () => {
         if (!active) return;
-        coverCache.set(root, cover);
-        setVersion((value) => value + 1);
-      }
-    })();
-    return () => { active = false; };
-  }, [roots, fixture]);
-  return (root: string) => source ? source.cover(root) : fixture ? fixtureCover(root) : coverCache.get(root) ?? null;
+        const cover = await knownProjectCover(root).catch(() => null);
+        pending = false;
+        if (active) setPicture(cover);
+      });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
+  }, [local, root]);
+  const cover = missing ? null : source ? source.cover(root) : fixture ? fixtureCover(root) : picture;
+  return cover && cover !== broken
+    ? <img src={cover} alt="" onError={() => setBroken(cover)} />
+    : placeholder ? <img className={mark} src={placeholder} alt="" /> : null;
 }
 
 /** A selected revision takes precedence. Only cache the latest package across setups. */
@@ -163,7 +174,6 @@ interface RowState { busy?: "open" | "go"; message?: string; result?: AgentStart
 export function HomePage({ headingRef, appVersion, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
   const { state, retry, drop } = useProjects(source);
   const projects = state.kind === "list" ? state.projects : [];
-  const coverOf = useCovers(projects, source);
   const info = usePackage(manifest, source);
   const releases = usePublicReleases(source ? source.readReleases : isTauriRuntime() ? homePublicReleases : undefined);
   const [rows, setRows] = useState<Record<string, RowState>>({});
@@ -233,9 +243,8 @@ export function HomePage({ headingRef, appVersion, manifest, choices, placeholde
   const row = (project: KnownProject): ReactNode => {
     const missing = project.state === "missing";
     const unrecorded = project.state === "unrecorded";
-    const cover = missing ? null : coverOf(project.project_root);
     return <article className={`mods-row${missing ? " missing" : ""}`} aria-label={project.name}>
-      <span className="mods-thumb" aria-hidden="true">{cover ? <img src={cover} alt="" /> : <img className="mods-thumb-mark" src={placeholder} alt="" />}</span>
+      <span className="mods-thumb" aria-hidden="true"><ModCover project={project} source={source} placeholder={placeholder} mark="mods-thumb-mark" /></span>
       <div className="mods-text">
         <h2 title={project.shown_path}>{project.name}</h2>
         {missing ? <p className="mods-missing"><Icon name="warning" />Folder not found: <span>{project.shown_path}</span></p> : unrecorded ? <p className="mods-missing"><Icon name="warning" />Setup has no record of this mod any more.</p> : openedLine(project.last_used) && <p>{openedLine(project.last_used)}</p>}
@@ -248,8 +257,6 @@ export function HomePage({ headingRef, appVersion, manifest, choices, placeholde
           : actions(project, false)}
     </article>;
   };
-
-  const heroCover = hero && coverOf(hero.project_root);
 
   return <div className="content-scroll mods-scroll">
     <div className="mods-page">
@@ -280,6 +287,7 @@ export function HomePage({ headingRef, appVersion, manifest, choices, placeholde
         const label = RECOVERY_LABEL[project.interrupted?.action ?? ""];
         const stopped = source ? source.stopped(project) : stoppedLine(project.interrupted?.state ?? "");
         return <article key={project.project_root} className="mods-interrupted" aria-label={project.name}>
+          <ModCover project={project} source={source} />
           <div className="mods-text">
             <h2 title={project.shown_path}>{project.name}</h2>
             <p>{stopped}</p>
@@ -293,7 +301,7 @@ export function HomePage({ headingRef, appVersion, manifest, choices, placeholde
       })}
 
       {hero && <article className={`mods-hero${solo ? " solo" : ""}`} aria-label={hero.name}>
-        <span className="mods-hero-art" aria-hidden="true">{heroCover ? <img src={heroCover} alt="" /> : <img className="mods-hero-mark" src={placeholder} alt="" />}</span>
+        <span className="mods-hero-art" aria-hidden="true"><ModCover key={hero.project_root} project={hero} source={source} placeholder={placeholder} mark="mods-hero-mark" /></span>
         <div className="mods-hero-text">
           <h2 className={hero.name.length > 32 ? "long" : undefined} title={hero.shown_path}>{hero.name}</h2>
           {openedLine(hero.last_used) && <p>{openedLine(hero.last_used)}</p>}

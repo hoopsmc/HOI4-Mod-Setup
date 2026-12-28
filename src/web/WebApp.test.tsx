@@ -411,6 +411,24 @@ describe("web edition", () => {
     expect(exported.request.contextDocuments).toEqual([{ name: "Lore.md", data: btoa("Lore notes.") }]);
   });
 
+  it("shows imported cover art only for the open mod and never puts the bytes in the saved list", async () => {
+    stubGitHub();
+    const images = await import("../lib/images");
+    const { resetWebMods, webMods } = await import("./home-store");
+    resetWebMods();
+    vi.spyOn(images, "visibleModPicture").mockResolvedValue(true);
+    const { client } = fakeCore({ scan: () => ({ ...scanWithSetup(), descriptor: { name: "Demo Mod", picture: "cover.jpg" } }) });
+    const { container } = render(<WebApp client={client} atHome={false} />);
+    const files = [new File(["name=demo"], "descriptor.mod"), new File([new Uint8Array([255, 216, 255, 208])], "cover.jpg")];
+    for (const file of files) Object.defineProperty(file, "webkitRelativePath", { value: `demo_mod/${file.name}` });
+    fireEvent.change(folderInput(container), { target: { files } });
+    await screen.findByRole("heading", { name: "Existing setup found" });
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    await waitFor(() => expect(container.querySelector(".mods-hero-art img")).toHaveAttribute("src", "data:image/jpeg;base64,/9j/0A=="));
+    expect(JSON.stringify(await webMods([]))).not.toContain("/9j/0A==");
+    resetWebMods();
+  });
+
   it("repairs an existing setup without the assistant, using the recorded choices", async () => {
     stubGitHub();
     const { client, calls } = fakeCore({ scan: scanWithSetup });

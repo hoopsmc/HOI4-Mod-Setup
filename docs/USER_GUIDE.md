@@ -10,6 +10,12 @@ full setup; the web edition is a lighter, faster way to get the basics.
 Choose **Blog** beside Help on desktop to read the HOI4 Factory articles
 in your browser. The web edition uses the site's Blog link.
 
+Home shows the picture named in the mod's `descriptor.mod` or the file
+`thumbnail.png` in the mod folder. Use a PNG or JPEG up to 8 MB.
+Desktop checks again when you return to Home or switch back to Setup.
+The web edition can show artwork for the mod open in this tab. The picture
+stays out of the saved list and your account.
+
 In the tools table, **Release** comes from the public Factory website.
 **Saved release** means Setup is showing the last values saved on this
 device. Desktop **In setup** gives the running app version, the first eight

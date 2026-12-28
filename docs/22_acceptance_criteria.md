@@ -4,6 +4,7 @@
 
 - HOME-01. Type a name one letter at a time, reload, then change its generated ID. Home keeps one resumable project and preserves any separate finished project sharing a prefix.
 - HOME-02. The full tools table stays readable offline and at a phone width. Changing a version or omitting a release cannot remove a tool.
+- HOME-03. Home uses the mod picture in the large card and the smaller rows. Add, replace or remove artwork and return to Setup. Missing, unreadable and generated blank images fall back to the app mark. Browser artwork stays out of stored and synced project records.
 
 ## Source and manifest
 

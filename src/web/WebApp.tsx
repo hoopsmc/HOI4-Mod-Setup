@@ -7,7 +7,7 @@ import { RevealToggle } from "../ui/RevealToggle";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent, ReactNode, RefObject } from "react";
 import { deriveGeneratedIdentity, HOI4_DESCRIPTOR_TAGS } from "../identity";
-import { renderCoverPng, renderReferenceJpeg } from "../lib/images";
+import { renderCoverPng, renderReferenceJpeg, visibleModPicture } from "../lib/images";
 import { startCoreWorker } from "./core-client";
 import type { CoreClient } from "./core-client";
 import { answeredByName, BEST_FREE_LABEL, BEST_FREE_MODEL, freeModelHint, freeModelLabel, readFreeModels, readOpenRouterFreeModels, type FreeModelList } from "../freeModels";
@@ -146,6 +146,23 @@ function toBase64(bytes: ArrayBuffer): string {
     text += String.fromCharCode(...view.subarray(index, index + 0x8000));
   }
   return btoa(text);
+}
+
+// Only inspect root files from the folder the user picked. Never persist an image with the Home record.
+async function folderPicture(folder: FolderSelection, named?: string): Promise<string | null> {
+  for (const name of new Set([named, "thumbnail.png"])) {
+    if (!name || /[\\/:]/.test(name)) continue;
+    const entry = folder.files.find(item => item.path === name);
+    if (!entry || entry.size > 8 * 1024 * 1024) continue;
+    try {
+      const data = toBase64(await entry.file.arrayBuffer());
+      const type = data.startsWith("iVBORw0KGgo") ? "png" : data.startsWith("/9j/") ? "jpeg" : null;
+      if (!type) continue;
+      const url = `data:image/${type};base64,${data}`;
+      if (await visibleModPicture(url)) return url;
+    } catch { /* Missing or undecodable artwork does not block the rest of the mod. */ }
+  }
+  return null;
 }
 
 function readDataUrl(file: File): Promise<string> {
@@ -1251,7 +1268,17 @@ export default function WebApp({ client: providedClient, atHome = true }: { clie
     if (homeMod && !removed) void rememberMod({ ...homeMod, at: new Date().toISOString() }, homeDraft.current);
     // homeModKey stands for the record's content.
   }, [homeModKey, removed]);
-  const { source: homeSource, mod: knownMod } = useHomeSource(home);
+  const [importedPicture, setImportedPicture] = useState<string | null>(null);
+  const namedPicture = scan?.descriptor?.picture;
+  useEffect(() => {
+    if (!home || !folder || thumbnail) return;
+    let active = true;
+    void folderPicture(folder, namedPicture).then(image => { if (active) setImportedPicture(image); });
+    return () => { active = false; setImportedPicture(null); };
+  }, [home, folder, namedPicture, thumbnail]);
+  const { source: homeSource, mod: knownMod } = useHomeSource(home, homeMod && !removed ? {
+    id: homeMod.id, url: thumbnail ? `data:image/png;base64,${thumbnail}` : importedPicture,
+  } : null);
   const startFromHome = (mode: "new" | "existing") => {
     setHome(false);
     // Continue owns the saved draft. Create starts another one.

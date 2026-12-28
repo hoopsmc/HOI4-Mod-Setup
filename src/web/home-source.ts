@@ -21,7 +21,7 @@ const STEP_LINE: Record<string, string> = {
 };
 
 /** Home's list, and the mod behind each of its rows. */
-export function useHomeSource(open: boolean): { source: HomeSource; mod: (id: string) => WebMod | undefined } {
+export function useHomeSource(open: boolean, picture: { id: string; url: string | null } | null): { source: HomeSource; mod: (id: string) => WebMod | undefined } {
   const services = useMaybeAccountServices();
   const [revision, setRevision] = useState(0);
   const [byId] = useState(() => new Map<string, WebMod>());
@@ -44,7 +44,7 @@ export function useHomeSource(open: boolean): { source: HomeSource; mod: (id: st
       return last.current;
     },
     last: last.current,
-    cover: () => null,
+    cover: id => picture?.id === id ? picture.url : null,
     forget: (id) => forgetMod(id),
     readReleases: readSiteReleases,
     intro: "The mods set up in this browser and on your account.",
