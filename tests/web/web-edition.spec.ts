@@ -113,6 +113,20 @@ async function newModDetails(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Project identity" })).toBeVisible({ timeout: 60_000 });
 }
 
+test("Learn video titles fit their cards across phone and desktop widths", async ({ page }) => {
+  await page.goto("./");
+  const titles = page.locator(".mods-video-title");
+  await expect(titles.first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [390, 600, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const clipped = await titles.evaluateAll((items) => items
+      .filter((title) => title.scrollWidth > title.clientWidth || title.scrollHeight > title.clientHeight)
+      .map((title) => title.textContent));
+    expect(clipped, `Learn titles at ${width}px`).toEqual([]);
+  }
+});
+
 test("the page loads under its Content Security Policy", async ({ page }) => {
   const errors = await prepare(page);
   await expect(page.getByRole("heading", { name: "Start a mod project" })).toBeVisible();
