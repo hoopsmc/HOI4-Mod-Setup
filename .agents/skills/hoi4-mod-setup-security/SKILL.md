@@ -180,8 +180,8 @@ replacing existing bytes, and a redacted assignment at the end of a message.
   `ScopedSecretEnvironment` loaded from the OS vault. Copy the hash-verified
   managed bootstrap to a private temporary script, run only the reviewed
   Python executable with `-I` and the reviewed argument array in the bound project root, cap time/output,
-  redact evidence, and remove the private copy. Missing credentials or tools
-  produce optional `incomplete`; changed script/action evidence fails closed.
+  redact evidence, and remove the private copy. Missing selected credentials or tools
+  produce optional `incomplete`. Changed script or action evidence fails closed.
   The script removes `MESHY_API_KEY` before every dependency child; Blender
   routes declare an empty credential environment. Never write the key to
   project config, plan, lock, journal, or process preview.
@@ -286,7 +286,7 @@ replacing existing bytes, and a redacted assignment at the end of a message.
 - The shared `ProcessSpec` timeout path uses the same canonical Windows
   process-tree termination for credential-bearing external checks; direct
   child kill is only the bounded fallback when the system tool is unavailable.
-- The 3D route may inject `MESHY_API_KEY` only after the installed manifest is re-resolved at the lock revision, the bootstrap target is read through the no-follow core reader, and the Python executable is hash-checked immediately before spawn. Execute a private, hash-verified copy of the bootstrap, remove it after the supervised run, and fail without starting when cleanup or identity verification fails. A missing opaque reference must fail without starting the process; macOS must report the current Windows-only route as unsupported.
+- The 3D route may inject `MESHY_API_KEY` only after the installed manifest is re-resolved at the lock revision, the bootstrap target is read through the no-follow core reader, and the Python executable is hash-checked immediately before spawn. Execute a private, hash-verified copy of the bootstrap, remove it after the supervised run, and fail without starting when cleanup or identity verification fails. With no selected reference, verify Blender without Meshy. If a selected reference fails, stop before spawn. Reject platforms outside the installed revision's declaration.
 - The installed Meshy MCP runtime uses the source-published exact npm lock and
   complete runtime-tree identity. Its Codex route must target the absolute
   installed HOI4 Agentic Setup executable with only the fixed Meshy CLI marker;

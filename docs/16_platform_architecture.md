@@ -257,6 +257,8 @@ HTTPS digest identities. See the security model for these boundaries.
 Claude Code and Codex handoff opens a verified desktop terminal in the project
 folder with an explicit manual-start instruction. Other coding clients retain
 manual folder instructions. Terminal absence leaves readiness usable.
-Windows-only 3D and HOI4 Live Tools routes remain unavailable on Linux.
+The 3D workflow runs on Linux when the selected manifest declares it.
+The current kit offers Live Tools on Windows and macOS. An older package
+can declare a narrower platform list.
 The application never changes ptrace permissions, installs another operating
 system, or requests root access.

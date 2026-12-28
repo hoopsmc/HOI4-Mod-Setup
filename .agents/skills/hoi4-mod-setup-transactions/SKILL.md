@@ -301,10 +301,10 @@ Unix exclusive rename uses `renameat2(RENAME_NOREPLACE)` on Linux and `renameatx
 - Verify destination hashes after apply.
 - Do not write a successful lock until all required post-install checks pass.
 - Stage 10 may execute a core-owned post-install action runner only for actions
-  already bound into the reviewed plan. For the selected Windows 3D workflow,
+  already bound into the reviewed plan. For 3D on a supported platform,
   recheck the managed bootstrap hash/size, fixed arguments, declared network,
-  writes, privilege, rollback boundary, Python identity, and scoped vault
-  reference before spawn. Apply each bounded `ready`, `incomplete`, or
+  writes, privilege, rollback boundary, Python identity and any selected
+  vault reference before spawn. Apply each bounded `ready`, `incomplete`, or
   `unsupported_platform` outcome to an effective plan used for readiness and
   the lock; retain the original reviewed plan for managed final verification.
   Journal redacted bounded action evidence before readiness. Persist a

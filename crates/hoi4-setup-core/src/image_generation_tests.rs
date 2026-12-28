@@ -200,7 +200,7 @@ fn deselecting_the_provider_removes_only_the_managed_entries() {
 #[test]
 fn an_older_manifest_never_installs_or_registers_gptimage() {
     let bundled: RemoteManifest = serde_json::from_slice(include_bytes!(
-        "../../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+        "../../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
     ))
     .unwrap();
     let old = selection("gptimage");

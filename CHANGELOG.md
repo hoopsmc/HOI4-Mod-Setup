@@ -5,6 +5,14 @@ HOI4 Agentic Setup follows semantic versioning.
 ## Unreleased
 
 - Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.
+- Typing a mod name keeps one draft. Home hides the extra entries older versions saved while you typed.
+- Home lists all ten HOI4 Factory tools and explains what each one does.
+- Setup offers HOI4 Script Extender 0.2.0 for the Windows x64 Steam open beta 1.20.3.0.bb4c (9926).
+- The current kit includes HOI4 Live Tools 1.6.0 for Windows and Mac and a verified Blender 5.3.1 download for the optional 3D workflow.
+- On Linux, Setup uses the updated Secret Service client for credentials.
+- A 3D health check keeps your choice to skip the humanoid motion library.
+- Setup accepts the updated Meshy runtime and keeps earlier verified installations working.
+- Home shows the Live Tools version in the selected package, including older versions you pinned.
 
 ### Web edition
 
@@ -668,7 +676,7 @@ stand in for those results.
   credentials, declare and prepare `uv`, and persist honest optional readiness
   without weakening core setup or rollback boundaries.
 - Isolate the verified Python bootstrap, keep Meshy credentials out of Blender
-  and dependency children, pin Meshy registry integrity and the io_pdx_mesh
+  and dependency children, pin Meshy registry integrity and the mesh exporter
   archive digest, execute Meshy from a complete lockfile-verified private
   runtime through the app-owned executable instead of project/PATH launchers,
   and checkpoint each selected external action separately.

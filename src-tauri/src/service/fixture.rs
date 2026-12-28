@@ -74,7 +74,7 @@ impl SourceFixture {
     pub(crate) fn new() -> Self {
         Self::from_manifest(
             serde_json::from_slice(include_bytes!(
-                "../../../docs/source-manifest/hoi4-mod-setup.manifest.json"
+                "../../../docs/fixtures/bootstrap/hoi4-mod-setup.manifest.json"
             ))
             .expect("the checked-in manifest is JSON"),
         )

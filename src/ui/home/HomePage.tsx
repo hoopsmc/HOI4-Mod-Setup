@@ -129,25 +129,31 @@ function useCovers(projects: KnownProject[], source?: HomeSource) {
   return (root: string) => source ? source.cover(root) : fixture ? fixtureCover(root) : coverCache.get(root) ?? null;
 }
 
-/** The newest package: the wizard's, else this run's. Until one is loaded, the tools built into the app. */
+/** A selected revision takes precedence. Only cache the latest package across setups. */
 function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): PackageInfo | undefined {
   const fixture = source ? undefined : fixtureState();
-  const [info, setInfo] = useState<PackageInfo | undefined>(() => fixture ? FIXTURE_PACKAGE : loadedPackage);
+  const [latest, setLatest] = useState<PackageInfo | undefined>(loadedPackage);
+  const [built, setBuilt] = useState<PackageInfo["tools"]>([]);
   useEffect(() => {
     if (source || fixture || !isTauriRuntime()) return;
-    const keep = (value: PackageInfo) => { loadedPackage = value; setInfo(value); };
-    const wizard = manifest?.source.mode === "latest" ? manifest : undefined;
-    if (!wizard && loadedPackage) return;
     let active = true;
     void (async () => {
-      const built = await homeToolVersions();
-      if (active && !loadedPackage) setInfo({ commit: "", tools: built });
-      const value = wizard ?? (await previewSourceManifestResult("latest", "")).value;
-      if (active && value) keep(packageInfoOf(value, built));
+      const versions = await homeToolVersions();
+      if (!active) return;
+      setBuilt(versions);
+      if (manifest ? manifest.source.mode !== "latest" : loadedPackage) return;
+      const value = manifest ?? (await previewSourceManifestResult("latest", "")).value;
+      if (active && value) {
+        loadedPackage = packageInfoOf(value, versions);
+        setLatest(loadedPackage);
+      }
     })();
     return () => { active = false; };
   }, [manifest, fixture, source]);
-  return info;
+  if (source) return undefined;
+  if (fixture) return FIXTURE_PACKAGE;
+  if (manifest) return packageInfoOf(manifest, built);
+  return latest ?? (built.length ? { commit: "", tools: built } : undefined);
 }
 
 interface RowState { busy?: "open" | "go"; message?: string; result?: AgentStartResult }

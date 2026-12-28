@@ -76,8 +76,8 @@ If the lock shows that `workflow.3d` was previously `not_selected`, the repair
 screen offers the **3D models workflow** title again. Selecting it expands the locked manifest's declared
 dependencies, fetches the same exact locked revision, and plans only the new
 component files through the normal transaction. A stored Meshy reference may be
-carried forward only for that workflow; a missing key leaves 3D incomplete and
-does not block the core setup. If 3D is already selected, the option is shown as
+carried forward only for that workflow. Without a reference, Repair verifies
+the Blender stage and skips Meshy. If 3D is already selected, the option is shown as
 already part of the project rather than duplicating files. If its key is
 missing, repair exposes the vault-only key field without writing the value to
 the project.

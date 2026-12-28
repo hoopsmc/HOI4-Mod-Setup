@@ -20,6 +20,10 @@ export function packageInfoOf(manifest: SourceManifestPreview, built: readonly T
   };
   for (const provider of manifest.live_testing?.providers ?? []) add(provider.display_name.replace(/\s*\(experimental\)/i, ""), plain(provider.route.source_revision));
   for (const component of manifest.components) {
+    if (component.id === "workflow.live_tools") {
+      const version = component.validation?.find((rule) => rule.id === "live.bootstrap")?.parameters?.release_version;
+      if (typeof version === "string") add("HOI4 Live Tools", plain(version));
+    }
     for (const tool of component.required_tools ?? []) if (tool.id.startsWith("hoi4-agent-tools")) add("HOI4 Agent Tools", plain(tool.version));
   }
   for (const provider of manifest.image_generation?.providers ?? []) {

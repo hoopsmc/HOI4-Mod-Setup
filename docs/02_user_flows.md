@@ -110,13 +110,13 @@ choices and inherit the same provider, platform, dependency, review, and
 readiness rules; the app does not need a release merely to render their
 source-declared title and description.
 
-The first row installs the exact Windows 3D package, prepares its Meshy and
-bounded Blender MCP routes, and includes one reviewed automatic bootstrap in
+The first row installs the 3D package for the declared platform, prepares
+Blender and optionally Meshy, and includes one reviewed automatic bootstrap in
 the dry run. When installation reaches post-install checks, the core verifies
 the installed script, arguments, declared network/writes/privilege/rollback
-boundary, Python identity, and vault reference before running it. Exit-zero
-verified configuration persists `ready`; missing credentials or prerequisites
-persist optional `incomplete` and keep core setup usable.
+boundary, Python identity and any selected vault reference before running it.
+A successful check records `ready`. An inaccessible selected key or a missing
+prerequisite leaves 3D `incomplete` and keeps core setup usable.
 
 The second row selects provider-neutral `workflow.super_events`. When selected,
 resolve the verified manifest at the one source revision and install its skill
@@ -250,9 +250,9 @@ Resolve each path with keep, replace, merge, rename, or skip. Binary files do no
 
 1. Keep the core plan valid.
 2. Store no empty or placeholder secret.
-3. Optionally install the workflow shell when approved.
-4. Skip key-dependent actions.
-5. Mark `incomplete` with a clear reason.
+3. Install the selected Blender stage and respect the motion library choice.
+4. Skip Meshy actions.
+5. Mark `ready` when the selected checks pass.
 6. Offer Configure key in Update and Repair.
 
 ## 3D declined or unsupported

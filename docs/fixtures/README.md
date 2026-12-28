@@ -12,6 +12,16 @@ package checkout's current committed revision, preserves the recorded Codex
 primary and user edits, then verifies byte-exact rollback of the old files and
 lock. Do not regenerate this fixture from a worktree or current manifest.
 
+# Format 5 bootstrap fixture
+
+`bootstrap/hoi4-mod-setup.manifest.json` preserves Setup's former bundled
+manifest, Git blob `00d185472655943afb619c161f7c190c70981b8f`. Setup had
+already removed retired providers and updated repository links in this copy.
+Its exact bytes and `bootstrap/identity.json` keep older
+`bundled_revision_bootstrap` locks reproducible. Setup reads this copy only
+when the lock names that origin and the SHA-256 matches. Current installs
+resolve the remote manifest at the selected revision.
+
 # Format 6 candidate fixture
 
 `format6-candidate-manifest.json` is the unchanged Git blob of

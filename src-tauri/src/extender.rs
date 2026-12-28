@@ -7,7 +7,7 @@
 //! notice and a record of the installation stay in a per-user folder, where the
 //! extender also writes its log.
 //!
-//! Adding the Windows release is the one line in [`PINS`].
+//! [`PINS`] binds each release to the game executable it supports.
 
 use crate::accelerator::{
     check_game, pin_for, status_for, validate_pin, verify_release_of, AcceleratorPin,
@@ -34,11 +34,11 @@ const SHAPE: ReleaseShape = ReleaseShape {
     required: &[LIBRARY, "LICENSE", "NOTICE"],
 };
 
-/// The verified releases. Empty until a release was proven in the game.
+/// Each verified Windows release and its exact supported game build.
 pub const PINS: &[AcceleratorPin] = &[AcceleratorPin {
     platform: crate::accelerator::WINDOWS_X64,
-    version: "0.1.1",
-    zip_sha256: "e71009b2229a6a5020a08b2ad1a3a0ef172e8d983cb682bfa751223e3c21294e",
+    version: "0.2.0",
+    zip_sha256: "85050685e1a9a5fb10cd55d4425a43b0e45a9c9a97fd9c28535c2a9dd9aed9ad",
     game_builds: &[(
         "1.20.3.0.bb4c (9926), Steam open beta, Windows",
         "9b242be14c99d92ab30b23ecea3e0bc0eb6d60f1bf7ae8514dc1d7482215f1b1",
@@ -247,6 +247,21 @@ mod tests {
         for pin in PINS {
             validate_pin(pin).unwrap();
         }
+        let pin = pin_for(PINS, "windows", "x86_64").unwrap();
+        assert_eq!(
+            download_url(&pin),
+            "https://github.com/hoopsmc/hoi4-script-extender/releases/download/v0.2.0/hoi4-script-extender-0.2.0-windows-x64.zip"
+        );
+        assert_eq!(
+            pin.game_builds,
+            &[(
+                "1.20.3.0.bb4c (9926), Steam open beta, Windows",
+                "9b242be14c99d92ab30b23ecea3e0bc0eb6d60f1bf7ae8514dc1d7482215f1b1",
+            )]
+        );
+        assert!(pin_for(PINS, "windows", "aarch64").is_none());
+        assert!(pin_for(PINS, "macos", "aarch64").is_none());
+        assert!(pin_for(PINS, "linux", "x86_64").is_none());
     }
 
     #[test]

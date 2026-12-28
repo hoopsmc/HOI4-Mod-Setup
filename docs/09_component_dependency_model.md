@@ -139,7 +139,7 @@ three-way text merge. Directory trees use independent per-file ownership.
 
 ## Platform resolution
 
-A component is supported only when its platform declaration and every command-bearing dependency have a verified route. Unsupported optional components remain visible. A macOS core profile can omit or warn on a current Windows-only MCP component while still installing platform-neutral instructions, skills, subagents, the selected client's base config, and wiki.
+A component is supported only when its platform declaration and every command-bearing dependency have a verified route. Unsupported optional components remain visible. A macOS core profile can omit or warn on a Windows-only MCP component from an older revision while still installing platform-neutral instructions, skills, subagents, the selected client's base config, and wiki.
 
 `mcp.hoi4_agent_tools` and `workflow.3d` do not depend on `codex.config`.
 Their verified package, bootstrap, external-action review, and app-owned health

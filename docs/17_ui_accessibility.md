@@ -137,15 +137,14 @@ Do not display permanent keyboard shortcut hints in the footer. Keyboard support
    models workflow**, **Super Events workflow**, and **ComfyUI portrait
    production**. Compatible additional manifest-declared optional workflows
    appear after those rows using their source title and description.
-   The 3D row says that the verified Meshy/Blender workflow is installed and
-   prepared automatically; action/network/write details remain in dry run.
+   The 3D row explains that Setup prepares Blender for Tripo or Meshy models.
+   Show actions, network access and writes in the dry run.
    The Super Events row shows no credential control or provider-specific
    status. The portrait row shows a provider choice and the minimum resource
    recommendation (16 GB VRAM and 25 GB storage) only when enabled, and
    provider-specific setup evidence uses progressive disclosure.
-   When present, **HOI4 Live Tools** appears as an additional manifest row. Its
-   selection also selects the live-testing route and provider; show its
-   experimental, Windows-only state without inventing a macOS action.
+   **HOI4 Live Tools** appears on the Live testing step. Show the supported
+   platforms for the selected source and keep the provider choice in sync.
    Selecting an image provider automatically checks its manifest route
    component and switching routes removes stale image route rows; the final
    plan remains the Rust dependency authority.

@@ -4525,10 +4525,13 @@ export function offeredLiveTesting(selection: LiveTestingSelection): LiveTesting
   return { provider: OFFERED_LIVE_TESTING.includes(selection.provider) ? selection.provider : "none" };
 }
 
-/** The source says where HOI4 Live Tools runs. Without a catalog, Setup's own list applies. */
-function liveToolsSupported(state: Pick<WizardState, "manifestPreview">): boolean {
+/** Read the platform list from the selected kit, including its older provider catalog. */
+function liveToolsSupported({ manifestPreview }: Pick<WizardState, "manifestPreview">): boolean {
   const platform = currentUiPlatform();
-  return state.manifestPreview?.live_testing?.providers.find((item) => item.id === "hoi4_live_tools")?.supported_platforms.some((name) => name === "all" || name === platform) ?? (platform === "windows" || platform === "macos");
+  const component = manifestPreview?.components.find((item) => item.id === "workflow.live_tools");
+  if (component) return manifestComponentSupportsPlatform(component, platform);
+  const provider = manifestPreview?.live_testing?.providers.find((item) => item.id === "hoi4_live_tools");
+  return provider?.supported_platforms.some((name) => name === "all" || name === platform) ?? false;
 }
 
 /** 1.0.0 shows no experimental or internal labels: the kit's own wording is shown neutrally. */
@@ -4675,7 +4678,7 @@ const EXTENDER: GamePart = {
   icon: "code",
   title: "HOI4 Script Extender (experimental)",
   detail: "Lets a mod do what the game's own scripting cannot, such as changing the terrain or a border while you play. Off by default.",
-  note: <>An early version. In multiplayer every player needs the same version and the same mods. This is not tested yet, and the effects of this version pause in shared games. What a mod changed in a save with it stays there, so back up your saves first. Setup puts one file, winmm.dll, into the game folder and changes no file of the game. After a game update it stays off until a new version is out. <ExternalLink href={EXTENDER_SOURCE}>Source</ExternalLink>, <ExternalLink href={`${EXTENDER_SOURCE}/blob/main/LICENSE`}>MIT licence</ExternalLink></>,
+  note: <>Version 0.2.0 supports the 1.20.3 open beta (bb4c) on 64-bit Windows. Multiplayer is untested. Everyone needs the same extender version and mods. Rules and scenes stay off in shared games. Back up your saves first. Changes to a saved game stay there even after you remove the extender. Setup puts one file, winmm.dll, into the game folder and changes no file of the game. After a game update it stays off until a new version is out. <ExternalLink href={EXTENDER_SOURCE}>Source</ExternalLink>, <ExternalLink href={`${EXTENDER_SOURCE}/blob/main/LICENSE`}>MIT licence</ExternalLink></>,
   status: extenderStatus, install: extenderInstall, remove: extenderRemove,
 };
 
@@ -5418,7 +5421,7 @@ function PortraitProviderSetup({
   return <div className="stack narrow workflows-step">
     <section className="panel">
       <FromAccount settingKey="workflows" value={state.selectedComponents.filter((id) => workflowsOffered.includes(id))} offered={workflowsOffered} also={[{ settingKey: "portraits_route", value: portrait.provider }]} />
-      <ToggleRow icon="box" label="3D models workflow" detail={meshUnavailable ? meshUnavailableReason : "Prepares Blender with the HOI4 mesh tools and HOI4 Blender Tools, for Tripo or Meshy models"} checked={state.meshSelected && !meshUnavailable} disabled={Boolean(meshUnavailable)} onChange={(checked) => setWorkflow("workflow.3d", checked, { meshSelected: checked })} />
+      <ToggleRow icon="box" label="3D models workflow" detail={meshUnavailable ? meshUnavailableReason : "Prepares Blender and HOI4 Blender Tools for Tripo or Meshy models"} checked={state.meshSelected && !meshUnavailable} disabled={Boolean(meshUnavailable)} onChange={(checked) => setWorkflow("workflow.3d", checked, { meshSelected: checked })} />
       {state.meshSelected && !meshUnavailable && <ThreeDSubSteps state={state} update={update} />}
       <ToggleRow icon="star" label="Super Events workflow" detail={superEventsUnavailable ? (superEventsComponentUnavailableOnComputer(state) ? "Not available on this computer" : "Unavailable in the selected source version") : "Adds a ready-to-use popup, templates, example, and reusable registration workflow"} checked={state.superEventsSelected && !superEventsUnavailable} disabled={superEventsUnavailable} onChange={(checked) => setWorkflow("workflow.super_events", checked, { superEventsSelected: checked })} />
       <ToggleRow icon="portrait" label="ComfyUI portrait production" detail={!portraitAvailable ? (portraitPlatformUnavailable ? "Not available on this computer" : "Unavailable in the selected source version") : "Optional portraits drawn with your own ComfyUI or a RunPod server"} checked={portrait.enabled && portraitAvailable} disabled={!portraitAvailable} onChange={(checked) => choosePortraitProvider(checked ? "local" : "disabled")} />
@@ -5620,7 +5623,7 @@ export function DryRun({ state, update }: { state: WizardState; update: (patch: 
   const setupCheckLabel = (componentId: string) => componentId === "mcp.hoi4_agent_tools"
     ? "Check the installed AI tools"
     : componentId === "workflow.3d"
-      ? "Set up Blender and its HOI4 add-ons"
+      ? "Set up Blender and HOI4 Blender Tools"
       : componentId === "runtime.agent_sync"
         ? "Prepare the development tools"
         : "Check an installed integration";

@@ -349,7 +349,7 @@ When yes:
 - use repository-declared packages, versions, commands, adapters, and health checks
 - include the workflow in dry-run and readiness
 
-A missing key leaves the optional workflow incomplete and does not block core setup.
+The Blender stage can be ready without a Meshy key. An unavailable or rejected selected Meshy credential leaves 3D incomplete without blocking core setup.
 
 ### Optional Super Events workflow
 

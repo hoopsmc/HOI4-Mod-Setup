@@ -1,10 +1,10 @@
 {
   "repository": "hoopsmc/Agentic-HOI4-Modding",
-  "resolved_commit": "9799c33ee0b1e5c9c5e2913b3ff7f93b40ce6175",
-  "release": "package-2026-10-14.1",
+  "resolved_commit": "3d6ed95e43a9d716921b77f87da09fd4252757dd",
+  "release": null,
   "manifest_path": "hoi4-mod-setup.manifest.json",
-  "manifest_generated_for_revision": "4ce68a2f090de9fc885b63b1398b9f8999b84fbf",
-  "manifest_sha256": "8d5982da27d46599e6d983a227067dfb514923f7ee9e68fc1a8c3965487ce925",
-  "manifest_size": 602787,
-  "manifest_git_blob": "00d185472655943afb619c161f7c190c70981b8f"
+  "manifest_generated_for_revision": "275819ab20ef76d56e9b5392eff281aea7f56452",
+  "manifest_sha256": "4003b8de3f0d4988b5ce6fa775cf7f9827d1db85fc19c8e2b3a0f86cdc46db18",
+  "manifest_size": 1914070,
+  "manifest_git_blob": "83bd8082c13c6a78ca3b387cb6f6a88cf16b5497"
 }

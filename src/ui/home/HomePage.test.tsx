@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
-import { buildMaintenancePlanResult, findInterruptedTransaction, forgetProject, knownProjectCover, knownProjects, openInCodingEnvironment, rememberProjectUse, scanProject, type KnownProject } from "../../lib/tauri";
-import { resetHomeCache } from "./HomePage";
+import { buildMaintenancePlanResult, findInterruptedTransaction, forgetProject, knownProjectCover, knownProjects, openInCodingEnvironment, previewSourceManifestResult, rememberProjectUse, scanProject, type KnownProject } from "../../lib/tauri";
+import type { SourceManifestPreview } from "../../types";
+import { HomePage, resetHomeCache } from "./HomePage";
 
 vi.mock("../../lib/tauri", async () => {
   const actual = await vi.importActual<typeof import("../../lib/tauri")>("../../lib/tauri");
@@ -28,6 +29,25 @@ afterEach(() => {
 });
 
 describe("desktop Home", () => {
+  it("uses the selected package's Live Tools version without overwriting the latest one", async () => {
+    const preview = (mode: "latest" | "pinned_commit", version: string) => ({
+      source: { mode, resolved_revision: "a".repeat(40) },
+      components: [{ id: "workflow.live_tools", validation: [{ id: "live.bootstrap", parameters: { release_version: version } }] }],
+    }) as unknown as SourceManifestPreview;
+    vi.mocked(knownProjects).mockResolvedValue({ value: [] });
+    vi.mocked(previewSourceManifestResult).mockResolvedValueOnce({ value: preview("latest", "1.5.2") });
+    const page = (manifest?: SourceManifestPreview) => <HomePage manifest={manifest} placeholder=""
+      choices={{ new: { title: "New", detail: "" }, existing: { title: "Existing", detail: "" } }}
+      onStart={vi.fn()} onContinue={vi.fn()} onManage={vi.fn()} onSetUpAgain={vi.fn()} />;
+    const { rerender } = render(page());
+    expect(await screen.findByRole("cell", { name: "1.5.2" })).toBeInTheDocument();
+    rerender(page(preview("pinned_commit", "1.4.2")));
+    expect(screen.getByRole("cell", { name: "1.4.2" })).toBeInTheDocument();
+    rerender(page());
+    expect(screen.getByRole("cell", { name: "1.5.2" })).toBeInTheDocument();
+    expect(previewSourceManifestResult).toHaveBeenCalledTimes(1);
+  });
+
   it("opens a mod in its own coding client and remembers the use", async () => {
     vi.mocked(knownProjects).mockResolvedValue({ value: [mod("Iron Meridian")] });
     vi.mocked(openInCodingEnvironment).mockResolvedValue({ opened: true, message: "Codex opened." });

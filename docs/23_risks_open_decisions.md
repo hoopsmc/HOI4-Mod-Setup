@@ -10,9 +10,9 @@ Production cannot safely infer all files from names. Add the manifest before rel
 
 The snapshot exists, while formal source and license evidence were not verified. Add a source manifest with origin, snapshot method, date, and license evidence when available.
 
-### Current Windows-only commands
+### Platform-specific commands
 
-The application is cross-platform, while current MCP and 3D routes are Windows-oriented. Keep platform-neutral core usable on macOS and mark those components unsupported until the repository maintains macOS routes.
+Older revisions can lack the current macOS and Linux routes. Check each declared platform and wrapper before running the selected component. Keep core setup usable when a route is unavailable.
 
 ### Executable bootstrap
 
