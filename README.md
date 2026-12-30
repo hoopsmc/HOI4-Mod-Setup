@@ -14,16 +14,17 @@
 
 <p align="center">
   <a href="https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/hoopsmc/HOI4-Mod-Setup?label=Download&logo=github&color=2ea44f"></a>
+  <a href="https://discord.gg/rAXesGcT2t"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join%20Community-7289da?logo=discord&logoColor=white"></a>
   <a href="https://www.youtube.com/@ChaosRedux"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-Chaos%20Redux-ff0000?logo=youtube&logoColor=white"></a>
   <a href="https://ko-fi.com/hoopsmccann"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support%20the%20Project-ff5e5b?logo=kofi&logoColor=white"></a>
   <a href="https://github.com/hoopsmc/HOI4-Mod-Setup/issues"><img alt="Issues" src="https://img.shields.io/badge/Bugs%20%26%20Ideas-Issues-24292f?logo=github&logoColor=white"></a>
 </p>
 
 <p align="center">
-  <a href="#hoi4-factory-tools">Tools</a> ·
+  <a href="#hoi4-factory-tools">Compare tools</a> ·
   <a href="#desktop-app-recommended">Desktop app</a> ·
   <a href="#web-edition-lightweight">Web edition</a> ·
-  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864302265">Steam</a> ·
+  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864302265">Also on Steam</a> ·
   <a href="docs/QUICKSTART.md">Quick start</a> ·
   <a href="docs/USER_GUIDE.md">User guide</a> ·
   <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a>
