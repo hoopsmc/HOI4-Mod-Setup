@@ -14,20 +14,22 @@
 
 <p align="center">
   <a href="https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/hoopsmc/HOI4-Mod-Setup?label=Download&logo=github&color=2ea44f"></a>
-  <a href="https://discord.gg/rAXesGcT2t"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join%20Community-7289da?logo=discord&logoColor=white"></a>
   <a href="https://www.youtube.com/@ChaosRedux"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-Chaos%20Redux-ff0000?logo=youtube&logoColor=white"></a>
   <a href="https://ko-fi.com/hoopsmccann"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support%20the%20Project-ff5e5b?logo=kofi&logoColor=white"></a>
   <a href="https://github.com/hoopsmc/HOI4-Mod-Setup/issues"><img alt="Issues" src="https://img.shields.io/badge/Bugs%20%26%20Ideas-Issues-24292f?logo=github&logoColor=white"></a>
 </p>
 
 <p align="center">
+  <a href="#hoi4-factory-tools">Tools</a> ·
   <a href="#desktop-app-recommended">Desktop app</a> ·
   <a href="#web-edition-lightweight">Web edition</a> ·
-  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864302265">Also on Steam</a> ·
+  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864302265">Steam</a> ·
   <a href="docs/QUICKSTART.md">Quick start</a> ·
   <a href="docs/USER_GUIDE.md">User guide</a> ·
   <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a>
 </p>
+
+Use the **[desktop app](#desktop-app-recommended)** to install, update and repair your tools. The **[web edition](#web-edition-lightweight)** prepares a ZIP without installing software.
 
 Choose the skills, tools and offline wiki your mod needs. Setup prepares project instructions for Claude Code, Codex, Cursor and [other coding clients](docs/36_coding_environment_catalog.md).
 
@@ -36,9 +38,11 @@ Choose the skills, tools and offline wiki your mod needs. Setup prepares project
   <a href="https://hoi4factory.app/setup/"><img width="49%" src="https://hoi4factory.app/img/workshop/install.gif" alt="Downloading the selected files in the browser"></a>
 </p>
 
-[Watch the selection](https://hoi4factory.app/blog/hoi4-agentic-setup/parts.mp4) in the web edition, from adding Super Events to choosing a second client. The browser then downloads the selected files. These clips shorten waits and highlight the pointer.
+The web edition lets you add Super Events and choose a second coding client before downloading the ZIP. The clips shorten waits and highlight the pointer.
 
-Use the **[desktop app](#desktop-app-recommended)** for installation, updates and repair. The **[web edition](#web-edition-lightweight)** prepares a ZIP without installing software.
+<p align="center">
+  <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="Join the HOI4 Factory Discord"></a>
+</p>
 
 ## Desktop app (recommended)
 
@@ -80,6 +84,10 @@ shows how to check that your agent works.
 
 > [!TIP]
 > The app looks for a new version each time it starts and tells you when one is out. Choose **Update now** to install it (the app restarts) or **Later**. It never updates while an install or repair is running.
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=qdFbLO92dQI"><img src="docs/images/setup-app-demo-thumbnail.png" alt="Watch the HOI4 Agentic Setup video: One App, All HOI4 Tools"></a>
+</p>
 
 ### Desktop support
 
@@ -135,7 +143,6 @@ HOI4 Agentic Setup was formerly called HOI4 Mod Setup. Installers and existing l
   <a href="https://docs.hoi4factory.app/hoi4-agentic-setup/"><img src="https://hoi4factory.app/img/workshop/cards/docs.gif" width="100%" alt="HOI4 Agentic Setup documentation"></a>
 </p>
 
-- [Watch the setup walkthrough](https://www.youtube.com/watch?v=qdFbLO92dQI)
 - [Quick start with screenshots](docs/QUICKSTART.md) and the [full user guide](docs/USER_GUIDE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md): sign-in, setup source, MCP, interrupted installs
 - [Contributing](CONTRIBUTING.md), [development setup](DEVELOPMENT.md), [releasing](RELEASING.md), [security](SECURITY.md)
