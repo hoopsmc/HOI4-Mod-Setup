@@ -4998,7 +4998,21 @@ async fn tools_install(
             }
         }
         if !missing.is_empty() && !tools_cancelled() {
-            crate::system_tools::install(&missing, &|_| {}).map_err(command_error)?;
+            if let Err(error) = crate::system_tools::install(&missing, &|_| {}) {
+                let program = if missing.contains(&crate::system_tools::Tool::Python) {
+                    "Python"
+                } else {
+                    "Node.js"
+                };
+                return Ok(crate::tools::ToolResult {
+                    tool: tool_id,
+                    outcome: "failed".into(),
+                    message: format!(
+                        "{program} is needed first and could not be installed: {}. Install it, then try again. Nothing of the tool was installed.",
+                        redact_secrets(&error.to_string(), &[])
+                    ),
+                });
+            }
         }
         let http = crate::release_install::HttpReleaseDownloader::new().map_err(command_error)?;
         let bounded = Bounded(http);
