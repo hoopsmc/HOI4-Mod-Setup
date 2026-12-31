@@ -9786,6 +9786,10 @@ fn keeps_shared_portrait(portrait: &PortraitPipelineConfig) -> bool {
 mod lifecycle_tests;
 
 #[cfg(test)]
+#[path = "commands_tools_tests.rs"]
+mod tools_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::service::plans::existing_project_file_is_kept_by_default;
