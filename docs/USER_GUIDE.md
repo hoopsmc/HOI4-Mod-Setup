@@ -36,7 +36,8 @@ assistant or sign-in.
    any program that is installed first, such as Python. Nothing has changed
    yet.
 3. Choose **Install**. **Cancel** stops and removes what was not there
-   before.
+   before. A copy that was there already stays, and the page says when it
+   needs repair.
 
 The same page offers **Update**, **Repair** and **Remove**, also after a
 restart. Removal warns you when a mod on Home uses the tool. A tool that

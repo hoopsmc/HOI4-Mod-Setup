@@ -156,6 +156,7 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
       {view.kind === "list" && <>
         {error && <Banner tone="error" heading="The tools could not be read" actions={[{ label: "Try again", onClick: () => void load(), primary: true }]}><p>{error}</p></Banner>}
         {overview?.source_error && <Banner tone="warning" heading="No connection to the tool releases" actions={[{ label: "Try again", onClick: () => void load(), primary: true }]} details={<p>{overview.source_error}</p>}><p>Installed tools are listed and can still be removed.</p></Banner>}
+        {overview?.notice && <Banner tone="warning" heading="The list of installed tools was damaged"><p>{overview.notice}</p></Banner>}
         {!overview && !error && <div className="mods-loading" role="status" aria-busy="true"><span className="visually-hidden">Loading the tools…</span><div className="mods-skeleton" /><div className="mods-skeleton" /><div className="mods-skeleton" /></div>}
         {overview && <>
           <ul className="tools-list" aria-label="Tools">{tools.map(row)}</ul>
@@ -181,6 +182,7 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
             <span>{plannedAction(tool)}</span>
             <dl>
               <dt>Goes to</dt><dd><Folder path={tool.destination} /></dd>
+              {tool.keep_reason && <><dt>Your copy</dt><dd>Setup did not install this copy. This writes over it.</dd></>}
               <dt>Downloads</dt><dd>{tool.downloads}</dd>
               {tool.needs.length > 0 && <><dt>Installed first</dt><dd>{tool.needs.map((need) => need === "Python" ? "Python from python.org or your system's packages" : "Node.js").join(" and ")}, for your user account. {tool.needs.length > 1 ? "They stay" : "It stays"} when you remove the tool.</dd></>}
             </dl>
@@ -194,7 +196,8 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
 
       {view.kind === "remove" && <>
         <section className="panel tools-remove">
-          <p>Removes {view.tool.name} {view.tool.installed} from <Folder path={view.tool.destination} />.</p>
+          <p>Removes {view.tool.name} {view.tool.installed} from <Folder path={view.tool.installed_folder ?? view.tool.destination} />.</p>
+          {view.tool.scope === "computer" && <p>Close your coding clients first.</p>}
           {view.tool.dependents.length > 0 && <Banner tone="warning" heading={view.tool.dependents.length === 1 ? "One of your mods uses it" : `${view.tool.dependents.length} of your mods use it`}>
             <p>The mod files stay as they are. The tool stops working there until you install it again.</p>
             <ul>{view.tool.dependents.map((mod) => <li key={mod.path}><strong>{mod.name}</strong> <code>{mod.path}</code></li>)}</ul>
@@ -210,7 +213,7 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
       {view.kind === "working" && <section className="panel tools-working" role="status" aria-busy="true">
         <strong>{view.line}{view.of > 1 ? ` (${view.step} of ${view.of})` : ""}</strong>
         <Progress label={view.line} />
-        <span>{view.stopping ? "Stopping and cleaning up…" : "This can take a few minutes."}</span>
+        <span>{view.stopping ? "Stopping as soon as the current step allows…" : "This can take a few minutes."}</span>
         {view.line.startsWith("Installing") && <button type="button" className="button secondary" disabled={view.stopping} onClick={cancel}>Cancel</button>}
       </section>}
 

@@ -55,6 +55,14 @@ describe("Install tools", () => {
     await waitFor(() => expect(toolsInstall).toHaveBeenCalledWith("a", "a".repeat(40)));
   });
 
+  it("says on the review that Setup did not install the copy it writes over", async () => {
+    show([tool("a", { state: "update", installed: "1.0.0", keep_reason: "It was installed outside this page." })]);
+    render(<ToolsPage onBack={() => undefined} onConnect={() => undefined} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Update Tool a" }));
+    expect(screen.getByText("Setup did not install this copy. This writes over it.")).toBeInTheDocument();
+    expect(toolsInstall).not.toHaveBeenCalled();
+  });
+
   it("offers no removal of a tool that was already there", async () => {
     show([tool("a", { state: "outside", installed: "2.0.0", keep_reason: "It was on this computer before, so Setup leaves it alone." })]);
     render(<ToolsPage onBack={() => undefined} onConnect={() => undefined} />);

@@ -4948,6 +4948,8 @@ fn tools_host() -> Result<crate::tools::Host, AppError> {
 struct ToolsOverview {
     revision: Option<String>,
     source_error: Option<String>,
+    /// One line, when a damaged list of installed tools was set aside.
+    notice: Option<String>,
     tools: Vec<crate::tools::ToolEntry>,
 }
 
@@ -4962,12 +4964,18 @@ async fn tools_overview() -> Result<ToolsOverview, String> {
             ),
             Err(error) => (None, Some(command_error(error))),
         };
+        let notice = crate::tools::Inventory::set_aside_damaged(&places.app_root)
+            .map_err(command_error)?
+            .map(|name| {
+                format!("It was kept as {name}. Nothing counts as installed by Setup now.")
+            });
         let host = tools_host().map_err(command_error)?;
         let tools =
             crate::tools::overview(&places, catalog.as_ref(), &host).map_err(command_error)?;
         Ok(ToolsOverview {
             revision: catalog.map(|catalog| catalog.revision),
             source_error,
+            notice,
             tools,
         })
     })
@@ -4980,11 +4988,11 @@ async fn tools_install(
     tool_id: String,
     revision: String,
 ) -> Result<crate::tools::ToolResult, String> {
-    TOOLS_CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
     run_blocking_command("tools-install", move || {
         let _one = TOOLS_BUSY
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
+        TOOLS_CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
         let places = crate::tools::Places::of_this_computer().map_err(command_error)?;
         let (client, resolution) = tools_source(Some(&revision)).map_err(command_error)?;
         let catalog = crate::tools::catalog_of(&resolution, Platform::current());
@@ -5010,6 +5018,8 @@ async fn tools_install(
                 });
             }
         }
+        // What was installed first, to say so when the tool is then stopped.
+        let mut added = None;
         if !missing.is_empty() && !tools_cancelled() {
             if let Err(error) = crate::system_tools::install(&missing, &|_| {}) {
                 let program = if missing.contains(&crate::system_tools::Tool::Python) {
@@ -5026,6 +5036,13 @@ async fn tools_install(
                     ),
                 });
             }
+            added = Some(if missing.len() > 1 {
+                "Python and Node.js were installed first and stay."
+            } else if missing.contains(&crate::system_tools::Tool::Python) {
+                "Python was installed first and stays."
+            } else {
+                "Node.js was installed first and stays."
+            });
         }
         let http = crate::release_install::HttpReleaseDownloader::new().map_err(command_error)?;
         let bounded = Bounded(http);
@@ -5040,7 +5057,7 @@ async fn tools_install(
             } else {
                 &bounded
             };
-        crate::tools::install(
+        let mut result = crate::tools::install(
             &places,
             &catalog,
             &tool_id,
@@ -5049,18 +5066,22 @@ async fn tools_install(
             downloader,
             &ToolsProcess,
         )
-        .map_err(command_error)
+        .map_err(command_error)?;
+        if let Some(added) = added.filter(|_| result.outcome == "cancelled") {
+            result.message = format!("{} {added}", result.message);
+        }
+        Ok(result)
     })
     .await
 }
 
 #[tauri::command(async)]
 async fn tools_remove(tool_id: String) -> Result<crate::tools::ToolResult, String> {
-    TOOLS_CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
     run_blocking_command("tools-remove", move || {
         let _one = TOOLS_BUSY
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
+        TOOLS_CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
         let places = crate::tools::Places::of_this_computer().map_err(command_error)?;
         let game = crate::game_files::game_folder().ok();
         crate::tools::remove(&places, &tool_id, game.as_deref(), &ToolsProcess)

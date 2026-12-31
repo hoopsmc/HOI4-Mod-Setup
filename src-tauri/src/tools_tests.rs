@@ -318,3 +318,126 @@ fn imagegen_is_shared_and_a_mod_reuses_the_downloaded_archive() {
     assert!(!store.exists());
     assert!(record(places, IMAGEGEN).is_none());
 }
+
+#[test]
+fn your_own_copy_of_the_same_or_a_newer_version_is_never_written_over() {
+    for version in ["4.0.0", "4.1.0"] {
+        let computer = clean();
+        let places = &computer.places;
+        put_agent_tools(places, version);
+        assert_eq!(
+            entry(places, &Host::default(), AGENT_TOOLS).state,
+            "outside"
+        );
+        let script = Script {
+            fails: true,
+            ..Script::works(places)
+        };
+        // Even when asked for directly, the installer does not run.
+        assert_eq!(add(places, AGENT_TOOLS, &script).outcome, "kept");
+        let here = present(places, &Inventory::default(), AGENT_TOOLS);
+        assert_eq!(here.as_deref(), Some(version));
+        assert!(record(places, AGENT_TOOLS).is_none());
+    }
+}
+
+#[test]
+fn a_failed_or_stopped_update_of_your_own_copy_reports_what_is_on_the_disk() {
+    for stopped in [false, true] {
+        let computer = clean();
+        let places = &computer.places;
+        put_agent_tools(places, "3.0.0");
+        let script = Script {
+            fails: !stopped,
+            stop_while_running: stopped,
+            ..Script::works(places)
+        };
+        let ended = add(places, AGENT_TOOLS, &script);
+        assert_eq!(ended.outcome, if stopped { "cancelled" } else { "failed" });
+        assert!(ended.message.contains("needs repair"), "{}", ended.message);
+        let shown = entry(places, &Host::default(), AGENT_TOOLS);
+        assert_eq!((shown.state, shown.removable), ("incomplete", false));
+        // The script had already written its version.
+        assert_eq!(shown.installed.as_deref(), Some("4.0.0"));
+        assert!(!record(places, AGENT_TOOLS).unwrap().owned);
+    }
+}
+
+/// Notes what is recorded while the archive is on its way.
+struct Watching<'a>(&'a Places, Vec<u8>, Cell<bool>);
+
+impl ReleaseDownloader for Watching<'_> {
+    fn download(&self, _url: &str, _limit: u64) -> Result<Vec<u8>, AppError> {
+        let state = record(self.0, IMAGEGEN).map(|record| record.state);
+        self.2.set(state.as_deref() == Some("installing"));
+        Ok(self.1.clone())
+    }
+}
+
+#[test]
+fn imagegen_is_recorded_first_and_a_half_written_folder_does_not_block_a_retry() {
+    let computer = clean();
+    let places = &computer.places;
+    let triple = host_triple();
+    let (bytes, kind) = release_archive("1.0.0", triple, b"mcp", b"cli");
+    let target = target_for("1.0.0", triple, &bytes, kind);
+    let catalog = Catalog {
+        revision: "a".repeat(40),
+        releases: BTreeMap::from([(
+            IMAGEGEN,
+            Release {
+                version: "1.0.0".into(),
+                script: None,
+            },
+        )]),
+        imagegen: Some(ReleaseBinaryRoute {
+            version: "1.0.0".into(),
+            targets: BTreeMap::from([(triple.to_string(), target)]),
+        }),
+    };
+    // What a killed app leaves: the record and part of the folder.
+    Inventory::set(
+        &places.app_root,
+        IMAGEGEN,
+        Some(Record {
+            version: "1.0.0".into(),
+            owned: true,
+            state: "installing".into(),
+            revision: "a".repeat(40),
+            tree_sha256: None,
+            replaces: None,
+        }),
+    )
+    .unwrap();
+    let folder = imagegen_folder(&places.imagegen_root(), "1.0.0");
+    write(&folder.join("half"), "half");
+
+    let http = Watching(places, bytes, Cell::new(false));
+    let installed = install(
+        places,
+        &catalog,
+        IMAGEGEN,
+        None,
+        &|_, _, _| unreachable!(),
+        &http,
+        &Script::works(places),
+    )
+    .unwrap();
+    assert_eq!(installed.outcome, "installed", "{}", installed.message);
+    assert!(http.2.get(), "nothing was recorded before the write");
+    assert!(!folder.join("half").exists());
+}
+
+#[test]
+fn a_damaged_list_is_set_aside_and_nothing_counts_as_setups() {
+    let computer = clean();
+    let places = &computer.places;
+    put_agent_tools(places, "4.0.0");
+    write(&places.app_root.join(INVENTORY), "{not json");
+    let name = Inventory::set_aside_damaged(&places.app_root)
+        .unwrap()
+        .unwrap();
+    assert!(places.app_root.join("tools").join(name).is_file());
+    let shown = entry(places, &Host::default(), AGENT_TOOLS);
+    assert_eq!((shown.state, shown.removable), ("outside", false));
+}

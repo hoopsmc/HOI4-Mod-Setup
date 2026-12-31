@@ -1099,7 +1099,7 @@ export default function App() {
   });
   // Accounts: Continue on this computer asks only for this computer's mod folder. An existing folder takes the Import existing mod path.
   const continueOnThisComputer = async (project: ProjectDraft) => {
-    if (!isTauriRuntime()) return;
+    if (!isTauriRuntime() || toolsBusy) return;
     const folder = await chooseContinueFolder({ pickFolder: pickProjectFolder, checkLocation: checkProjectLocation });
     if (!folder) return;
     setState((current) => {
@@ -2457,7 +2457,7 @@ export default function App() {
   };
   // Forward navigation: the later screens already visited whose inputs are unchanged reopen from the rail or Return to.
   const keptScanReady = completedScan.current?.root === state.identity.projectRoot && findings.length > 0;
-  const navigationBusy = semanticAnalysisPending || planPreparationPending || installationPending || recoveryPending || maintenancePending;
+  const navigationBusy = semanticAnalysisPending || planPreparationPending || installationPending || recoveryPending || maintenancePending || toolsBusy;
   const reachAhead = navigationBusy ? [] : forwardReach(state, (screen) => screenPassable(state, screen, {
     scanComplete: screen === state.screen && screen === "scan" ? scanComplete && !scanPartial && !scanError : keptScanReady,
     findings,
@@ -2646,7 +2646,7 @@ export default function App() {
         ? `Version ${appUpdate?.availableVersion} is available. Update after the current step finishes.`
         : `Version ${appUpdate?.availableVersion} is available.`;
   // Leaving a running step would let it move the screen again later, so Home waits for it.
-  const homeLock = installationPending || maintenancePending || recoveryPending || planPreparationPending || semanticAnalysisPending ? "Available when the current step finishes." : undefined;
+  const homeLock = installationPending || maintenancePending || recoveryPending || planPreparationPending || semanticAnalysisPending || toolsBusy ? "Available when the current step finishes." : undefined;
   return (
     <div className="app-shell">
       <header className="titlebar">
@@ -2705,7 +2705,7 @@ export default function App() {
       </AccountDefaultsProvider>}
       <ChaosXChatEmbed onSignIn={() => setAccountOpenRequest((n) => n + 1)} getContext={() => ({ page: `step:${state.screen}`, project_id: state.identity.projectId?.trim() || undefined, app_version: appVersion, os: osFamily(), last_error: supportErrors.current[supportErrors.current.length - 1]?.signature })} />
       <div className="workspace">
-        <PhaseRail home={{ active: state.screen === "home", reason: homeLock, onOpen: () => { if (!toolsBusy) setToolsOpen(false); update({ screen: "home", transactionError: undefined }); } }} state={state} steps={railSteps} pages={railPageList} onSelect={(screen) => void jumpTo(screen)} accountPreferences={accountSync.localPreferences} openRequest={accountOpenRequest} onServerSettings={() => setSettingsSection("account")} onContinueProject={(project) => void continueOnThisComputer(project)}
+        <PhaseRail home={{ active: state.screen === "home", reason: homeLock, onOpen: () => { setToolsOpen(false); update({ screen: "home", transactionError: undefined }); } }} state={state} steps={railSteps} pages={railPageList} onSelect={(screen) => void jumpTo(screen)} accountPreferences={accountSync.localPreferences} openRequest={accountOpenRequest} onServerSettings={() => setSettingsSection("account")} onContinueProject={(project) => void continueOnThisComputer(project)}
           // The open mod's fault-report switch, the same one as on the Manage overview: the change is written with the next change Manage applies.
           thisMod={inManageFlow(state) && state.identity.projectRoot ? <FaultReportsSetting projectRoot={state.identity.projectRoot} value={state.reportToolFaults} onChange={(checked) => update({ reportToolFaults: checked })} /> : undefined}
           onOpenManage={() => {

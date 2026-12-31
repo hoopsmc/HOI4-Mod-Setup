@@ -1030,6 +1030,7 @@ export interface ToolEntry {
   line: string;
   scope: "computer" | "game";
   destination: string;
+  installed_folder?: string | null;
   available: string | null;
   installed: string | null;
   state: "absent" | "installed" | "update" | "incomplete" | "outside" | "unavailable";
@@ -1044,6 +1045,7 @@ export interface ToolEntry {
 export interface ToolsOverview {
   revision: string | null;
   source_error: string | null;
+  notice?: string | null;
   tools: ToolEntry[];
 }
 

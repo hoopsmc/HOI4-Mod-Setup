@@ -48,6 +48,10 @@ pub struct Record {
     /// hoi4-imagegen: the hash of the files that were written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tree_sha256: Option<String>,
+    /// hoi4-imagegen while it is being written: the version and hash of the
+    /// whole copy this one replaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<(String, String)>,
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
@@ -57,7 +61,23 @@ pub struct Inventory {
 }
 
 impl Inventory {
+    /// A list that cannot be parsed moves to a new name, so nothing counts as
+    /// Setup's. Returns that name.
+    pub fn set_aside_damaged(app_root: &Path) -> Result<Option<String>, AppError> {
+        let path = app_root.join(INVENTORY);
+        let Ok(bytes) = std::fs::read(&path) else {
+            return Ok(None);
+        };
+        if serde_json::from_slice::<Self>(&bytes).is_ok() {
+            return Ok(None);
+        }
+        let name = format!("inventory.damaged-{}.json", uuid::Uuid::new_v4());
+        std::fs::rename(&path, path.with_file_name(&name))?;
+        Ok(Some(name))
+    }
+
     pub fn read(app_root: &Path) -> Result<Self, AppError> {
+        Self::set_aside_damaged(app_root)?;
         match std::fs::read(app_root.join(INVENTORY)) {
             Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| {
                 AppError::Transaction(format!("the list of installed tools is damaged: {error}"))
@@ -186,11 +206,15 @@ pub fn present(places: &Places, inventory: &Inventory, tool: &str) -> Option<Str
                 .then(|| json_version(&prefix.join("install.json")).unwrap_or_default())
         }
         IMAGEGEN => {
-            let version = &inventory.tools.get(IMAGEGEN)?.version;
-            installed_tree(&places.imagegen_root(), version)
-                .ok()
-                .flatten()
-                .map(|_| version.clone())
+            let record = inventory.tools.get(IMAGEGEN)?;
+            let here = |version: &str| {
+                installed_tree(&places.imagegen_root(), version)
+                    .ok()
+                    .flatten()
+                    .map(|_| version.to_owned())
+            };
+            // A stopped update may not have reached the new folder yet.
+            here(&record.version).or_else(|| here(&record.replaces.as_ref()?.0))
         }
         SCRIPT_EXTENDER => {
             let base = places.local_app_data.as_deref()?;
@@ -198,6 +222,34 @@ pub fn present(places: &Places, inventory: &Inventory, tool: &str) -> Option<Str
         }
         _ => None,
     }
+}
+
+/// Whether version `left` comes after `right`. A version that cannot be read
+/// as numbers is never newer and never older.
+fn is_newer(left: &str, right: &str) -> bool {
+    fn key(version: &str) -> Option<(Vec<u64>, bool, Vec<(u64, &str)>)> {
+        let (core, early) = match version.split_once('-') {
+            Some((core, early)) => (core, Some(early)),
+            None => (version, None),
+        };
+        let mut numbers = core
+            .split('.')
+            .map(|part| part.parse().ok())
+            .collect::<Option<Vec<u64>>>()?;
+        while numbers.last() == Some(&0) {
+            numbers.pop();
+        }
+        let parts = early
+            .into_iter()
+            .flat_map(|early| early.split('.'))
+            .map(|part| match part.parse() {
+                Ok(number) => (number, ""),
+                Err(_) => (u64::MAX, part),
+            })
+            .collect();
+        Some((numbers, early.is_none(), parts))
+    }
+    matches!((key(left), key(right)), (Some(left), Some(right)) if left > right)
 }
 
 /// What a tool's installer needs from the resolved source.
@@ -321,6 +373,8 @@ pub struct ToolEntry {
     pub scope: &'static str,
     /// The folder it goes into, or an empty line when the game is missing.
     pub destination: String,
+    /// hoi4-imagegen: the folder of the version that is here.
+    pub installed_folder: Option<String>,
     pub available: Option<String>,
     pub installed: Option<String>,
     /// `absent`, `installed`, `update`, `incomplete`, `outside` or `unavailable`.
@@ -406,16 +460,22 @@ pub fn overview(
                 LIVE_TOOLS => places.live_prefix.as_deref().map(shown).unwrap_or_default(),
                 IMAGEGEN => {
                     let root = places.imagegen_root();
-                    match installed.as_ref().or(available.as_ref()) {
-                        Some(version) => {
-                            let folder = hoi4_setup_core::release_binary::version_dir(version);
-                            shown(&folder.split('/').fold(root, |path, part| path.join(part)))
-                        }
+                    // The folder the next install writes.
+                    let written = match (installed.as_ref(), available.as_ref()) {
+                        (Some(here), Some(release)) if is_newer(here, release) => Some(here),
+                        (here, release) => release.or(here),
+                    };
+                    match written {
+                        Some(version) => shown(&imagegen_folder(&root, version)),
                         None => shown(&root),
                     }
                 }
                 _ => host.game_dir.as_deref().map(shown).unwrap_or_default(),
             };
+            let installed_folder = installed
+                .as_ref()
+                .filter(|_| tool.id == IMAGEGEN)
+                .map(|version| shown(&imagegen_folder(&places.imagegen_root(), version)));
             let keep_reason = installed
                 .as_ref()
                 .and_then(|_| removal_refusal(places, &inventory, tool.id));
@@ -424,11 +484,15 @@ pub fn overview(
                 || (tool.id == SCRIPT_EXTENDER && places.local_app_data.is_none());
             let mut reason = None;
             let state = if let Some(version) = &installed {
-                if record.is_some_and(|record| record.owned && record.state != "ready") {
+                // A newer copy than the release is one the user put there since.
+                let newer_here = available
+                    .as_ref()
+                    .is_some_and(|release| is_newer(version, release));
+                if record.is_some_and(|r| r.state != "ready" && (r.owned || !newer_here)) {
                     "incomplete"
                 } else if available
                     .as_ref()
-                    .is_some_and(|newest| !version.is_empty() && newest != version)
+                    .is_some_and(|release| is_newer(release, version))
                 {
                     "update"
                 } else if removable {
@@ -474,6 +538,7 @@ pub fn overview(
                 line: tool.line,
                 scope: tool.scope,
                 destination,
+                installed_folder,
                 available,
                 installed,
                 state,
@@ -515,8 +580,53 @@ fn result(tool: &str, outcome: &str, message: impl Into<String>) -> ToolResult {
 /// Reads a script of the source by path, checked against its SHA-256 and size.
 pub type FetchScript<'a> = dyn Fn(&str, &str, Option<u64>) -> Result<Vec<u8>, AppError> + 'a;
 
+/// A download that ends the install when it was cancelled meanwhile, before
+/// anything is written.
+struct Stoppable<'a> {
+    inner: &'a dyn ReleaseDownloader,
+    runner: &'a dyn Runner,
+    stopped: std::cell::Cell<bool>,
+}
+
+impl ReleaseDownloader for Stoppable<'_> {
+    fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>, AppError> {
+        let bytes = self.inner.download(url, limit);
+        if self.runner.cancelled() {
+            self.stopped.set(true);
+            return Err(AppError::Transaction("stopped".into()));
+        }
+        bytes
+    }
+}
+
+fn imagegen_folder(root: &Path, version: &str) -> PathBuf {
+    hoi4_setup_core::release_binary::version_dir(version)
+        .split('/')
+        .fold(root.to_path_buf(), |path, part| path.join(part))
+}
+
+/// Remove the half-written folder that an `installing` record names.
+fn clear_partial(root: &Path, version: &str) -> Result<(), AppError> {
+    let mut parts = Path::new(version).components();
+    let folder = imagegen_folder(root, version);
+    if !matches!(
+        (parts.next(), parts.next()),
+        (Some(std::path::Component::Normal(_)), None)
+    ) || folder
+        .parent()
+        .is_some_and(crate::security::path_has_link_component)
+    {
+        return Err(AppError::PathSecurity(format!(
+            "{} is not inside Setup's tool folder and was left alone",
+            folder.display()
+        )));
+    }
+    remove_tree(&folder)
+}
+
 /// Install, update or repair one tool. A failure or a cancellation leaves no
-/// half of a tool that was not there before.
+/// half of a tool that was not there before; one that was there is recorded as
+/// incomplete, and stays not Setup's.
 pub fn install(
     places: &Places,
     catalog: &Catalog,
@@ -529,20 +639,52 @@ pub fn install(
     let release = catalog.releases.get(tool).ok_or_else(|| {
         AppError::UnsupportedPlatform("this tool is not offered for this computer".into())
     })?;
+    let untouched = || {
+        result(
+            tool,
+            "cancelled",
+            "Stopped. Nothing of the tool was changed.",
+        )
+    };
     if runner.cancelled() {
-        return Ok(result(tool, "cancelled", "Nothing was changed."));
+        return Ok(untouched());
     }
     let inventory = Inventory::read(&places.app_root)?;
     let before = inventory.tools.get(tool).cloned();
     let was_present = present(places, &inventory, tool).is_some();
     let owned = !was_present || before.as_ref().is_some_and(|record| record.owned);
+    // The page may be older than the copy: a newer one is never written over,
+    // nor one of the release's version that Setup did not install.
+    if matches!(tool, AGENT_TOOLS | LIVE_TOOLS) {
+        let unfinished = before
+            .as_ref()
+            .is_some_and(|record| record.state != "ready");
+        if present(places, &inventory, tool).is_some_and(|here| {
+            is_newer(&here, &release.version)
+                || (!owned && !unfinished && !is_newer(&release.version, &here))
+        }) {
+            return Ok(result(
+                tool,
+                "kept",
+                "The copy on this computer is not older than the release, so it stays.",
+            ));
+        }
+    }
     let record = |state: &str, tree: Option<String>| Record {
         version: release.version.clone(),
         owned,
         state: state.into(),
         revision: catalog.revision.clone(),
         tree_sha256: tree,
+        replaces: None,
     };
+    let downloader = Stoppable {
+        inner: downloader,
+        runner,
+        stopped: Default::default(),
+    };
+    // The whole copy that was here before this run.
+    let mut previous = before.clone();
 
     let outcome: Result<Option<String>, String> = match tool {
         AGENT_TOOLS | LIVE_TOOLS => {
@@ -551,6 +693,9 @@ pub fn install(
                 .as_ref()
                 .ok_or_else(|| AppError::Source("the source declares no installer".into()))?;
             let script = fetch_script(path, sha256, *size)?;
+            if runner.cancelled() {
+                return Ok(untouched());
+            }
             // Recorded before the script runs: a closed app still knows what to
             // repair or remove.
             Inventory::set(&places.app_root, tool, Some(record("installing", None)))?;
@@ -567,11 +712,37 @@ pub fn install(
                 route.target_for(crate::models::Platform::current(), std::env::consts::ARCH)?;
             let root = places.imagegen_root();
             std::fs::create_dir_all(&root)?;
-            let known = before.as_ref().and_then(|r| r.tree_sha256.as_deref());
-            match install_release(&root, &route.version, target, known, downloader) {
+            // A closed app left a half-written folder: it goes first.
+            if let Some(left) = before
+                .as_ref()
+                .filter(|r| r.state == "installing" && r.tree_sha256.is_none())
+            {
+                clear_partial(&root, &left.version)?;
+                previous = left.replaces.clone().map(|(version, tree)| Record {
+                    version,
+                    state: "ready".into(),
+                    tree_sha256: Some(tree),
+                    replaces: None,
+                    ..left.clone()
+                });
+            }
+            let known = previous
+                .as_ref()
+                .filter(|r| r.version == route.version)
+                .and_then(|r| r.tree_sha256.as_deref());
+            // Recorded before the folder is made. A folder that is already
+            // there is never claimed, so a retry cannot clear it.
+            if !imagegen_folder(&root, &route.version).exists() {
+                let mut started = record("installing", None);
+                started.replaces = previous
+                    .as_ref()
+                    .and_then(|r| Some((r.version.clone(), r.tree_sha256.clone()?)));
+                Inventory::set(&places.app_root, tool, Some(started))?;
+            }
+            match install_release(&root, &route.version, target, known, &downloader) {
                 Ok(receipt) => {
                     // The version this one replaces goes, while it is unchanged.
-                    if let Some(old) = before.as_ref().filter(|r| r.version != route.version) {
+                    if let Some(old) = previous.as_ref().filter(|r| r.version != route.version) {
                         if let Some(tree) = &old.tree_sha256 {
                             let _ = remove_release(&root, &old.version, tree);
                         }
@@ -593,7 +764,7 @@ pub fn install(
             if crate::accelerator::is_in(base, game) {
                 Err("The engine accelerator is in the game. Take it out first; the two are not tested together.".into())
             } else {
-                crate::extender::install(base, game, &pin, downloader)
+                crate::extender::install(base, game, &pin, &downloader)
                     .map(|_| None)
                     .map_err(|error| error.to_string())
             }
@@ -602,45 +773,68 @@ pub fn install(
     };
 
     let cancelled = runner.cancelled();
-    let after = {
-        // The imagegen record may not exist yet, so look for the new version.
-        let mut looking = Inventory::read(&places.app_root)?;
-        looking
-            .tools
-            .insert(tool.into(), record("installing", None));
-        present(places, &looking, tool).is_some()
-    };
     match outcome {
         Ok(tree) => {
             Inventory::set(&places.app_root, tool, Some(record("ready", tree)))?;
             Ok(result(tool, "installed", "Installed and checked."))
         }
         Err(message) => {
-            let kept = if !after {
-                // Nothing of it is here: no record either.
-                None
-            } else if !was_present {
-                Some(record("incomplete", None))
+            let stopped = downloader.stopped.get();
+            let inventory = Inventory::read(&places.app_root)?;
+            // Whether something here may be half written.
+            let damaged = if tool == IMAGEGEN {
+                // Its installer removes its own folder; the record stays only
+                // where that did not work, so a retry clears it.
+                let left = inventory.tools.get(tool).is_some_and(|r| {
+                    r.state == "installing"
+                        && imagegen_folder(&places.imagegen_root(), &r.version).exists()
+                });
+                if !left {
+                    Inventory::set(&places.app_root, tool, previous)?;
+                }
+                left
+            } else if stopped {
+                Inventory::set(&places.app_root, tool, before)?;
+                false
             } else {
-                before.clone().map(|mut record| {
-                    record.state = "incomplete".into();
-                    record
-                })
+                let here = present(places, &inventory, tool).is_some();
+                // The script extender keeps its own record of what is Setup's.
+                let kept = if !here || (tool == SCRIPT_EXTENDER && was_present && before.is_none())
+                {
+                    None
+                } else {
+                    let mut kept = before
+                        .filter(|_| was_present)
+                        .unwrap_or_else(|| record("incomplete", None));
+                    kept.state = "incomplete".into();
+                    Some(kept)
+                };
+                let damaged = kept.is_some();
+                Inventory::set(&places.app_root, tool, kept)?;
+                damaged
             };
-            Inventory::set(&places.app_root, tool, kept)?;
-            if cancelled {
-                Ok(result(
-                    tool,
-                    "cancelled",
-                    "Stopped. Nothing half installed was left.",
-                ))
+            let gone = !stopped
+                && was_present
+                && present(places, &Inventory::read(&places.app_root)?, tool).is_none();
+            let left = if damaged {
+                Some("What is on this computer may be incomplete and needs repair.")
+            } else if gone {
+                Some("The copy that was here is no longer found.")
             } else {
-                Ok(result(
-                    tool,
-                    "failed",
-                    crate::security::redact_secrets(&message, &[]),
-                ))
-            }
+                None
+            };
+            Ok(if stopped {
+                untouched()
+            } else if cancelled {
+                let left = left.unwrap_or("Nothing half installed was left.");
+                result(tool, "cancelled", format!("Stopped. {left}"))
+            } else {
+                let mut message = crate::security::redact_secrets(&message, &[]);
+                if let Some(left) = left {
+                    message = format!("{}. {left}", message.trim_end_matches('.'));
+                }
+                result(tool, "failed", message)
+            })
         }
     }
 }
@@ -746,10 +940,10 @@ pub fn removal_refusal(places: &Places, inventory: &Inventory, tool: &str) -> Op
         return here.is_none().then_some("It is not installed.");
     }
     let Some(record) = inventory.tools.get(tool) else {
-        return Some("It was installed outside this page, so Setup leaves it alone.");
+        return Some("It was installed outside this page, so Setup does not remove it.");
     };
     if !record.owned {
-        return Some("It was on this computer before, so Setup leaves it alone.");
+        return Some("It was on this computer before, so Setup does not remove it.");
     }
     None
 }
@@ -788,8 +982,20 @@ pub fn remove(
         IMAGEGEN => {
             let record = &inventory.tools[IMAGEGEN];
             let root = places.imagegen_root();
-            if let Some(tree) = &record.tree_sha256 {
-                match remove_release(&root, &record.version, tree)? {
+            let mut copies = Vec::new();
+            match &record.tree_sha256 {
+                Some(tree) => copies.push((&record.version, tree)),
+                None if record.state == "installing" => clear_partial(&root, &record.version)?,
+                None => {}
+            }
+            copies.extend(
+                record
+                    .replaces
+                    .as_ref()
+                    .map(|(version, tree)| (version, tree)),
+            );
+            for (version, tree) in copies {
+                match remove_release(&root, version, tree)? {
                     RemoveResult::ModifiedKept => {
                         return Ok(result(
                             tool,

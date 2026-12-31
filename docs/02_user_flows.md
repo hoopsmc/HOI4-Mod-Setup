@@ -18,7 +18,7 @@ Desktop only. Home offers **Install tools** with no mod and with any number of m
 
 1. List the tools that work without a mod, from the same source manifest and pins a project setup uses: HOI4 Agent Tools, HOI4 Live Tools (Windows and macOS), HOI4 Imagegen, and HOI4 Script Extender (Windows, needs the game). Show each destination and state. Name what belongs to a mod and why, with **Connect a mod**.
 2. Review the chosen tools: version, destination, download source and any program installed first. Nothing changes before **Install**.
-3. Install one tool at a time from the reviewed source commit, with the verified installer of a project setup, run from a private folder. **Cancel** stops it and removes what was not there before. A failed tool does not undo the others.
+3. Install one tool at a time from the reviewed source commit, with the verified installer of a project setup, run from a private folder. **Cancel** stops it and removes what was not there before; a copy that was there stays and is marked for repair when it may be incomplete. A failed tool does not undo the others.
 4. Record each install in `tools/inventory.json` in Setup's data folder, so update, repair and removal work after a restart. A tool that was on the computer before is never recorded as Setup's.
 5. Removal names the mods on Home whose setup record uses the tool, then asks. It removes only what this record shows as Setup's. Node.js, Python, Live Tools settings and reports, and each mod's own files stay.
 
