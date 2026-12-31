@@ -1187,6 +1187,10 @@ pub fn run() {
             extender_status,
             extender_install,
             extender_remove,
+            tools_overview,
+            tools_install,
+            tools_remove,
+            tools_cancel,
             inspect_local_portrait_provider,
             install_local_portrait_workflows,
             run_mcp_health_check,
@@ -3216,7 +3220,11 @@ fn run_reviewed_post_install_actions(
         return crate::imagegen_actions::run_reviewed_actions(
             root,
             plan,
-            &crate::release_install::HttpReleaseDownloader::new()?,
+            &crate::tools::SharedDownloader {
+                folder: application_data_root()?.join("shared").join("downloads"),
+                store: false,
+                inner: &crate::release_install::HttpReleaseDownloader::new()?,
+            },
             &crate::imagegen::OsCliRunner,
         );
     }
@@ -4808,6 +4816,236 @@ async fn accelerator_remove() -> Result<bool, String> {
             .map_err(command_error)
     })
     .await
+}
+
+// Home's "Install tools": the tools that need no mod project (tools.rs).
+
+static TOOLS_CANCEL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// One tool changes at a time.
+static TOOLS_BUSY: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn tools_cancelled() -> bool {
+    TOOLS_CANCEL.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// The bootstraps and uninstaller of a tool, run without any project: the
+/// working folder and the temporary folder are private and go afterwards.
+struct ToolsProcess;
+
+impl ToolsProcess {
+    fn python(&self) -> Result<PathBuf, String> {
+        mcp_bootstrap_python().map_err(|error| match error {
+            McpPython::Missing(_) => crate::mcp::PYTHON_MISSING_EVIDENCE.into(),
+            McpPython::PublisherNotVerified(_) => crate::mcp::PYTHON_PUBLISHER_EVIDENCE.into(),
+        })
+    }
+
+    fn run(&self, label: &str, arguments: Vec<String>) -> Result<Result<(), String>, AppError> {
+        let python = match self.python() {
+            Ok(python) => python,
+            Err(message) => return Ok(Err(message)),
+        };
+        let folder = application_data_root()?
+            .join("tools")
+            .join(format!("run-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&folder)?;
+        let spec = crate::process::ProcessSpec {
+            executable: python.clone(),
+            executable_sha256: Some(sha256_file(&python)?),
+            args: std::iter::once("-I".to_string()).chain(arguments).collect(),
+            cwd: Some(folder.clone()),
+            platform: Platform::current(),
+            environment_names: vec![],
+            timeout_seconds: 30 * 60,
+            max_output_bytes: 2 * 1024 * 1024,
+        };
+        let temporary = ["TMP", "TEMP", "TMPDIR"]
+            .map(|name| (name.to_string(), folder.clone().into_os_string()));
+        let mut stop = tools_cancelled;
+        let ran = spec.run_reviewed_tool(&[python], &temporary, None, Some(&mut stop), false);
+        // A stopped script leaves its downloads here and nowhere else.
+        let _ = std::fs::remove_dir_all(&folder);
+        Ok(match ran {
+            Ok(result) if result.status_code == Some(0) && !result.timed_out => Ok(()),
+            failure => Err(bootstrap_failure_details(label, failure)),
+        })
+    }
+}
+
+impl crate::tools::Runner for ToolsProcess {
+    fn bootstrap(&self, tool: &str, script: &[u8]) -> Result<Result<(), String>, AppError> {
+        let path = create_private_verified_script(script)?;
+        let mut arguments = vec![path.display().to_string(), "--quiet".to_string()];
+        let label = if tool == crate::tools::LIVE_TOOLS {
+            arguments.extend(["--register".to_string(), "none".to_string()]);
+            "HOI4 Live Tools setup"
+        } else {
+            "HOI4 Agent Tools setup"
+        };
+        let ran = self.run(label, arguments);
+        remove_private_verified_script(&path)?;
+        ran
+    }
+
+    fn uninstall_live_tools(&self, prefix: &Path) -> Result<Result<(), String>, AppError> {
+        self.run(
+            "HOI4 Live Tools removal",
+            vec![
+                prefix.join("app").join("install.py").display().to_string(),
+                "--prefix".into(),
+                prefix.display().to_string(),
+                "uninstall".into(),
+            ],
+        )
+    }
+
+    fn cancelled(&self) -> bool {
+        tools_cancelled()
+    }
+}
+
+/// The source revision to install from: the reviewed one, or the newest.
+fn tools_source(
+    revision: Option<&str>,
+) -> Result<(HttpSourceClient, crate::source::SourceResolution), AppError> {
+    let state = match revision {
+        Some(revision) => serde_json::json!({"sourceMode": "pinned_commit", "pinnedRef": revision}),
+        None => serde_json::json!({"sourceMode": "latest"}),
+    };
+    let client = HttpSourceClient::new()?;
+    let resolution = resolve_source(&client, &source_request_from_state(&state)?)?;
+    Ok((client, resolution))
+}
+
+fn tools_host() -> Result<crate::tools::Host, AppError> {
+    let app_root = application_data_root()?;
+    let mods_folder = hoi4_user_mod_directory().ok();
+    let mods = crate::known_projects::list(&app_root, mods_folder.as_deref())
+        .into_iter()
+        .map(|project| {
+            let components = crate::tools::project_components(Path::new(&project.project_root));
+            (
+                crate::tools::Dependent {
+                    name: project.name,
+                    path: project.shown_path,
+                },
+                components,
+            )
+        })
+        .collect();
+    let needs_node = Platform::current() == Platform::Linux
+        && !matches!(mcp_node_on_this_computer(), Some(McpNode::Supported(..)));
+    Ok(crate::tools::Host {
+        game_dir: crate::game_files::game_folder().ok(),
+        needs_python: mcp_bootstrap_python().is_err(),
+        needs_node,
+        mods,
+    })
+}
+
+#[derive(serde::Serialize)]
+struct ToolsOverview {
+    revision: Option<String>,
+    source_error: Option<String>,
+    tools: Vec<crate::tools::ToolEntry>,
+}
+
+#[tauri::command(async)]
+async fn tools_overview() -> Result<ToolsOverview, String> {
+    run_blocking_command("tools-overview", move || {
+        let places = crate::tools::Places::of_this_computer().map_err(command_error)?;
+        let (catalog, source_error) = match tools_source(None) {
+            Ok((_, resolution)) => (
+                Some(crate::tools::catalog_of(&resolution, Platform::current())),
+                None,
+            ),
+            Err(error) => (None, Some(command_error(error))),
+        };
+        let host = tools_host().map_err(command_error)?;
+        let tools =
+            crate::tools::overview(&places, catalog.as_ref(), &host).map_err(command_error)?;
+        Ok(ToolsOverview {
+            revision: catalog.map(|catalog| catalog.revision),
+            source_error,
+            tools,
+        })
+    })
+    .await
+}
+
+/// Install, update or repair one tool from the reviewed source revision.
+#[tauri::command(async)]
+async fn tools_install(
+    tool_id: String,
+    revision: String,
+) -> Result<crate::tools::ToolResult, String> {
+    TOOLS_CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
+    run_blocking_command("tools-install", move || {
+        let _one = TOOLS_BUSY
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let places = crate::tools::Places::of_this_computer().map_err(command_error)?;
+        let (client, resolution) = tools_source(Some(&revision)).map_err(command_error)?;
+        let catalog = crate::tools::catalog_of(&resolution, Platform::current());
+        let host = tools_host().map_err(command_error)?;
+        let mut missing = Vec::new();
+        if tool_id == crate::tools::AGENT_TOOLS || tool_id == crate::tools::LIVE_TOOLS {
+            if host.needs_python {
+                missing.push(crate::system_tools::Tool::Python);
+            }
+            if tool_id == crate::tools::AGENT_TOOLS && host.needs_node {
+                missing.push(crate::system_tools::Tool::Node);
+            }
+        }
+        if !missing.is_empty() && !tools_cancelled() {
+            crate::system_tools::install(&missing, &|_| {}).map_err(command_error)?;
+        }
+        let http = crate::release_install::HttpReleaseDownloader::new().map_err(command_error)?;
+        let bounded = Bounded(http);
+        let shared = crate::tools::SharedDownloader {
+            folder: places.imagegen_root().join("downloads"),
+            store: true,
+            inner: &bounded,
+        };
+        let downloader: &dyn crate::release_install::ReleaseDownloader =
+            if tool_id == crate::tools::IMAGEGEN {
+                &shared
+            } else {
+                &bounded
+            };
+        crate::tools::install(
+            &places,
+            &catalog,
+            &tool_id,
+            host.game_dir.as_deref(),
+            &|path, sha256, size| client.fetch_verified_file(&catalog.revision, path, sha256, size),
+            downloader,
+            &ToolsProcess,
+        )
+        .map_err(command_error)
+    })
+    .await
+}
+
+#[tauri::command(async)]
+async fn tools_remove(tool_id: String) -> Result<crate::tools::ToolResult, String> {
+    TOOLS_CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
+    run_blocking_command("tools-remove", move || {
+        let _one = TOOLS_BUSY
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let places = crate::tools::Places::of_this_computer().map_err(command_error)?;
+        let game = crate::game_files::game_folder().ok();
+        crate::tools::remove(&places, &tool_id, game.as_deref(), &ToolsProcess)
+            .map_err(command_error)
+    })
+    .await
+}
+
+/// Stop the running install. What was not there before is taken away again.
+#[tauri::command]
+fn tools_cancel() {
+    TOOLS_CANCEL.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 /// The experimental HOI4 Script Extender entry: whether it can be chosen here,

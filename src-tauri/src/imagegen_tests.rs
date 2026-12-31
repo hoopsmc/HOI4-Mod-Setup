@@ -27,7 +27,7 @@ use std::path::PathBuf;
 const MCP: &[u8] = b"fake hoi4-imagegen-mcp binary";
 const CLI: &[u8] = b"fake hoi4-imagegen cli binary";
 
-fn host_triple() -> &'static str {
+pub(crate) fn host_triple() -> &'static str {
     route::host_triple(Platform::current(), std::env::consts::ARCH)
         .expect("tests run on a platform with a release")
 }
@@ -88,7 +88,12 @@ fn tar_gz(entries: &[(&str, u8, &str, &[u8])]) -> Vec<u8> {
 
 /// A release archive for `triple` holding the two fake binaries and a licence
 /// that nothing declares.
-fn release_archive(version: &str, triple: &str, mcp: &[u8], cli: &[u8]) -> (Vec<u8>, ArchiveKind) {
+pub(crate) fn release_archive(
+    version: &str,
+    triple: &str,
+    mcp: &[u8],
+    cli: &[u8],
+) -> (Vec<u8>, ArchiveKind) {
     let dir = folder(version, triple);
     let (mcp_name, cli_name) = binary_names(triple);
     if triple.contains("windows") {
@@ -121,7 +126,12 @@ fn release_archive(version: &str, triple: &str, mcp: &[u8], cli: &[u8]) -> (Vec<
     }
 }
 
-fn target_for(version: &str, triple: &str, archive: &[u8], kind: ArchiveKind) -> ReleaseTarget {
+pub(crate) fn target_for(
+    version: &str,
+    triple: &str,
+    archive: &[u8],
+    kind: ArchiveKind,
+) -> ReleaseTarget {
     let dir = folder(version, triple);
     let (mcp_name, cli_name) = binary_names(triple);
     route::parse_target(
