@@ -2,7 +2,15 @@
 
 HOI4 Agentic Setup follows semantic versioning.
 
-## Unreleased
+## 1.1.0 - 2026-12-31
+
+- **Install tools** on Home (desktop) installs HOI4 Agent Tools, Live Tools, Imagegen and the Script Extender without a mod, setup assistant or sign-in. Each tool shows its folder, and a review lists versions, downloads and programs installed first, such as Python, before anything changes.
+- The same page updates, repairs and removes these tools, also after a restart, and warns when a mod on Home uses one. A tool that was already on your computer is never removed from there. A mod you connect later uses the same install.
+- A download from GitHub that stops moving now gives up after 30 seconds without data and is retried or reported. Before, preparing an install or update could sit for well over an hour without saying that anything was wrong.
+
+### Web edition
+
+- When you keep your own `CLAUDE.md`, the last step says that Claude Code loads the kit's rules beside it. Before, it asked you to copy them by hand.
 
 ## 1.0.6 - 2026-12-28
 

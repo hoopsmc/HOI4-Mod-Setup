@@ -24,6 +24,30 @@ package. An older pinned kit can offer an earlier version of a tool.
 These labels do not change an installation. Use **Manage** on a mod to
 review changes to its tools.
 
+## Install tools without a mod
+
+On desktop, choose **Install tools** on Home. You need no mod, setup
+assistant or sign-in.
+
+1. Tick the tools you want. Each row shows the folder it goes into.
+   Agent Tools and Imagegen run on every supported system, Live Tools on
+   Windows and macOS, and the Script Extender on Windows with the game.
+2. Choose **Review**. It lists the version, the folder, the downloads and
+   any program that is installed first, such as Python. Nothing has changed
+   yet.
+3. Choose **Install**. **Cancel** stops and removes what was not there
+   before. A copy that was there already stays, and the page says when it
+   needs repair.
+
+The same page offers **Update**, **Repair** and **Remove**, also after a
+restart. Removal warns you when a mod on Home uses the tool. A tool that
+was on your computer before is shown as **Already on this computer** and
+is never removed from here.
+
+Instructions, skills, the offline wiki, the coding client connection, 3D
+models with Blender Tools, portraits and Super Events belong to a mod.
+Choose **Connect a mod** to set those up; the tools you installed are used.
+
 ## Requirements
 
 You need a coding client with its own account. Most need a paid plan or API

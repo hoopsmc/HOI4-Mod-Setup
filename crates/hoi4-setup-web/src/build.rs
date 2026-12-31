@@ -1726,6 +1726,27 @@ mod tests {
             .unwrap();
         assert_eq!(check.state, "action");
         assert!(check.detail.contains("CLAUDE.incoming.md"));
+        // A kit that ships its rules for Claude Code beside CLAUDE.md needs no
+        // step from the user.
+        let mut with_rules = prepare(&source, &setup_request().to_string(), {
+            let mut project = Project::new();
+            project.add_file("CLAUDE.md", b"# My own rules").unwrap();
+            Some(project)
+        })
+        .unwrap();
+        let mut rules = with_rules.entries[0].clone();
+        rules.path = ".claude/rules/hoi4-kit.md".into();
+        rules.action = ExportAction::Create;
+        with_rules.entries.push(rules);
+        for decision in [Decision::Keep, Decision::Rename] {
+            let check = with_rules
+                .readiness_for(Some(&decide(decision)))
+                .into_iter()
+                .find(|check| check.id == "instructions")
+                .unwrap();
+            assert_eq!(check.state, "info");
+            assert!(check.detail.contains(".claude/rules/hoi4-kit.md"));
+        }
         let replaced = decide(Decision::Replace);
         assert!(has_agents(&replaced));
         assert!(export

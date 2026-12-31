@@ -6,7 +6,7 @@ and source or homepage evidence for release review. It does not replace maintain
 review of bundled assets or the complete license text supplied by each dependency
 before a public binary release.
 
-Inventory counts: 104 JavaScript packages and 410 Rust packages.
+Inventory counts: 106 JavaScript packages and 414 Rust packages.
 
 ## JavaScript dependencies
 
@@ -21,26 +21,27 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | @jridgewell/resolve-uri | 3.1.2 | MIT | https://github.com/jridgewell/resolve-uri#readme |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec |
 | @jridgewell/trace-mapping | 0.3.31 | MIT | https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping |
-| @oxc-project/types | 0.156.0 | MIT | https://oxc.rs |
-| @playwright/test | 1.65.1 | Apache-2.0 | https://playwright.dev |
-| @rolldown/binding-win32-x64-msvc | 1.2.19 | MIT | https://rolldown.rs/ |
+| @oxc-project/types | 0.164.0 | MIT | https://oxc.rs |
+| @playwright/test | 1.66.1 | Apache-2.0 | https://playwright.dev |
+| @rolldown/binding-win32-x64-msvc | 1.6.0 | MIT | https://rolldown.rs/ |
 | @rolldown/pluginutils | 1.1.1 | MIT | https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme |
+| @rolldown/pluginutils | 1.1.2 | MIT | https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme |
 | @tauri-apps/api | 2.12.4 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri#readme |
 | @tauri-apps/cli-win32-x64-msvc | 2.12.4 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri#readme |
 | @tauri-apps/cli | 2.12.4 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri#readme |
 | @testing-library/dom | 10.4.1 | MIT | https://github.com/testing-library/dom-testing-library#readme |
-| @testing-library/jest-dom | 7.0.1 | MIT | https://github.com/testing-library/jest-dom#readme |
+| @testing-library/jest-dom | 8.0.0 | MIT | https://github.com/testing-library/jest-dom#readme |
 | @testing-library/react | 16.3.3 | MIT | https://github.com/testing-library/react-testing-library#readme |
 | @types/aria-query | 5.0.4 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/aria-query |
 | @types/chai | 5.2.3 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/chai |
 | @types/deep-eql | 4.0.2 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/deep-eql |
 | @types/estree | 1.0.10 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree |
 | @types/react-dom | 19.3.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom |
-| @types/react | 19.3.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react |
-| @typescript/typescript-win32-x64 | 7.0.2 | Apache-2.0 | https://www.typescriptlang.org/ |
-| @vitejs/plugin-react | 6.3.0 | MIT | https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#readme |
-| @vitest/mocker | 5.1.0 | MIT | https://github.com/vitest-dev/vitest/tree/main/packages/mocker |
-| @vitest/spy | 5.1.0 | MIT | https://vitest.dev/api/mock |
+| @types/react | 19.3.4 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react |
+| @typescript/typescript-win32-x64 | 7.1.2 | Apache-2.0 | https://www.typescriptlang.org/ |
+| @vitejs/plugin-react | 6.4.0 | MIT | https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#readme |
+| @vitest/mocker | 5.1.2 | MIT | https://github.com/vitest-dev/vitest/tree/main/packages/mocker |
+| @vitest/spy | 5.1.2 | MIT | https://vitest.dev/api/mock |
 | ansi-regex | 5.0.1 | MIT | https://github.com/chalk/ansi-regex#readme |
 | ansi-styles | 5.2.0 | MIT | https://github.com/chalk/ansi-styles#readme |
 | aria-query | 5.3.0 | Apache-2.0 | https://github.com/A11yance/aria-query#readme |
@@ -73,29 +74,30 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss#readme |
 | lightningcss | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss#readme |
 | lru-cache | 11.5.3 | BlueOak-1.0.0 | https://github.com/isaacs/node-lru-cache#readme |
-| lucide-react | 1.94.0 | ISC | https://lucide.dev |
+| lucide-react | 1.96.0 | ISC | https://lucide.dev |
 | lz-string | 1.5.0 | MIT | http://pieroxy.net/blog/pages/lz-string/index.html |
 | magic-string | 1.4.5 | MIT | https://github.com/Rich-Harris/magic-string#readme |
 | min-indent | 1.0.1 | MIT | https://github.com/thejameskyle/min-indent#readme |
 | nanoid | 3.3.18 | MIT | https://github.com/ai/nanoid#readme |
+| napi-windows-process-start-time | 0.1.0 | MIT | https://github.com/sapphi-red/napi-windows-process-start-time#readme |
 | obug | 3.0.0 | MIT | https://github.com/sxzz/obug#readme |
 | parse5-parser-stream | 8.1.1 | MIT | https://parse5.js.org |
 | parse5 | 8.1.1 | MIT | https://parse5.js.org |
 | picocolors | 1.1.1 | ISC | https://github.com/alexeyraspopov/picocolors#readme |
 | picomatch | 4.0.7 | MIT | https://github.com/micromatch/picomatch |
-| playwright-core | 1.65.1 | Apache-2.0 | https://playwright.dev |
-| playwright | 1.65.1 | Apache-2.0 | https://playwright.dev |
-| postcss | 8.5.33 | MIT | https://postcss.org/ |
+| playwright-core | 1.66.1 | Apache-2.0 | https://playwright.dev |
+| playwright | 1.66.1 | Apache-2.0 | https://playwright.dev |
+| postcss | 8.5.35 | MIT | https://postcss.org/ |
 | pretty-format | 27.5.1 | MIT | https://github.com/facebook/jest#readme |
 | punycode | 2.3.1 | MIT | https://mths.be/punycode |
 | react-dom | 19.3.1 | MIT | https://react.dev/ |
 | react-is | 17.0.2 | MIT | https://reactjs.org/ |
 | react | 19.3.1 | MIT | https://react.dev/ |
 | redent | 3.0.0 | MIT | https://github.com/sindresorhus/redent#readme |
-| rolldown | 1.2.19 | MIT | https://rolldown.rs/ |
+| rolldown | 1.6.0 | MIT | https://rolldown.rs/ |
 | saxes | 6.0.0 | ISC | https://github.com/lddubeau/saxes#readme |
 | scheduler | 0.28.0 | MIT | https://react.dev/ |
-| source-map-js | 1.2.2 | BSD-3-Clause | https://github.com/7rulnik/source-map-js |
+| source-map-js | 1.3.0 | BSD-3-Clause | https://github.com/7rulnik/source-map-js |
 | std-env | 4.3.0 | MIT | https://github.com/unjs/std-env#readme |
 | strip-indent | 3.0.0 | MIT | https://github.com/sindresorhus/strip-indent#readme |
 | tinybench | 6.2.3 | MIT | https://github.com/tinylibs/tinybench#readme |
@@ -105,10 +107,10 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | tldts | 7.5.2 | MIT | https://github.com/remusao/tldts#readme |
 | tough-cookie | 6.1.0 | BSD-3-Clause | https://github.com/salesforce/tough-cookie |
 | tr46 | 7.0.0 | MIT | https://github.com/jsdom/tr46#readme |
-| typescript | 7.0.2 | Apache-2.0 | https://www.typescriptlang.org/ |
+| typescript | 7.1.2 | Apache-2.0 | https://www.typescriptlang.org/ |
 | undici | 8.12.4 | MIT | https://undici.nodejs.org |
-| vite | 8.3.8 | MIT | https://vite.dev |
-| vitest | 5.1.0 | MIT | https://vitest.dev |
+| vite | 8.4.6 | MIT | https://vite.dev |
+| vitest | 5.1.2 | MIT | https://vitest.dev |
 | w3c-xmlserializer | 6.0.0 | MIT | https://github.com/jsdom/w3c-xmlserializer#readme |
 | webidl-conversions | 8.0.1 | BSD-2-Clause | https://github.com/jsdom/webidl-conversions#readme |
 | whatwg-mimetype | 5.0.0 | MIT | https://github.com/jsdom/whatwg-mimetype#readme |
@@ -122,6 +124,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | Package | Version | License | Source |
 | --- | --- | --- | --- |
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| adler32furious | 0.1.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | aes | 0.9.4 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | ahash | 0.8.12 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | aho-corasick | 1.1.4 | Unlicense OR MIT | registry+https://github.com/rust-lang/crates.io-index |
@@ -158,7 +161,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | borsh-derive | 1.8.1 | Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | borsh | 1.8.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | brotli-decompressor | 6.2.0 | BSD-3-Clause/MIT | registry+https://github.com/rust-lang/crates.io-index |
-| brotli | 9.1.1 | BSD-3-Clause AND MIT | registry+https://github.com/rust-lang/crates.io-index |
+| brotli | 9.1.6 | BSD-3-Clause AND MIT | registry+https://github.com/rust-lang/crates.io-index |
 | bs58 | 0.5.1 | MIT/Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | bumpalo | 3.20.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | bytecount | 0.6.9 | Apache-2.0/MIT | registry+https://github.com/rust-lang/crates.io-index |
@@ -174,7 +177,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | cfg_aliases | 0.2.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | cfg-if | 1.0.4 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | chacha20 | 0.10.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| chrono | 0.4.45 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| chrono | 0.4.46 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | cipher | 0.5.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | cmov | 0.5.4 | Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
@@ -185,7 +188,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | core-foundation | 0.9.4 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | cpubits | 0.1.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | cpufeatures | 0.3.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| crc32fast | 1.5.5 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| crc32fast | 1.5.6 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | crossbeam-utils | 0.8.22 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | crypto-common | 0.2.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | cssparser-macros | 0.7.1 | MPL-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -223,7 +226,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | filetime | 0.2.29 | MIT/Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | find-msvc-tools | 0.1.9 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| flate2 | 1.1.11 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| flate2 | 1.2.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | fluent-uri | 0.4.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | fnv | 1.0.7 | Apache-2.0 / MIT | registry+https://github.com/rust-lang/crates.io-index |
 | foldhash | 0.2.0 | Zlib | registry+https://github.com/rust-lang/crates.io-index |
@@ -239,7 +242,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | futures-util | 0.3.33 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | getrandom | 0.2.17 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | getrandom | 0.3.4 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| getrandom | 0.4.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| getrandom | 0.4.4 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | glob | 0.3.4 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | hashbrown | 0.12.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | hashbrown | 0.17.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -286,7 +289,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | keyring-core | 1.1.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | keyring | 3.6.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | keyring | 4.2.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| libc | 0.2.191 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| libc | 0.2.192 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | libredox | 0.1.18 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | litemap | 0.8.2 | Unicode-3.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -298,7 +301,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | memchr | 2.8.3 | Unlicense OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | memoffset | 0.9.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | micromap | 0.3.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
-| minisign-verify | 0.3.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
+| minisign-verify | 0.3.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | mio | 1.2.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
@@ -346,7 +349,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | quinn | 0.11.11 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | quote | 1.0.47 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | registry+https://github.com/rust-lang/crates.io-index |
-| r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | registry+https://github.com/rust-lang/crates.io-index |
+| r-efi | 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | registry+https://github.com/rust-lang/crates.io-index |
 | rand_core | 0.10.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | rand_pcg | 0.10.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | rand_xorshift | 0.5.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -356,9 +359,9 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | ref-cast-impl | 1.0.26 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | ref-cast | 1.0.26 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | referencing | 0.61.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
-| regex-automata | 0.4.16 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| regex-syntax | 0.8.11 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| regex | 1.13.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| regex-automata | 0.4.19 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| regex-syntax | 0.8.12 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| regex | 1.13.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | reqwest | 0.12.28 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | ring | 0.17.14 | Apache-2.0 AND ISC | registry+https://github.com/rust-lang/crates.io-index |
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -382,9 +385,9 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | security-framework | 3.7.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | selectors | 0.38.0 | MPL-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | semver | 1.0.28 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| serde_core | 1.0.229 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| serde_derive | 1.0.229 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | serde_repr | 0.1.21 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | serde_spanned | 1.1.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -392,13 +395,14 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | serde_with_macros | 3.21.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | serde_with | 3.21.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | serde-untagged | 0.1.9 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| serde | 1.0.229 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| serde | 1.0.230 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | servo_arc | 0.4.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| sha2 | 0.11.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | shlex | 2.0.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | simd-adler32 | 0.3.10 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | siphasher | 1.0.3 | MIT/Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| sirocco | 0.4.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | slab | 0.4.12 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | smallvec | 1.15.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | socket2 | 0.6.5 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -415,14 +419,14 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | syn | 3.0.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | sync_wrapper | 1.0.2 | Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | synstructure | 0.13.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
-| tar | 0.4.46 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| tar | 0.4.47 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | tauri-build | 2.7.4 | Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | tauri-utils | 2.10.2 | Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | tauri-winres | 0.3.6 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | tendril | 0.5.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| thiserror-impl | 2.0.21 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| thiserror | 2.0.21 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| thiserror-impl | 2.0.27 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| thiserror | 2.0.27 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | time-core | 0.1.9 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | time-macros | 0.2.32 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | time | 0.3.54 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -457,7 +461,7 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | urlpattern | 0.6.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | utf8_iter | 1.0.4 | Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | uuid-simd | 0.8.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
-| uuid | 1.29.2 | Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
+| uuid | 1.30.0 | Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | version_check | 0.9.5 | MIT/Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | vsimd | 0.8.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | vswhom-sys | 0.1.3 | MIT | registry+https://github.com/rust-lang/crates.io-index |
@@ -496,10 +500,12 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | windows-core | 0.62.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-implement | 0.60.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-interface | 0.59.3 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| windows-link | 0.101.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-native-keyring-store | 1.1.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-result | 0.4.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
+| windows-sys | 0.101.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-sys | 0.52.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-sys | 0.59.0 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | windows-sys | 0.60.2 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
@@ -513,10 +519,10 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | xattr | 1.6.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | yoke-derive | 0.8.2 | Unicode-3.0 | registry+https://github.com/rust-lang/crates.io-index |
 | yoke | 0.8.3 | Unicode-3.0 | registry+https://github.com/rust-lang/crates.io-index |
-| zbus_macros | 5.19.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |
+| zbus_macros | 5.19.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zbus_names | 4.3.5 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zbus-secret-service-keyring-store | 1.0.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| zbus | 5.19.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |
+| zbus | 5.19.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zcheapstr | 1.4.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zerocopy-derive | 0.8.55 | BSD-2-Clause OR Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zerocopy | 0.8.55 | BSD-2-Clause OR Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
@@ -529,5 +535,5 @@ Inventory counts: 104 JavaScript packages and 410 Rust packages.
 | zlib-rs | 0.6.8 | Zlib | registry+https://github.com/rust-lang/crates.io-index |
 | zmij | 1.0.23 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zvariant_derive | 5.15.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |
-| zvariant_utils | 4.2.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
-| zvariant | 5.15.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |
+| zvariant_utils | 4.2.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |
+| zvariant | 5.15.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |

@@ -4,7 +4,7 @@
 use super::tests::{test_portrait_config, test_state_guard};
 use super::*;
 
-mod offline_lifecycle {
+pub(in crate::commands) mod offline_lifecycle {
     use super::*;
     use crate::transaction::{run_transaction, PostInstallActionOutcome, TransactionOptions};
     use serde_json::json;
@@ -129,7 +129,7 @@ mod offline_lifecycle {
         })
     }
 
-    fn state(root: &Path, mode: &str) -> Value {
+    pub(in crate::commands) fn state(root: &Path, mode: &str) -> Value {
         serde_json::json!({
             "mode": mode, "description": "A synthetic Atlantis mod for lifecycle verification.",
             "sourceMode": "latest", "aiProvider": "codex", "aiModel": "fixture-model",
@@ -155,7 +155,7 @@ mod offline_lifecycle {
 
     // Seed the same confirmed, digest-bound session record that a fake
     // provider would return. No real account/key or provider request is used.
-    fn confirm(state: &mut Value) {
+    pub(in crate::commands) fn confirm(state: &mut Value) {
         let client = HttpSourceClient::new().unwrap();
         let resolution =
             resolve_source(&client, &source_request_from_state(state).unwrap()).unwrap();

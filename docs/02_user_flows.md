@@ -5,12 +5,24 @@
 1. Start the app.
 2. Check for an incomplete local transaction.
 3. Open recovery first when a journal is incomplete.
-4. Otherwise open Home. Offer Create and Import alongside the saved projects. Keep one unfinished browser draft while its name and ID change. Begin syncing the account project after the identity step. Continue reopens the draft and New mod starts a separate one.
+4. Otherwise open Home. Offer Create, Import and, on desktop, Install tools alongside the saved projects. Keep one unfinished browser draft while its name and ID change. Begin syncing the account project after the identity step. Continue reopens the draft and New mod starts a separate one.
 5. Show the setup assistant, model catalog, and model-supported reasoning-effort selection before semantic planning, with concise copy that this does not choose the later development client. Keep verified hosted defaults selectable when a live refresh fails; keep Local and Custom model names editable.
 6. For Codex, start the local Codex App Server and read account state; for a known hosted provider, fill its verified defaults and validate the vault reference; for local or custom providers, validate the entered address.
 7. Require the selected provider to be configured before Create, Import, Update, or Repair planning. There is no setup without a provider.
 8. Display current remote source status without downloading selected components yet.
 9. Choose new or existing project.
+
+## Install tools flow
+
+Desktop only. Home offers **Install tools** with no mod and with any number of mods. It needs no setup assistant, sign-in, scan or mod folder, and it creates no project, descriptor, launcher entry or recent mod.
+
+1. List the tools that work without a mod, from the same source manifest and pins a project setup uses: HOI4 Agent Tools, HOI4 Live Tools (Windows and macOS), HOI4 Imagegen, and HOI4 Script Extender (Windows, needs the game). Show each destination and state. Name what belongs to a mod and why, with **Connect a mod**.
+2. Review the chosen tools: version, destination, download source and any program installed first. Nothing changes before **Install**.
+3. Install one tool at a time from the reviewed source commit, with the verified installer of a project setup, run from a private folder. **Cancel** stops it and removes what was not there before; a copy that was there stays and is marked for repair when it may be incomplete. A failed tool does not undo the others.
+4. Record each install in `tools/inventory.json` in Setup's data folder, so update, repair and removal work after a restart. A tool that was on the computer before is never recorded as Setup's.
+5. Removal names the mods on Home whose setup record uses the tool, then asks. It removes only what this record shows as Setup's. Node.js, Python, Live Tools settings and reports, and each mod's own files stay.
+
+A mod connected later uses the same Agent Tools, Live Tools and extender install. It keeps its own Imagegen copy, taken from the archive already downloaded.
 
 ## ChatGPT sign-in flow
 

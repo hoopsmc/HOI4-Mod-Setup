@@ -71,6 +71,8 @@ export interface HomePageProps {
   onManage: (project: KnownProject, task: "pick" | "update") => Promise<string | undefined>;
   /** Import with this mod's folder already chosen, for a mod whose setup record is gone. */
   onSetUpAgain: (project: KnownProject) => void;
+  /** Install tools without a mod; the web edition has no computer to install on. */
+  onInstallTools?: () => void;
 }
 
 /** What the journal of a stopped setup still allows, as the button that opens its recovery. */
@@ -171,7 +173,7 @@ function usePackage(manifest?: SourceManifestPreview, source?: HomeSource): Pack
 
 interface RowState { busy?: "open" | "go"; message?: string; result?: AgentStartResult }
 
-export function HomePage({ headingRef, appVersion, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain }: HomePageProps) {
+export function HomePage({ headingRef, appVersion, manifest, choices, placeholder, source, footer, onStart, onContinue, onManage, onSetUpAgain, onInstallTools }: HomePageProps) {
   const { state, retry, drop } = useProjects(source);
   const projects = state.kind === "list" ? state.projects : [];
   const info = usePackage(manifest, source);
@@ -266,6 +268,7 @@ export function HomePage({ headingRef, appVersion, manifest, choices, placeholde
         {!empty && <div className="mods-head-actions">
           <button type="button" className="button primary" onClick={() => onStart("new")}><Icon name="plus" />New mod</button>
           <button type="button" className="button secondary" onClick={() => onStart("existing")}>Import a mod</button>
+          {onInstallTools && <button type="button" className="button secondary" onClick={onInstallTools}><Icon name="wrench" />Install tools</button>}
         </div>}
       </header>
 
@@ -279,8 +282,8 @@ export function HomePage({ headingRef, appVersion, manifest, choices, placeholde
         <button type="button" className="button secondary" onClick={retry}>Try again</button>
       </div>}
       {empty && <div className="mods-empty">
-        <p>Create a new mod or bring one you already have. Setup keeps it listed here.</p>
-        <StartCards choices={choices} onChoose={onStart} />
+        <p>Create a new mod or bring one you already have. Setup keeps it listed here.{onInstallTools ? " The tools also work on their own." : ""}</p>
+        <StartCards choices={choices} onChoose={onStart} onTools={onInstallTools} />
       </div>}
 
       {interrupted.map((project) => {
