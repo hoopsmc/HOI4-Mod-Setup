@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <sub>Formerly HOI4 Mod Setup. Downloads, links, and installed apps keep working.</sub>
+  <a href="https://hoi4factory.app"><img src="https://hoi4factory.app/img/workshop/cards/website.gif" width="100%" alt="HOI4 Factory website · Tools, downloads and tutorials"></a>
 </p>
 
 <p align="center">
@@ -21,6 +21,7 @@
 </p>
 
 <p align="center">
+  <a href="#hoi4-factory-tools">Compare tools</a> ·
   <a href="#desktop-app-recommended">Desktop app</a> ·
   <a href="#web-edition-lightweight">Web edition</a> ·
   <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864302265">Also on Steam</a> ·
@@ -29,32 +30,36 @@
   <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a>
 </p>
 
+Use the **[desktop app](#desktop-app-recommended)** to install, update and repair your tools. The **[web edition](#web-edition-lightweight)** prepares a ZIP without installing software.
+
+Choose the skills, tools and offline wiki your mod needs. Setup prepares project instructions for Claude Code, Codex, Cursor and [other coding clients](docs/36_coding_environment_catalog.md).
+
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=qdFbLO92dQI"><img src="docs/images/setup-app-demo-thumbnail.png" alt="Watch the HOI4 Agentic Setup video: One App, All HOI4 Tools"></a>
+  <a href="https://hoi4factory.app/blog/hoi4-agentic-setup/parts.mp4"><img width="49%" src="https://hoi4factory.app/img/workshop/parts.gif" alt="Selecting Super Events and adding a second coding client in the web edition"></a>
+  <a href="https://hoi4factory.app/setup/"><img width="49%" src="https://hoi4factory.app/img/workshop/install.gif" alt="Downloading the selected files in the browser"></a>
 </p>
 
-Project instructions, skills, subagents, HOI4 tools, and an offline wiki for Claude Code, Codex,
-Cursor, and [many more coding clients](docs/36_coding_environment_catalog.md).
+The web edition lets you add Super Events and choose a second coding client before downloading the ZIP. The clips shorten waits and highlight the pointer.
 
-**Two ways to use it:**
-
-- **[Desktop app](#desktop-app-recommended)** (recommended): the full setup for Windows, macOS, and Linux.
-- **[Web edition](#web-edition-lightweight)**: lighter and faster for the basics, with nothing to install.
+<p align="center">
+  <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="Join the HOI4 Factory Discord"></a>
+</p>
 
 ## Desktop app (recommended)
 
-Shows every change before writing it, can undo a setup that stops part way, and can update, repair or
-remove its setup later.
+<p align="center">
+  <a href="https://hoi4factory.app/downloads"><img src="https://hoi4factory.app/img/workshop/cards/download.gif" width="100%" alt="Download HOI4 Agentic Setup for Windows, macOS or Linux"></a>
+</p>
 
 - Windows: [`.exe` installer](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-windows-x64-setup.exe)
-- Mac: [Apple silicon `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-arm64.dmg) · [Intel `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-x64.dmg) (HOI4 Agent Tools and the 3D workflow need Apple silicon)
+- Mac: [Apple silicon `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-arm64.dmg) · [Intel `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-x64.dmg) ([HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) and the 3D workflow need Apple silicon)
 - Linux: [AppImage](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-linux-x64.AppImage) or [Debian package](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-linux-x64.deb) ([Linux guide](docs/LINUX.md))
 
 > [!IMPORTANT]
 > **Before the first run**, you need a coding client, such as Claude Code or Codex, signed in to its own
 > account. Setup and the tools are free, but most clients need a paid plan or API credit with their vendor.
 >
-> Git, Python and Node.js come by themselves: when one is missing, Setup says so at the start, lists it in
+> If Git, Python or Node.js is missing, Setup lists it in
 > the review and installs it first. On a Mac, Apple's own window opens for that. On Linux, your system asks
 > for your password. The 3D models workflow needs Python 3.11, 3.12 or 3.13.
 >
@@ -67,9 +72,9 @@ remove its setup later.
 > [step-by-step guide](docs/RUN_ANYWAY.md) has the details, and the
 > [release notes](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest) list the signing details.
 
-Open it, choose **Create new mod** or **Import existing mod**, and follow the steps. First a setup
-assistant fills in your mod's details and suggests components. The free model needs no account. Every
-step can be checked and changed before anything is written.
+Choose **Create new mod** or **Import existing mod**. Pick a setup assistant and model to suggest project details and components. The free assistant needs no account. You can also use your own provider or a local model. Your coding client for later work is a separate choice.
+
+Review the changes before Setup writes them. You can also select the [ChatGPT project-sources packager](docs/33_chatgpt_source_packaging.md) to export project files yourself.
 
 <p align="center">
   <img src="docs/screenshots/04-components.png" width="720" alt="The Components step: the recommended parts are ticked, and each part shows its file count and size">
@@ -81,28 +86,25 @@ shows how to check that your agent works.
 > [!TIP]
 > The app looks for a new version each time it starts and tells you when one is out. Choose **Update now** to install it (the app restarts) or **Later**. It never updates while an install or repair is running.
 
-What each system gets:
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=qdFbLO92dQI"><img src="docs/images/setup-app-demo-thumbnail.png" alt="Watch the HOI4 Agentic Setup video: One App, All HOI4 Tools"></a>
+</p>
 
-| | Windows | macOS | Linux x64 |
-| --- | --- | --- | --- |
-| Instructions, skills, subagents, offline wiki | Yes | Yes | Yes |
-| hoi4-imagegen | Yes | Yes | Yes |
-| HOI4 Agent Tools | Yes | Apple silicon | Yes |
-| HOI4 Live Tools (experimental) | Yes | Yes | No |
-| 3D models workflow | Yes | Apple silicon | Yes |
+### Desktop support
 
-An item this computer cannot run says why ("Not available on this computer", or on an Intel Mac "Needs a Mac
-with Apple silicon") and never blocks the rest of the setup.
+| Platform | Components available through Setup |
+| --- | --- |
+| Windows x64 and Apple silicon Macs | Kit, [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp), [Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools), 3D models and experimental [Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) |
+| Intel Macs | Kit, [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp) and experimental [Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) |
+| Linux x64 | Kit, [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp), [Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) and 3D models |
+
+On Linux, install the [native Live Tools reader](https://github.com/hoopsmc/HOI4-Live-Tools) separately. You can still install the rest of the kit through Setup.
 
 ## Web edition (lightweight)
 
-[**Open the web edition →**](https://hoi4factory.app/setup/) Nothing to install,
-and your mod's files stay on your computer (the setup assistant sees only a summary). Start a new mod or
-drop your mod's folder, review the result, and download a ZIP to unpack over a **copy** of your mod.
+[Open the web edition](https://hoi4factory.app/setup/) to create a mod or drop in an existing folder. Review the changes and download a ZIP. For existing mods, the default ZIP contains just the new and changed files. Unpack it over a **copy** of your mod or request a full export.
 
-The web edition has no Git setup, HOI4 Live Tools, 3D workflow or Claude and Codex sign-in. Its
-download page shows how to install HOI4 Agent Tools and hoi4-imagegen yourself. The desktop app does
-all of it for you.
+The browser provides instructions for installing [Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) and [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp) yourself. Git setup, [Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools), the 3D workflow and Claude and Codex account sign-in require the desktop app.
 
 <p align="center">
   <img src="docs/screenshots/18-web-edition.png" width="720" alt="The web edition's first step: create a new mod or import an existing one">
@@ -115,52 +117,32 @@ content are kept as they are. A later update asks only about files you edited th
 changed, and an interrupted install can be undone. To [undo a finished setup or update](docs/USER_GUIDE.md#undo-a-finished-setup-or-update),
 use Git or remove the components. Details in the [user guide](docs/USER_GUIDE.md#existing-mods-import-reimport-update).
 
-## What it installs
+## HOI4 Factory tools
 
-Setup downloads only what you select, checks every file before applying it, and registers the tools
-with your coding client.
+| Tool | What it does | How to get it |
+| --- | --- | --- |
+| [HOI4 Agentic Setup](https://github.com/hoopsmc/HOI4-Mod-Setup) | Creates a mod or updates an existing project. | [Desktop app](https://hoi4factory.app/downloads) or [browser ZIP export](https://hoi4factory.app/setup/) |
+| [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding) | Gives a coding agent HOI4 skills, specialist agents and an offline wiki. | [Desktop](https://hoi4factory.app/downloads) or [browser Setup](https://hoi4factory.app/setup/) |
+| [HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) | Checks scripts and previews focus trees, maps and interfaces. | [Desktop Setup](https://hoi4factory.app/downloads) |
+| [HOI4 Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp) | Makes icons, flags and event art in game formats. | [Desktop Setup](https://hoi4factory.app/downloads) |
+| [HOI4 Portraits for ComfyUI](https://github.com/hoopsmc/comfyui-hoi4-portraits) | Turns reference photos into painted leader portraits. | [Desktop Setup](https://hoi4factory.app/downloads) with ComfyUI or RunPod |
+| [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools) | Imports, checks and exports models and animations. | [Desktop Setup](https://hoi4factory.app/downloads)’s 3D workflow or separate add-on |
+| [HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) | Lets an agent playtest a mod in the running game. | [Desktop Setup](https://hoi4factory.app/downloads) on Windows and macOS. Separate Linux reader |
+| [HOI4 Script Extender](https://github.com/hoopsmc/hoi4-script-extender) | Lets scripts react to battles and change terrain. | [Downloads and supported platforms](https://github.com/hoopsmc/hoi4-script-extender/releases/latest) |
+| [HOI4 Engine Accelerator](https://github.com/hoopsmc/hoi4-engine-accelerator) | Explores faster simulation for playtests. | Experimental, no release yet |
+| [ChaosX Bot](https://github.com/hoopsmc/chaosx-discord-bot) | Answers questions about Chaos Redux and Factory tools in Discord. | Separate Discord bot |
 
-- **[Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding)** is the workflow
-  kit: project instructions, skills, subagents, and an offline wiki that teach your AI client how
-  HOI4 modding works.
-- **[HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools)** is an MCP server with
-  local references, visual previews, and tools for focus trees, interfaces, and maps.
-- **[hoi4-imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp)** is an MCP server that makes
-  and edits graphical assets, then processes, validates, and exports them as DDS. Setup installs it
-  with one checkbox and offers the ChatGPT sign-in. Sign-in, providers, and troubleshooting are in its README.
-- **[HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools)** is an experimental MCP server
-  that lets your AI client test the mod and play the game. Windows and macOS; slower and not fully tested.
-- **[ComfyUI portraits](https://github.com/hoopsmc/comfyui-hoi4-portraits)** are
-  identity-preserving leader portrait workflows, run on your own ComfyUI or [RunPod](https://runpod.io/?ref=9t44ghaf) (the maintainer's referral link).
-- **[3D models workflow](docs/USER_GUIDE.md#add-optional-workflows)** prepares
-  [Blender](https://www.blender.org/) with the HOI4 mesh tools and [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools), with the same one-tick install on Windows,
-  Apple silicon Macs and Linux. It needs Python 3.11 to 3.13. It includes a humanoid motion library
-  (ticked by default). [Tripo](https://studio.tripo3d.ai/?utm_source=creator_invite&utm_medium=linkcopy&utm_campaign=referral_landing_page&invite_code=WZ7AIS&uid=2251799817726814) (the maintainer's referral link) is recommended: it gives better, more reliable
-  results and is tested more. [Meshy](https://www.meshy.ai/?utm_source=meshy&utm_medium=referral-program&utm_content=PDYWQV&share_type=invite-friends) (the maintainer's referral link) is fully supported for every kind of model
-  with an optional key.
-- **[Coding clients](docs/36_coding_environment_catalog.md)**: Claude Code, Codex, Cursor, and many
-  more each get their own native package. You pick one primary client and any others.
+[Desktop Setup](https://hoi4factory.app/downloads) checks the files you select and registers compatible tools with your client. The [Setup wiki](https://hoi4factory.app/wiki/tools/setup) covers installation and the [Factory wiki](https://hoi4factory.app/wiki/tools) explains the individual tools.
 
-## More HOI4 Factory tools
-
-Newer tools of the same family. The 3D models workflow installs Blender Tools for you.
-
-<table>
-  <tr>
-    <td>
-      <b><a href="https://github.com/hoopsmc/hoi4-script-extender">HOI4 Script Extender</a></b><br>
-      Lets mods react to battles, close borders and change the ground with ordinary script. Windows, open beta 1.20.3.
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <b><a href="https://github.com/hoopsmc/hoi4-blender-tools">HOI4 Blender Tools</a></b><br>
-      Open, edit, check and export the game's models and animations in Blender.
-    </td>
-  </tr>
-</table>
+For [optional workflows](docs/USER_GUIDE.md#add-optional-workflows), you can run ComfyUI locally or on [RunPod](https://runpod.io/?ref=9t44ghaf). The 3D workflow includes Blender, mesh tools and an optional humanoid motion library. It supports [Tripo](https://studio.tripo3d.ai/?utm_source=creator_invite&utm_medium=linkcopy&utm_campaign=referral_landing_page&invite_code=WZ7AIS&uid=2251799817726814) and [Meshy](https://www.meshy.ai/?utm_source=meshy&utm_medium=referral-program&utm_content=PDYWQV&share_type=invite-friends). These three service links are referral links.
 
 ## Learn more
+
+HOI4 Agentic Setup was formerly called HOI4 Mod Setup. Installers and existing links retain that name.
+
+<p align="center">
+  <a href="https://docs.hoi4factory.app/hoi4-agentic-setup/"><img src="https://hoi4factory.app/img/workshop/cards/docs.gif" width="100%" alt="HOI4 Agentic Setup documentation"></a>
+</p>
 
 - [Quick start with screenshots](docs/QUICKSTART.md) and the [full user guide](docs/USER_GUIDE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md): sign-in, setup source, MCP, interrupted installs
