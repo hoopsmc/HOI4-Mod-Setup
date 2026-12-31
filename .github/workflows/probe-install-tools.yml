@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-15]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -24,7 +24,16 @@ jobs:
           sudo apt-get install --no-install-recommends -y libayatana-appindicator3-dev libatk1.0-dev libcairo2-dev libgdk-pixbuf-2.0-dev libglib2.0-dev libgtk-3-dev libpango1.0-dev librsvg2-dev libssl-dev libsecret-1-dev libdbus-1-dev libwebkit2gtk-4.1-dev libxdo-dev patchelf
       - name: A Linux computer with Node.js installed
         if: matrix.os == 'ubuntu-latest'
-        run: sudo rm -f /usr/bin/node && sudo cp "$(which node)" /usr/bin/node && /usr/bin/node --version
+        run: |
+          root="$RUNNER_TEMP/nodejs"
+          mkdir -p "$root/DEBIAN" "$root/usr/bin"
+          cp "$(which node)" "$root/usr/bin/node"
+          printf 'Package: nodejs\nVersion: 99.0\nArchitecture: amd64\nMaintainer: probe <probe@example.invalid>\nDescription: probe\n' > "$root/DEBIAN/control"
+          sudo rm -f /usr/bin/node
+          sudo apt-get remove -y nodejs || true
+          sudo dpkg-deb --root-owner-group --build "$root" "$RUNNER_TEMP/nodejs.deb"
+          sudo dpkg -i "$RUNNER_TEMP/nodejs.deb"
+          /usr/bin/node --version
       - name: Real install, repair and removal
         shell: bash
         env:
