@@ -52,7 +52,7 @@ The web edition lets you add Super Events and choose a second coding client befo
 </p>
 
 - Windows: [`.exe` installer](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-windows-x64-setup.exe)
-- Mac: [Apple silicon `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-arm64.dmg) · [Intel `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-x64.dmg) (HOI4 Agent Tools and the 3D workflow need Apple silicon)
+- Mac: [Apple silicon `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-arm64.dmg) · [Intel `.dmg`](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-macos-x64.dmg) ([HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) and the 3D workflow need Apple silicon)
 - Linux: [AppImage](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-linux-x64.AppImage) or [Debian package](https://github.com/hoopsmc/HOI4-Mod-Setup/releases/latest/download/HOI4-Mod-Setup-linux-x64.deb) ([Linux guide](docs/LINUX.md))
 
 > [!IMPORTANT]
@@ -94,9 +94,9 @@ shows how to check that your agent works.
 
 | Platform | Components available through Setup |
 | --- | --- |
-| Windows x64 and Apple silicon Macs | Kit, Imagegen, Agent Tools, 3D models and experimental Live Tools |
-| Intel Macs | Kit, Imagegen and experimental Live Tools |
-| Linux x64 | Kit, Imagegen, Agent Tools and 3D models |
+| Windows x64 and Apple silicon Macs | Kit, [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp), [Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools), 3D models and experimental [Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) |
+| Intel Macs | Kit, [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp) and experimental [Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) |
+| Linux x64 | Kit, [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp), [Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) and 3D models |
 
 On Linux, install the [native Live Tools reader](https://github.com/hoopsmc/HOI4-Live-Tools) separately. You can still install the rest of the kit through Setup.
 
@@ -104,7 +104,7 @@ On Linux, install the [native Live Tools reader](https://github.com/hoopsmc/HOI4
 
 [Open the web edition](https://hoi4factory.app/setup/) to create a mod or drop in an existing folder. Review the changes and download a ZIP. For existing mods, the default ZIP contains just the new and changed files. Unpack it over a **copy** of your mod or request a full export.
 
-The browser provides instructions for installing Agent Tools and Imagegen yourself. Git setup, Live Tools, the 3D workflow and Claude and Codex account sign-in require the desktop app.
+The browser provides instructions for installing [Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) and [Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp) yourself. Git setup, [Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools), the 3D workflow and Claude and Codex account sign-in require the desktop app.
 
 <p align="center">
   <img src="docs/screenshots/18-web-edition.png" width="720" alt="The web edition's first step: create a new mod or import an existing one">
@@ -122,17 +122,17 @@ use Git or remove the components. Details in the [user guide](docs/USER_GUIDE.md
 | Tool | What it does | How to get it |
 | --- | --- | --- |
 | [HOI4 Agentic Setup](https://github.com/hoopsmc/HOI4-Mod-Setup) | Creates a mod or updates an existing project. | [Desktop app](https://hoi4factory.app/downloads) or [browser ZIP export](https://hoi4factory.app/setup/) |
-| [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding) | Gives a coding agent HOI4 skills, specialist agents and an offline wiki. | Desktop or browser Setup |
-| [HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) | Checks scripts and previews focus trees, maps and interfaces. | Desktop Setup |
-| [HOI4 Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp) | Makes icons, flags and event art in game formats. | Desktop Setup |
-| [HOI4 Portraits for ComfyUI](https://github.com/hoopsmc/comfyui-hoi4-portraits) | Turns reference photos into painted leader portraits. | Desktop Setup with ComfyUI or RunPod |
-| [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools) | Imports, checks and exports models and animations. | Desktop Setup’s 3D workflow or separate add-on |
-| [HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) | Lets an agent playtest a mod in the running game. | Desktop Setup on Windows and macOS. Separate Linux reader |
+| [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding) | Gives a coding agent HOI4 skills, specialist agents and an offline wiki. | [Desktop](https://hoi4factory.app/downloads) or [browser Setup](https://hoi4factory.app/setup/) |
+| [HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools) | Checks scripts and previews focus trees, maps and interfaces. | [Desktop Setup](https://hoi4factory.app/downloads) |
+| [HOI4 Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp) | Makes icons, flags and event art in game formats. | [Desktop Setup](https://hoi4factory.app/downloads) |
+| [HOI4 Portraits for ComfyUI](https://github.com/hoopsmc/comfyui-hoi4-portraits) | Turns reference photos into painted leader portraits. | [Desktop Setup](https://hoi4factory.app/downloads) with ComfyUI or RunPod |
+| [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools) | Imports, checks and exports models and animations. | [Desktop Setup](https://hoi4factory.app/downloads)’s 3D workflow or separate add-on |
+| [HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) | Lets an agent playtest a mod in the running game. | [Desktop Setup](https://hoi4factory.app/downloads) on Windows and macOS. Separate Linux reader |
 | [HOI4 Script Extender](https://github.com/hoopsmc/hoi4-script-extender) | Lets scripts react to battles and change terrain. | [Downloads and supported platforms](https://github.com/hoopsmc/hoi4-script-extender/releases/latest) |
 | [HOI4 Engine Accelerator](https://github.com/hoopsmc/hoi4-engine-accelerator) | Explores faster simulation for playtests. | Experimental, no release yet |
 | [ChaosX Bot](https://github.com/hoopsmc/chaosx-discord-bot) | Answers questions about Chaos Redux and Factory tools in Discord. | Separate Discord bot |
 
-Desktop Setup checks the files you select and registers compatible tools with your client. The [Setup wiki](https://hoi4factory.app/wiki/tools/setup) covers installation and the [Factory wiki](https://hoi4factory.app/wiki/tools) explains the individual tools.
+[Desktop Setup](https://hoi4factory.app/downloads) checks the files you select and registers compatible tools with your client. The [Setup wiki](https://hoi4factory.app/wiki/tools/setup) covers installation and the [Factory wiki](https://hoi4factory.app/wiki/tools) explains the individual tools.
 
 For [optional workflows](docs/USER_GUIDE.md#add-optional-workflows), you can run ComfyUI locally or on [RunPod](https://runpod.io/?ref=9t44ghaf). The 3D workflow includes Blender, mesh tools and an optional humanoid motion library. It supports [Tripo](https://studio.tripo3d.ai/?utm_source=creator_invite&utm_medium=linkcopy&utm_campaign=referral_landing_page&invite_code=WZ7AIS&uid=2251799817726814) and [Meshy](https://www.meshy.ai/?utm_source=meshy&utm_medium=referral-program&utm_content=PDYWQV&share_type=invite-friends). These three service links are referral links.
 

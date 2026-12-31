@@ -232,7 +232,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-@types/react 19.3.0 (npm, MIT)
+@types/react 19.3.4 (npm, MIT)
 ==============================================================================
 
 MIT License
@@ -20925,7 +20925,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-lucide-react 1.94.0 (npm, ISC)
+lucide-react 1.96.0 (npm, ISC)
 ==============================================================================
 
 ISC License
