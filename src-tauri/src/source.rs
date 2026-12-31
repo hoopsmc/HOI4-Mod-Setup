@@ -134,7 +134,7 @@ impl HttpSourceClient {
         let client = Client::builder()
             .user_agent("HOI4-Mod-Setup/0.1")
             .connect_timeout(Duration::from_secs(15))
-            .timeout(Duration::from_secs(120))
+            .timeout(SOURCE_STALL_TIMEOUT)
             // Every request has an exact repository/route/revision. A redirect
             // must not silently substitute another path, even on the same host.
             // The one exception is GitHub's own forwarding of this repository
@@ -574,9 +574,9 @@ impl HttpSourceClient {
     /// When many are missing, the commit is first downloaded once as its
     /// archive (`archive.rs`); the rest, and everything if the archive fails,
     /// is fetched with a small fixed number of parallel HTTPS requests. Every
-    /// file is verified by size and SHA-256 before it is cached. Errors are
-    /// ignored here: the caller's ordered fetch repeats any miss and reports
-    /// it with full context. Files are de-duplicated by hash so two workers
+    /// file is verified by size and SHA-256 before it is cached. The first
+    /// error ends the warming without being reported here: the caller's ordered
+    /// fetch repeats any miss and reports it with full context. Files are de-duplicated by hash so two workers
     /// never write the same cache entry.
     pub fn prefetch_verified_files(&self, revision: &str, files: &[(String, String, Option<u64>)]) {
         const WORKERS: usize = 8;
@@ -598,17 +598,9 @@ impl HttpSourceClient {
                 let _ = self.prefetch_from_archive(revision, &wanted);
             }
         }
-        let next = std::sync::atomic::AtomicUsize::new(0);
-        std::thread::scope(|scope| {
-            for _ in 0..WORKERS.min(unique.len()) {
-                scope.spawn(|| loop {
-                    let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                    let Some((path, sha256, size)) = unique.get(index) else {
-                        break;
-                    };
-                    let _ = self.fetch_verified_file(revision, path, sha256, *size);
-                });
-            }
+        prefetch_until_failure(&unique, WORKERS, |(path, sha256, size)| {
+            self.fetch_verified_file(revision, path, sha256, *size)
+                .is_ok()
         });
     }
 
@@ -1037,6 +1029,11 @@ struct RetryPolicy {
 /// or reset (above all from shared CI addresses) must not fail the whole
 /// preparation. Five attempts wait about 1, 2, 4 and 8 seconds with jitter,
 /// or the server's Retry-After up to 30 seconds.
+/// How long a source download may send nothing. The blocking client applies it
+/// to the response headers and to each read, not to the whole download, so a
+/// slow but moving download is not cut off.
+const SOURCE_STALL_TIMEOUT: Duration = Duration::from_secs(30);
+
 const SOURCE_RETRY: RetryPolicy = RetryPolicy {
     attempts: 5,
     base: Duration::from_secs(1),
@@ -1066,6 +1063,29 @@ fn with_retries<T>(
             }
         }
     }
+}
+
+/// Run `fetch` for every item on a few threads and start nothing new after the
+/// first failure. A stalled connection would otherwise cost the full timeout
+/// once per file before the caller's ordered fetch could report anything.
+fn prefetch_until_failure<T: Sync>(items: &[T], workers: usize, fetch: impl Fn(&T) -> bool + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let failed = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|scope| {
+        for _ in 0..workers.min(items.len()) {
+            scope.spawn(|| {
+                while !failed.load(std::sync::atomic::Ordering::Relaxed) {
+                    let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let Some(item) = items.get(index) else {
+                        break;
+                    };
+                    if !fetch(item) {
+                        failed.store(true, std::sync::atomic::Ordering::Relaxed);
+                    }
+                }
+            });
+        }
+    });
 }
 
 /// Exponential backoff with equal jitter (half fixed, half random), or the
@@ -1504,9 +1524,23 @@ fn select_manifest_for_revision(
 
 #[cfg(test)]
 mod tests {
-    use super::{retry_delay, with_retries, Attempt, RetryPolicy, SOURCE_RETRY};
+    use super::{
+        prefetch_until_failure, retry_delay, with_retries, Attempt, RetryPolicy, SOURCE_RETRY,
+    };
     use crate::AppError;
     use std::time::Duration;
+
+    #[test]
+    fn a_failed_download_stops_the_prefetch() {
+        let items = (0..100).collect::<Vec<u32>>();
+        let calls = std::sync::atomic::AtomicUsize::new(0);
+        prefetch_until_failure(&items, 4, |_| {
+            calls.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            false
+        });
+        let calls = calls.into_inner();
+        assert!((1..=4).contains(&calls), "each worker fails at most once");
+    }
 
     fn retry(error: &str, retry_after: Option<u64>) -> Attempt<&'static str> {
         Attempt::Retry {

@@ -20,7 +20,6 @@ pub(super) const ARCHIVE_MIN_MISSING: usize = 24;
 const MAX_ARCHIVE_BYTES: u64 = 1024 * 1024 * 1024;
 /// Total declared size of every archive entry, read or skipped.
 const MAX_ARCHIVE_UNPACKED_BYTES: u64 = 4 * 1024 * 1024 * 1024;
-const ARCHIVE_TIMEOUT: Duration = Duration::from_secs(1200);
 
 /// Manifest path -> (SHA-256, declared size).
 pub(super) type Wanted = HashMap<String, (String, Option<u64>)>;
@@ -63,7 +62,7 @@ impl HttpSourceClient {
         let client = Client::builder()
             .user_agent("HOI4-Mod-Setup/0.1")
             .connect_timeout(Duration::from_secs(15))
-            .timeout(ARCHIVE_TIMEOUT)
+            .timeout(SOURCE_STALL_TIMEOUT)
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|error| AppError::Source(format!("HTTP client: {error}")))?;
