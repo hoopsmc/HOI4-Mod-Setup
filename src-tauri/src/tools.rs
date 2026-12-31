@@ -408,7 +408,8 @@ pub fn overview(
                     let root = places.imagegen_root();
                     match installed.as_ref().or(available.as_ref()) {
                         Some(version) => {
-                            shown(&root.join(hoi4_setup_core::release_binary::version_dir(version)))
+                            let folder = hoi4_setup_core::release_binary::version_dir(version);
+                            shown(&folder.split('/').fold(root, |path, part| path.join(part)))
                         }
                         None => shown(&root),
                     }
