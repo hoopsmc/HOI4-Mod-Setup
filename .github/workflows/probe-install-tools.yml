@@ -25,14 +25,14 @@ jobs:
       - name: A Linux computer with Node.js installed
         if: matrix.os == 'ubuntu-latest'
         run: |
-          root="$RUNNER_TEMP/nodejs"
-          mkdir -p "$root/DEBIAN" "$root/usr/bin"
-          cp "$(which node)" "$root/usr/bin/node"
-          printf 'Package: nodejs\nVersion: 99.0\nArchitecture: amd64\nMaintainer: probe <probe@example.invalid>\nDescription: probe\n' > "$root/DEBIAN/control"
-          sudo rm -f /usr/bin/node
           sudo apt-get remove -y nodejs || true
-          sudo dpkg-deb --root-owner-group --build "$root" "$RUNNER_TEMP/nodejs.deb"
-          sudo dpkg -i "$RUNNER_TEMP/nodejs.deb"
+          sudo rm -f /usr/bin/node /usr/bin/npm
+          sudo install -d -m 0755 /etc/apt/keyrings
+          sudo install -m 0644 src-tauri/resources/nodesource.asc /etc/apt/keyrings/nodesource.asc
+          echo 'deb [signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_24.x nodistro main' | sudo tee /etc/apt/sources.list.d/nodesource.list
+          printf 'Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/nodesource
+          sudo apt-get update
+          sudo apt-get install -y nodejs
           /usr/bin/node --version
       - name: Real install, repair and removal
         shell: bash
