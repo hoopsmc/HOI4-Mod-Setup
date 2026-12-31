@@ -1839,7 +1839,7 @@ winnow 1.0.4 (crates.io, MIT)
 x11-dl 2.21.0 (crates.io, MIT)
 x11 2.21.0 (crates.io, MIT)
 zmij 1.0.23 (crates.io, MIT)
-zvariant_utils 4.2.0 (crates.io, MIT)
+zvariant_utils 4.2.1 (crates.io, MIT)
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -36715,11 +36715,11 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/wry.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-zbus_macros 5.19.1 (crates.io, MIT)
+zbus_macros 5.19.2 (crates.io, MIT)
 zbus_names 4.3.5 (crates.io, MIT)
-zbus 5.19.1 (crates.io, MIT)
+zbus 5.19.2 (crates.io, MIT)
 zvariant_derive 5.15.1 (crates.io, MIT)
-zvariant 5.15.1 (crates.io, MIT)
+zvariant 5.15.2 (crates.io, MIT)
 ==============================================================================
 
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
