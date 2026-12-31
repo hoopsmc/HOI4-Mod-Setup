@@ -154,7 +154,7 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
         {!overview && !error && <div className="mods-loading" role="status" aria-busy="true"><span className="visually-hidden">Loading the tools…</span><div className="mods-skeleton" /><div className="mods-skeleton" /><div className="mods-skeleton" /></div>}
         {overview && <>
           <ul className="tools-list" aria-label="Tools">{tools.map(row)}</ul>
-          <div className="tools-actions">
+          <div className="tools-actions pinned">
             <span>{picked.length ? `${picked.length} selected` : "Choose what to install."}</span>
             <button type="button" className="button primary tools-main" disabled={!picked.length} onClick={() => setView({ kind: "review" })}>Review</button>
           </div>
