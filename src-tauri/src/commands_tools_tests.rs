@@ -128,5 +128,6 @@ fn connect_a_new_mod(revision: &str) {
     assert_eq!(journal.state, "completed");
     let used = crate::tools::project_components(&root);
     println!("connected mod uses {used:?}");
-    assert!(used.iter().any(|id| id == crate::tools::AGENT_TOOLS));
+    let component = crate::tools::project_component(crate::tools::AGENT_TOOLS).unwrap();
+    assert!(used.iter().any(|id| id == component));
 }
