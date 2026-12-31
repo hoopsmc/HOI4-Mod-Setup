@@ -657,7 +657,7 @@ fn discard_partial(
                 if !live_folder_was_there {
                     remove_tree(prefix)?;
                 } else {
-                    for name in ["app", "app.new", "app.old", "venv", "native.new"] {
+                    for name in ["app", "app.new", "app.old", "venv", "native", "native.new"] {
                         remove_tree(&prefix.join(name))?;
                     }
                 }
