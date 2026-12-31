@@ -149,6 +149,7 @@ descriptor read.
 ## Must-have backlog
 
 - live remote manifest
+- Install tools on Home: the HOI4 tools without a mod, with review, update, repair, removal and a durable record (desktop, next release)
 - exact commit resolution
 - read-only existing scan
 - internal and external descriptors

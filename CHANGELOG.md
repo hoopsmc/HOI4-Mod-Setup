@@ -4,6 +4,9 @@ HOI4 Agentic Setup follows semantic versioning.
 
 ## Unreleased
 
+- **Install tools** on Home installs HOI4 Agent Tools, Live Tools, Imagegen and the Script Extender without a mod. You see where each one goes and review it before anything changes, and you can update, repair or remove it later.
+- A mod you connect afterwards uses the same tools.
+
 ## 1.0.6 - 2026-12-28
 
 - Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.
