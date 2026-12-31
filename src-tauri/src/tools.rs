@@ -11,6 +11,7 @@
 use crate::release_install::{
     install_release, installed_tree, remove_release, ReleaseDownloader, RemoveResult,
 };
+use crate::security::sha256_bytes;
 use crate::AppError;
 use hoi4_setup_core::release_binary::{ReleaseBinaryRoute, PROVIDER_ID};
 use serde::{Deserialize, Serialize};
@@ -217,7 +218,7 @@ pub struct Catalog {
 
 pub fn catalog_of(
     resolution: &crate::source::SourceResolution,
-    platform: crate::source::Platform,
+    platform: crate::models::Platform,
 ) -> Catalog {
     let manifest = &resolution.manifest;
     let supported = |component: &str| {
@@ -287,7 +288,7 @@ pub fn catalog_of(
             },
         );
     }
-    if platform == crate::source::Platform::Windows {
+    if platform == crate::models::Platform::Windows {
         if let Some(pin) = crate::extender::shipped_pin() {
             releases.insert(
                 SCRIPT_EXTENDER,
@@ -559,7 +560,7 @@ pub fn install(
         IMAGEGEN => {
             let route = catalog.imagegen.as_ref().expect("listed with a route");
             let target =
-                route.target_for(crate::source::Platform::current(), std::env::consts::ARCH)?;
+                route.target_for(crate::models::Platform::current(), std::env::consts::ARCH)?;
             let root = places.imagegen_root();
             std::fs::create_dir_all(&root)?;
             let known = before.as_ref().and_then(|r| r.tree_sha256.as_deref());
@@ -847,20 +848,17 @@ pub struct SharedDownloader<'a> {
 
 impl ReleaseDownloader for SharedDownloader<'_> {
     fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>, AppError> {
-        use sha2::{Digest, Sha256};
-        let file = self
-            .folder
-            .join(format!("{:x}", Sha256::digest(url.as_bytes())));
+        let file = self.folder.join(sha256_bytes(url.as_bytes()));
         let seal = file.with_extension("sha256");
         if let (Ok(bytes), Ok(expected)) = (std::fs::read(&file), std::fs::read_to_string(&seal)) {
-            if bytes.len() as u64 <= limit && format!("{:x}", Sha256::digest(&bytes)) == expected {
+            if bytes.len() as u64 <= limit && sha256_bytes(&bytes) == expected {
                 return Ok(bytes);
             }
         }
         let bytes = self.inner.download(url, limit)?;
         if self.store && std::fs::create_dir_all(&self.folder).is_ok() {
             let kept = std::fs::write(&file, &bytes)
-                .and_then(|()| std::fs::write(&seal, format!("{:x}", Sha256::digest(&bytes))));
+                .and_then(|()| std::fs::write(&seal, sha256_bytes(&bytes)));
             if kept.is_err() {
                 let _ = std::fs::remove_file(&file);
             }

@@ -1,6 +1,6 @@
 import { launcherPickerStart, projectPickerStart, rememberLauncherFolder, rememberProjectFolder } from "./recent-folders";
 import { findingDisplayValue, findingLabel } from "../findings";
-import type { AcceleratorStatus, AgentSetupResult, SetupRequirement, TripoMcpCheck, TripoRoute } from "../types";
+import type { ToolResult, ToolsOverview, AcceleratorStatus, AgentSetupResult, SetupRequirement, TripoMcpCheck, TripoRoute } from "../types";
 import type { AiAccountStatus, ProviderLoginProgress, AiAnalysisRequest, AiModelOption, AiProviderId, AiProviderProfile, AppUpdateStatus, CodexAccountStatus, CodexAnalysisConfirmationValues, CodexAnalysisRecord, CodexAnalysisRequest, CodexAnalysisResult, CodexLoginStart, CodingEnvironmentId, ConflictPreview, ContextDocument, ContextImage, ContextPick, CredentialReference, FolderSelection, GeneratedArtifactPreview, GitOnlineAction, GitOnlinePlan, GitOnlineResult, ImageGenerationSelection, LiveTestingSelection, InstallationPlan, LocalPortraitDiscovery, LocalPortraitInstallResult, OpenInCodexResult, ProjectLocationCheck, ReadinessReport, ScanProgress, ScanSnapshot, SourceManifestPreview, SuggestedProjectPaths, TransactionJournal, UpdateSourceSelection, WizardState, WorkflowHealthResult, AgentStartResult } from "../types";
 
 interface RawScanFinding {
@@ -173,6 +173,10 @@ interface TauriCommandMap {
   accelerator_switch: { args: { on: boolean }; result: boolean };
   accelerator_remove: { args: Record<string, never>; result: boolean };
   extender_status: { args: Record<string, never>; result: AcceleratorStatus };
+  tools_overview: { args: Record<string, never>; result: ToolsOverview };
+  tools_install: { args: { toolId: string; revision: string }; result: ToolResult };
+  tools_remove: { args: { toolId: string }; result: ToolResult };
+  tools_cancel: { args: Record<string, never>; result: null };
   extender_install: { args: Record<string, never>; result: string };
   extender_remove: { args: Record<string, never>; result: boolean };
   tripo_mcp_check: { args: { projectRoot: string | null; clientIds: string[] }; result: TripoMcpCheck };
@@ -842,6 +846,23 @@ export async function acceleratorRemove(): Promise<CommandResult<boolean>> {
 export async function extenderStatus(): Promise<CommandResult<AcceleratorStatus>> {
   if (!isTauriRuntime()) return { value: null, error: "The script extender is installed from the desktop app." };
   return invokeCommandResult("extender_status", {});
+}
+
+/** Home's Install tools: tools that need no mod (src-tauri/src/tools.rs). */
+export async function toolsOverview(): Promise<CommandResult<ToolsOverview>> {
+  return invokeCommandResult("tools_overview", {});
+}
+
+export async function toolsInstall(toolId: string, revision: string): Promise<CommandResult<ToolResult>> {
+  return invokeCommandResult("tools_install", { toolId, revision });
+}
+
+export async function toolsRemove(toolId: string): Promise<CommandResult<ToolResult>> {
+  return invokeCommandResult("tools_remove", { toolId });
+}
+
+export async function toolsCancel(): Promise<void> {
+  await invokeCommand("tools_cancel", {});
 }
 
 export async function extenderInstall(): Promise<CommandResult<string>> {

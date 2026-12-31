@@ -1022,3 +1022,33 @@ export interface MaintenanceResult {
   removed: number;
   kept: number;
 }
+
+/** One tool of Home's Install tools page, as src-tauri/src/tools.rs reports it. */
+export interface ToolEntry {
+  id: string;
+  name: string;
+  line: string;
+  scope: "computer" | "game";
+  destination: string;
+  available: string | null;
+  installed: string | null;
+  state: "absent" | "installed" | "update" | "incomplete" | "outside" | "unavailable";
+  reason: string | null;
+  removable: boolean;
+  keep_reason: string | null;
+  downloads: string;
+  needs: string[];
+  dependents: { name: string; path: string }[];
+}
+
+export interface ToolsOverview {
+  revision: string | null;
+  source_error: string | null;
+  tools: ToolEntry[];
+}
+
+export interface ToolResult {
+  tool: string;
+  outcome: "installed" | "removed" | "kept" | "failed" | "cancelled";
+  message: string;
+}

@@ -60,7 +60,9 @@
 }
 .mods-empty .choice-card > .choice-icon { grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; width: 56px; height: 56px; margin: 0; border-radius: 14px; background: #223562; color: #b6ccff; }
 .mods-empty .choice-card .choice-icon .icon { width: 30px; height: 30px; }
-.mods-empty .choice-card:last-child .choice-icon { background: #302956; color: #d3c6ff; }
+.mods-empty .choice-card:nth-child(2) .choice-icon { background: #302956; color: #d3c6ff; }
+.mods-empty .choice-card:nth-child(3) .choice-icon { background: #173a3a; color: #a9ead9; }
+.mods-empty .choice-grid.with-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mods-empty .choice-card h2 { margin: 0; align-self: end; }
 .mods-empty .choice-card p { margin: 0; align-self: start; }
 .mods-empty .choice-card::after { content: ""; position: absolute; right: 27px; top: calc(50% - 5px); width: 10px; height: 10px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); color: var(--muted-strong); }
@@ -120,7 +122,7 @@
 }
 
 @container (max-width: 850px) {
-  .mods-empty .choice-grid { grid-template-columns: minmax(0, 1fr); }
+  .mods-empty .choice-grid, .mods-empty .choice-grid.with-tools { grid-template-columns: minmax(0, 1fr); }
   .mods-empty .choice-card { min-height: 104px; padding-block: 16px; }
 }
 @container (max-width: 540px) {

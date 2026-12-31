@@ -11,12 +11,15 @@ export type StartMode = "new" | "existing";
 
 export interface StartChoice { title: string; detail: string }
 
-/** Create new mod and Import existing mod, as two pressable cards. */
-export function StartCards({ mode, choices, onChoose }: { mode?: StartMode; choices: Record<StartMode, StartChoice>; onChoose: (mode: StartMode) => void }) {
-  return <div className="choice-grid home-start" role="group" aria-label="How to start">
+/** Create new mod and Import existing mod, as two pressable cards. The desktop app adds Install tools, which needs no mod. */
+export function StartCards({ mode, choices, onChoose, onTools }: { mode?: StartMode; choices: Record<StartMode, StartChoice>; onChoose: (mode: StartMode) => void; onTools?: () => void }) {
+  return <div className={`choice-grid home-start${onTools ? " with-tools" : ""}`} role="group" aria-label="How to start">
     {(["new", "existing"] as const).map((id) => <button key={id} type="button" className={`choice-card ${mode === id ? "selected" : ""}`} aria-pressed={mode === id} onClick={() => onChoose(id)}>
       <ChoiceIcon kind={id === "new" ? "plus" : "search"} /><span className="choice-radio" aria-hidden="true" /><h2>{choices[id].title}</h2><p>{choices[id].detail}</p>
     </button>)}
+    {onTools && <button type="button" className="choice-card" onClick={onTools}>
+      <ChoiceIcon kind="wrench" /><h2>Install tools</h2><p>Use the HOI4 tools without a mod.</p>
+    </button>}
   </div>;
 }
 

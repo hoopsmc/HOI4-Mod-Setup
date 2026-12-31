@@ -48,6 +48,7 @@ import { ClientCheckboxCard, CompletionLayout, CopyCommandButton, CopyableComman
 import { Confetti } from "./ui/Confetti";
 import { HomeCard, TutorialCard } from "./ui/home";
 import { HomePage } from "./ui/home/HomePage";
+import { ToolsPage } from "./ui/tools/ToolsPage";
 import { rememberProjectUse, type KnownProject } from "./lib/tauri";
 import { UsageConsentBox, UsageDataSettings, confirmUsageConsent, recordSetupRun } from "./ui/usage-data";
 import { showStepStart, useWizardKeys } from "./ui/wizard-keys";
@@ -1001,6 +1002,9 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   // The Settings screen and the section it shows; null while it is closed.
   const [settingsSection, setSettingsSection] = useState<SettingsSectionId | null>(null);
+  // Home's Install tools is a page over Home, not a setup step: it keeps no project and no wizard state.
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsBusy, setToolsBusy] = useState(false);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const settingsWasOpen = useRef(false);
   // Closing Settings puts the focus back on the gear, never on the first render.
@@ -2494,7 +2498,7 @@ export default function App() {
     return true;
   });
   // Closing the window while files are being written asks for a second close first.
-  const closeWarning = useCloseGuard(installationPending || maintenancePending || recoveryPending);
+  const closeWarning = useCloseGuard(installationPending || maintenancePending || recoveryPending || toolsBusy);
   const cancelActiveScan = async () => {
     if (!scanRequestId || scanComplete || scanCancellationRequested) return;
     setScanCancellationRequested(true);
@@ -2701,7 +2705,7 @@ export default function App() {
       </AccountDefaultsProvider>}
       <ChaosXChatEmbed onSignIn={() => setAccountOpenRequest((n) => n + 1)} getContext={() => ({ page: `step:${state.screen}`, project_id: state.identity.projectId?.trim() || undefined, app_version: appVersion, os: osFamily(), last_error: supportErrors.current[supportErrors.current.length - 1]?.signature })} />
       <div className="workspace">
-        <PhaseRail home={{ active: state.screen === "home", reason: homeLock, onOpen: () => update({ screen: "home", transactionError: undefined }) }} state={state} steps={railSteps} pages={railPageList} onSelect={(screen) => void jumpTo(screen)} accountPreferences={accountSync.localPreferences} openRequest={accountOpenRequest} onServerSettings={() => setSettingsSection("account")} onContinueProject={(project) => void continueOnThisComputer(project)}
+        <PhaseRail home={{ active: state.screen === "home", reason: homeLock, onOpen: () => { if (!toolsBusy) setToolsOpen(false); update({ screen: "home", transactionError: undefined }); } }} state={state} steps={railSteps} pages={railPageList} onSelect={(screen) => void jumpTo(screen)} accountPreferences={accountSync.localPreferences} openRequest={accountOpenRequest} onServerSettings={() => setSettingsSection("account")} onContinueProject={(project) => void continueOnThisComputer(project)}
           // The open mod's fault-report switch, the same one as on the Manage overview: the change is written with the next change Manage applies.
           thisMod={inManageFlow(state) && state.identity.projectRoot ? <FaultReportsSetting projectRoot={state.identity.projectRoot} value={state.reportToolFaults} onChange={(checked) => update({ reportToolFaults: checked })} /> : undefined}
           onOpenManage={() => {
@@ -2713,7 +2717,7 @@ export default function App() {
           <div className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{copy.title}</div>
           {closeWarning && <div className="close-warning" role="alert">{closeWarning}</div>}
           <AccountDefaultsProvider value={{ preferences: accountPrefs, keys: state.accountDefaultKeys, open: () => setAccountOpenRequest((value) => value + 1) }}>
-          {state.screen === "home" ? <HomePage headingRef={headingRef} appVersion={appVersion} manifest={state.manifestPreview} choices={WELCOME_CHOICES} placeholder={appIcon} onStart={startFromHome} onContinue={continueKnownMod} onManage={manageKnownMod} onSetUpAgain={(project) => startFromHome("existing", project.project_root)} /> : <ScreenFrame screen={state.screen} copy={copy} state={state} canAdvance={!semanticAnalysisPending && !planPreparationPending && !installationPending && !recoveryPending && canAdvanceFromScreen(state, { scanComplete, scanError, scanPartial, findings })} scanStopped={Boolean(scanError)} scanDone={scanComplete && !scanError} pending={semanticAnalysisPending || recoveryPending} semanticProgressStage={semanticProgressStage} semanticProgressStartedAt={semanticProgressStartedAt} semanticProgressNow={semanticProgressNow} preparingPlan={planPreparationPending} planPreparationStartedAt={planPreparationStartedAt} planPreparationNow={planPreparationNow} headingRef={headingRef} onBack={goBack} onNext={goNext} forward={returnTarget && returnLabel ? { label: `Return to ${returnLabel}`, onClick: () => void jumpTo(returnTarget) } : undefined} onMaintenance={openMaintenance} onPrepareConflicts={prepareSetupPlan} onGoTo={(screen) => update({ screen, transactionError: undefined })}>
+          {state.screen === "home" && toolsOpen ? <ToolsPage onBack={() => setToolsOpen(false)} onConnect={() => { setToolsOpen(false); startFromHome("existing"); }} onBusy={setToolsBusy} /> : state.screen === "home" ? <HomePage headingRef={headingRef} appVersion={appVersion} manifest={state.manifestPreview} choices={WELCOME_CHOICES} placeholder={appIcon} onStart={startFromHome} onContinue={continueKnownMod} onManage={manageKnownMod} onSetUpAgain={(project) => startFromHome("existing", project.project_root)} onInstallTools={() => setToolsOpen(true)} /> : <ScreenFrame screen={state.screen} copy={copy} state={state} canAdvance={!semanticAnalysisPending && !planPreparationPending && !installationPending && !recoveryPending && canAdvanceFromScreen(state, { scanComplete, scanError, scanPartial, findings })} scanStopped={Boolean(scanError)} scanDone={scanComplete && !scanError} pending={semanticAnalysisPending || recoveryPending} semanticProgressStage={semanticProgressStage} semanticProgressStartedAt={semanticProgressStartedAt} semanticProgressNow={semanticProgressNow} preparingPlan={planPreparationPending} planPreparationStartedAt={planPreparationStartedAt} planPreparationNow={planPreparationNow} headingRef={headingRef} onBack={goBack} onNext={goNext} forward={returnTarget && returnLabel ? { label: `Return to ${returnLabel}`, onClick: () => void jumpTo(returnTarget) } : undefined} onMaintenance={openMaintenance} onPrepareConflicts={prepareSetupPlan} onGoTo={(screen) => update({ screen, transactionError: undefined })}>
             {renderScreen(state, update, updateIdentity, updateDescription, findings, selectedFinding, setSelectedFinding, setFindings, scanComplete, scanError, scanProgress, scanPartial, scanLimitsHit, scanRequestId, scanCancellationRequested, cancelActiveScan, openMaintenance, startMaintenance, runMaintenanceReanalysis, chooseConflict, chooseProjectFolder, chooseLauncherFolder, async () => { await confirmAnalysis(); }, recoveryPending, maintenancePending)}
           </ScreenFrame>}
           </AccountDefaultsProvider>
