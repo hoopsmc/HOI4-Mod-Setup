@@ -5043,7 +5043,7 @@ async fn tools_remove(tool_id: String) -> Result<crate::tools::ToolResult, Strin
 }
 
 /// Stop the running install. What was not there before is taken away again.
-#[tauri::command]
+#[tauri::command(async)]
 fn tools_cancel() {
     TOOLS_CANCEL.store(true, std::sync::atomic::Ordering::SeqCst);
 }

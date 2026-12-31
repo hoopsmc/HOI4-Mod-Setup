@@ -27,7 +27,7 @@ describe("Install tools", () => {
     fireEvent.click(screen.getByRole("button", { name: "Review" }));
     const changes = screen.getByRole("list", { name: "Changes" });
     expect(within(changes).getByText("C:/tools/a")).toBeInTheDocument();
-    expect(within(changes).getByText(/Python, for your user account/)).toBeInTheDocument();
+    expect(within(changes).getByText(/^Python from python.org.*for your user account/)).toBeInTheDocument();
     expect(within(changes).queryByText("Tool b")).not.toBeInTheDocument();
     expect(toolsInstall).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Install" }));

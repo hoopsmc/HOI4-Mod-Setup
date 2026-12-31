@@ -28,7 +28,8 @@
 .tools-change dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .tools-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); }
 .tools-actions > span { margin-right: auto; color: var(--muted-strong); font-size: var(--text-body); }
-.tools-actions.pinned { position: sticky; bottom: -40px; z-index: 2; margin-bottom: -4px; padding: var(--space-2) 0; background: var(--canvas); }
+/* The app keeps 104px free below a page for the chat button; the bar stays at the window's edge. */
+.tools-actions.pinned { position: sticky; bottom: -104px; z-index: 2; padding: var(--space-2) 0; background: var(--canvas); }
 .tools-main { min-width: 200px; min-height: 48px; font-size: var(--text-title); }
 .tools-mod-only { padding: var(--space-4) var(--space-5); }
 .tools-mod-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
