@@ -654,7 +654,11 @@ pub fn install(
     let inventory = Inventory::read(&places.app_root)?;
     let before = inventory.tools.get(tool).cloned();
     let was_present = present(places, &inventory, tool).is_some();
-    let owned = !was_present || before.as_ref().is_some_and(|record| record.owned);
+    // A copy of the user's own that a failed update left unusable stays theirs.
+    let owned = match &before {
+        Some(record) => record.owned || (!was_present && record.state == "ready"),
+        None => !was_present,
+    };
     // The page may be older than the copy: a newer one is never written over,
     // nor one of the release's version that Setup did not install.
     if matches!(tool, AGENT_TOOLS | LIVE_TOOLS) {
@@ -703,7 +707,7 @@ pub fn install(
             Inventory::set(&places.app_root, tool, Some(record("installing", None)))?;
             let live_folder_was_there = places.live_prefix.as_ref().is_some_and(|p| p.exists());
             let ran = runner.bootstrap(tool, &script)?;
-            if ran.is_err() && !was_present {
+            if ran.is_err() && !was_present && owned {
                 discard_partial(places, tool, live_folder_was_there)?;
             }
             ran.map(|()| None)
@@ -801,7 +805,8 @@ pub fn install(
             } else {
                 let here = present(places, &inventory, tool).is_some();
                 // The script extender keeps its own record of what is Setup's.
-                let kept = if !here || (tool == SCRIPT_EXTENDER && was_present && before.is_none())
+                let kept = if (!here && (owned || tool == SCRIPT_EXTENDER))
+                    || (tool == SCRIPT_EXTENDER && was_present && before.is_none())
                 {
                     None
                 } else {
@@ -811,7 +816,7 @@ pub fn install(
                     kept.state = "incomplete".into();
                     Some(kept)
                 };
-                let damaged = kept.is_some();
+                let damaged = kept.is_some() && (here || !was_present);
                 Inventory::set(&places.app_root, tool, kept)?;
                 damaged
             };

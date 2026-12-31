@@ -34,6 +34,7 @@ struct Script<'a> {
     fails: bool,
     cancelled: Cell<bool>,
     stop_while_running: bool,
+    moves_aside: bool,
 }
 
 impl<'a> Script<'a> {
@@ -43,6 +44,7 @@ impl<'a> Script<'a> {
             fails: false,
             cancelled: Cell::new(false),
             stop_while_running: false,
+            moves_aside: false,
         }
     }
 }
@@ -68,6 +70,11 @@ impl Runner for Script<'_> {
     fn bootstrap(&self, tool: &str, _script: &[u8]) -> Result<Result<(), String>, AppError> {
         if tool == AGENT_TOOLS {
             put_agent_tools(self.places, "4.0.0");
+        } else if self.moves_aside {
+            let prefix = self.places.live_prefix.as_ref().unwrap();
+            if prefix.join("app").exists() {
+                std::fs::rename(prefix.join("app"), prefix.join("app.old")).unwrap();
+            }
         } else {
             let prefix = self.places.live_prefix.as_ref().unwrap();
             write(&prefix.join("app/install.py"), "installer");
@@ -361,6 +368,30 @@ fn a_failed_or_stopped_update_of_your_own_copy_reports_what_is_on_the_disk() {
         assert_eq!(shown.installed.as_deref(), Some("4.0.0"));
         assert!(!record(places, AGENT_TOOLS).unwrap().owned);
     }
+}
+
+#[test]
+fn your_own_copy_stays_yours_when_a_failed_update_moved_it_aside() {
+    let computer = clean();
+    let places = &computer.places;
+    let prefix = places.live_prefix.clone().unwrap();
+    write(&prefix.join("app/mine.txt"), "mine");
+    write(&prefix.join("install.json"), "{\"version\":\"1.0.0\"}");
+    let broken = Script {
+        fails: true,
+        moves_aside: true,
+        ..Script::works(places)
+    };
+    for _ in 0..2 {
+        assert_eq!(add(places, LIVE_TOOLS, &broken).outcome, "failed");
+        assert!(prefix.join("app.old/mine.txt").is_file());
+        assert!(!record(places, LIVE_TOOLS).unwrap().owned);
+    }
+    assert_eq!(
+        add(places, LIVE_TOOLS, &Script::works(places)).outcome,
+        "installed"
+    );
+    assert!(!entry(places, &Host::default(), LIVE_TOOLS).removable);
 }
 
 /// Notes what is recorded while the archive is on its way.
