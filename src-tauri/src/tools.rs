@@ -227,7 +227,9 @@ pub fn present(places: &Places, inventory: &Inventory, tool: &str) -> Option<Str
 /// Whether version `left` comes after `right`. A version that cannot be read
 /// as numbers is never newer and never older.
 fn is_newer(left: &str, right: &str) -> bool {
-    fn key(version: &str) -> Option<(Vec<u64>, bool, Vec<(u64, &str)>)> {
+    /// The numbers, whether it is a full release, and the pre-release parts.
+    type Key<'a> = (Vec<u64>, bool, Vec<(u64, &'a str)>);
+    fn key(version: &str) -> Option<Key<'_>> {
         let (core, early) = match version.split_once('-') {
             Some((core, early)) => (core, Some(early)),
             None => (version, None),
