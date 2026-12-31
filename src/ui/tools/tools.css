@@ -1,5 +1,10 @@
 /* Home's Install tools page. It sits on Home's column (.mods-page). */
-.tools-page .page-head { margin: 0; }
+.tools-head { display: flex; align-items: center; gap: var(--space-3); }
+.tools-head h1 { margin: 0; min-width: 0; font-size: var(--text-page); line-height: 1.15; letter-spacing: -.03em; }
+.tools-head h1:focus-visible { outline: 0; }
+.tools-back { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; color: var(--link-hover); background: #131a2f; }
+.tools-back:hover:not(:disabled) { border-color: #7f93dc; }
+.tools-back:disabled { opacity: .45; }
 .tools-intro { margin: 0; color: var(--muted-strong); }
 .tools-intro:focus-visible { outline: 0; }
 .tools-page code { overflow-wrap: anywhere; font-size: var(--text-caption); }
@@ -33,7 +38,8 @@
 .tools-mod-only li span { display: grid; gap: 2px; }
 .tools-mod-only li small { color: var(--muted); font-size: var(--text-caption); }
 .tools-remove { padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-3); }
-.tools-remove p { margin: 0; }
+.tools-remove > p { margin: 0; padding: 0; }
+.tools-remove .banner { margin: 0; }
 .tools-working { padding: var(--space-6); display: grid; justify-items: start; gap: var(--space-3); }
 .tools-working .progress { width: 100%; }
 @media (max-width: 720px) {

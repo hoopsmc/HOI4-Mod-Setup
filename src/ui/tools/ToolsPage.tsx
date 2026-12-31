@@ -8,7 +8,6 @@ import { toolsCancel, toolsInstall, toolsOverview, toolsRemove } from "../../lib
 import type { ToolEntry, ToolResult, ToolsOverview } from "../../types";
 import { Banner } from "../Banner";
 import { Icon, type IconName } from "../Icon";
-import { PageHead } from "../PageHead";
 import { Progress } from "../progress";
 
 const ICONS: Record<string, IconName> = { agent_tools: "wrench", live_tools: "play", imagegen: "image", script_extender: "code" };
@@ -140,8 +139,11 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
 
   return <div className="content-scroll mods-scroll">
     <div className="mods-page tools-page">
-      <PageHead title={title} titleId="screen-title" onBack={busy ? () => undefined : back} />
-      <p id="screen-supporting" className="tools-intro" ref={heading} tabIndex={-1}>{view.kind === "review"
+      <header className="tools-head">
+        <button type="button" className="tools-back" aria-label="Back" title="Back" disabled={busy} onClick={back}><Icon name="back" size={24} /></button>
+        <h1 id="screen-title" ref={heading} tabIndex={-1}>{title}</h1>
+      </header>
+      <p id="screen-supporting" className="tools-intro">{view.kind === "review"
         ? "Nothing has changed yet. No mod folder is touched and no sign-in is asked for."
         : view.kind === "remove" ? "Only what Setup installed here is removed."
           : "Tools for this computer. No mod needed, and every mod you connect later uses the same install."}</p>
@@ -189,7 +191,7 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
         <section className="panel tools-remove">
           <p>Removes {view.tool.name} {view.tool.installed} from <code>{view.tool.destination}</code>.</p>
           {view.tool.dependents.length > 0 && <Banner tone="warning" heading={view.tool.dependents.length === 1 ? "One of your mods uses it" : `${view.tool.dependents.length} of your mods use it`}>
-            <p>Their files stay as they are. The tool stops working in them until you install it again.</p>
+            <p>The mod files stay as they are. The tool stops working there until you install it again.</p>
             <ul>{view.tool.dependents.map((mod) => <li key={mod.path}><strong>{mod.name}</strong> <code>{mod.path}</code></li>)}</ul>
           </Banner>}
           {view.tool.dependents.length === 0 && <p className="muted">No mod on Home depends on it.</p>}

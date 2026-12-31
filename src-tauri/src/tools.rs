@@ -511,6 +511,9 @@ fn result(tool: &str, outcome: &str, message: impl Into<String>) -> ToolResult {
     }
 }
 
+/// Reads a script of the source by path, checked against its SHA-256 and size.
+pub type FetchScript<'a> = dyn Fn(&str, &str, Option<u64>) -> Result<Vec<u8>, AppError> + 'a;
+
 /// Install, update or repair one tool. A failure or a cancellation leaves no
 /// half of a tool that was not there before.
 pub fn install(
@@ -518,7 +521,7 @@ pub fn install(
     catalog: &Catalog,
     tool: &str,
     game_dir: Option<&Path>,
-    fetch_script: &dyn Fn(&str, &str, Option<u64>) -> Result<Vec<u8>, AppError>,
+    fetch_script: &FetchScript,
     downloader: &dyn ReleaseDownloader,
     runner: &dyn Runner,
 ) -> Result<ToolResult, AppError> {
