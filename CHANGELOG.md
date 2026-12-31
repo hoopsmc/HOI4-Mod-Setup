@@ -4,6 +4,8 @@ HOI4 Agentic Setup follows semantic versioning.
 
 ## Unreleased
 
+- Web edition: when you keep your own `CLAUDE.md`, the last step says that Claude Code loads the kit's rules beside it. Before, it asked you to copy them by hand.
+
 ## 1.0.6 - 2026-12-28
 
 - Select **Blog** beside Help to read the latest HOI4 Factory articles in your browser.

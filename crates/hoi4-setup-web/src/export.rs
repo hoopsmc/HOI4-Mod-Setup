@@ -92,6 +92,9 @@ pub struct Export {
 
 const CLAUDE_PATH: &str = "CLAUDE.md";
 const AGENTS_PATH: &str = "AGENTS.md";
+/// The kit's rules for a mod with its own CLAUDE.md. Claude Code loads every
+/// file in `.claude/rules/` beside it.
+const CLAUDE_RULES_PATH: &str = ".claude/rules/hoi4-kit.md";
 const CHANGES_PATH: &str = "HOI4_MOD_SETUP_CHANGES.md";
 
 /// The choice for a file the folder has its own version of. A conflict with no
@@ -123,6 +126,18 @@ fn kept_instructions_check(
             .filter(|decision| *decision != Decision::Replace)
             .map(|decision| (path, decision))
     })?;
+    let rules_load = entries
+        .iter()
+        .any(|entry| entry.path == CLAUDE_RULES_PATH && entry.action != ExportAction::Conflict);
+    if path == CLAUDE_PATH && rules_load && decision != Decision::Merge {
+        return Some(Check::info(
+            "instructions",
+            "Project instructions",
+            format!(
+                "Your CLAUDE.md is unchanged. Claude Code also loads the kit's rules from {CLAUDE_RULES_PATH}, and your own file wins where they differ. Other coding clients read AGENTS.md: to make it from your CLAUDE.md, {sync}."
+            ),
+        ));
+    }
     let incoming = path.replace(".md", ".incoming.md");
     let then = if path == CLAUDE_PATH {
         format!("copy what you want from {incoming} into CLAUDE.md and {sync} to make AGENTS.md")
