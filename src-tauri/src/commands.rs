@@ -4933,8 +4933,9 @@ fn tools_host() -> Result<crate::tools::Host, AppError> {
             )
         })
         .collect();
+    // An unsupported Node.js is not installed over: the install says so instead.
     let needs_node = Platform::current() == Platform::Linux
-        && !matches!(mcp_node_on_this_computer(), Some(McpNode::Supported(..)));
+        && matches!(mcp_node_on_this_computer(), Some(McpNode::Absent));
     Ok(crate::tools::Host {
         game_dir: crate::game_files::game_folder().ok(),
         needs_python: mcp_bootstrap_python().is_err(),
@@ -4995,6 +4996,18 @@ async fn tools_install(
             }
             if tool_id == crate::tools::AGENT_TOOLS && host.needs_node {
                 missing.push(crate::system_tools::Tool::Node);
+            }
+        }
+        if tool_id == crate::tools::AGENT_TOOLS && Platform::current() == Platform::Linux {
+            if let Some(McpNode::Unsupported(found)) = mcp_node_on_this_computer() {
+                return Ok(crate::tools::ToolResult {
+                    tool: tool_id,
+                    outcome: "failed".into(),
+                    message: format!(
+                        "{} Nothing was changed.",
+                        mcp_unsupported_node_message(&found, Platform::Linux)
+                    ),
+                });
             }
         }
         if !missing.is_empty() && !tools_cancelled() {
