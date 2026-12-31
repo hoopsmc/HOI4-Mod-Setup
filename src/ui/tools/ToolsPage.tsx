@@ -2,7 +2,7 @@
 // shows where each one goes and a review before anything changes, and it
 // reads its list from disk every time, so it is the same after a restart.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import "./tools.css";
 import { toolsCancel, toolsInstall, toolsOverview, toolsRemove } from "../../lib/tauri";
 import type { ToolEntry, ToolResult, ToolsOverview } from "../../types";
@@ -29,6 +29,9 @@ const STATE: Record<ToolEntry["state"], { label: string; tone: string }> = {
   outside: { label: "Already on this computer", tone: "pass" },
   unavailable: { label: "Not available", tone: "muted" },
 };
+
+/** A path that wraps after a separator, not inside a folder's name. */
+const Folder = ({ path }: { path: string }) => <code>{path.split(/(?<=[\\/])/).map((part, index) => <Fragment key={index}>{part}<wbr /></Fragment>)}</code>;
 
 const selectable = (tool: ToolEntry) => (tool.state === "absent" || tool.state === "update" || tool.state === "incomplete") && Boolean(tool.available);
 
@@ -117,7 +120,8 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
   const row = (tool: ToolEntry) => {
     const state = STATE[tool.state];
     const can = selectable(tool);
-    const version = tool.installed || (tool.state === "absent" ? tool.available : null);
+    const newer = tool.state === "update" && can;
+    const version = newer ? `${tool.installed || "unknown"} to ${tool.available}` : tool.installed || (tool.state === "absent" ? tool.available : null);
     return <li key={tool.id} className={`tools-row${chosen.has(tool.id) && can ? " chosen" : ""}`}>
       <label className="tools-pick">
         <input type="checkbox" checked={can && chosen.has(tool.id)} disabled={!can} onChange={() => toggle(tool.id)} />
@@ -125,13 +129,14 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
         <span className="tools-text">
           <strong>{tool.name}{version ? <span className="tools-version">{version}</span> : null}</strong>
           <span>{tool.line}</span>
-          {tool.destination && <small><span>{tool.scope === "game" ? "In the game folder" : "Goes to"}</span> <code>{tool.destination}</code></small>}
+          {tool.destination && <small><span>{tool.scope === "game" ? "In the game folder" : "Goes to"}</span> <Folder path={tool.destination} /></small>}
           {tool.reason && <small>{tool.reason}</small>}
           {tool.installed !== null && tool.keep_reason && <small>{tool.keep_reason}</small>}
         </span>
       </label>
       <div className="tools-side">
         <span className={`status status-${state.tone}`}>{(state.tone === "pass") && <Icon name="check" />}{state.label}</span>
+        {can && tool.state !== "absent" && <button type="button" className="button primary small" aria-label={`${tool.state === "update" ? "Update" : "Repair"} ${tool.name}`} onClick={() => { setChosen(new Set([tool.id])); setView({ kind: "review" }); }}>{tool.state === "update" ? "Update" : "Repair"}</button>}
         {tool.removable && <button type="button" className="button secondary small" aria-label={`Remove ${tool.name}`} onClick={() => setView({ kind: "remove", tool })}>Remove</button>}
       </div>
     </li>;
@@ -155,7 +160,7 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
         {overview && <>
           <ul className="tools-list" aria-label="Tools">{tools.map(row)}</ul>
           <div className="tools-actions pinned">
-            <span>{picked.length ? `${picked.length} selected` : "Choose what to install."}</span>
+            <span>{picked.length ? `${picked.length} selected` : "Tick the tools you want."}</span>
             <button type="button" className="button primary tools-main" disabled={!picked.length} onClick={() => setView({ kind: "review" })}>Review</button>
           </div>
           <section className="panel tools-mod-only" aria-labelledby="tools-mod-only">
@@ -175,21 +180,21 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
             <strong>{tool.name}</strong>
             <span>{plannedAction(tool)}</span>
             <dl>
-              <dt>Goes to</dt><dd><code>{tool.destination}</code></dd>
+              <dt>Goes to</dt><dd><Folder path={tool.destination} /></dd>
               <dt>Downloads</dt><dd>{tool.downloads}</dd>
-              {tool.needs.length > 0 && <><dt>Installed first</dt><dd>{tool.needs.join(" and ")}, for your user account. {tool.needs.length > 1 ? "They stay" : "It stays"} when you remove the tool.</dd></>}
+              {tool.needs.length > 0 && <><dt>Installed first</dt><dd>{tool.needs.map((need) => need === "Python" ? "Python from python.org or your system's packages" : "Node.js").join(" and ")}, for your user account. {tool.needs.length > 1 ? "They stay" : "It stays"} when you remove the tool.</dd></>}
             </dl>
           </div>
         </li>)}</ul>
         <div className="tools-actions">
           <button type="button" className="button secondary" onClick={() => setView({ kind: "list" })}>Back</button>
-          <button type="button" className="button primary tools-main" disabled={!picked.length} onClick={() => void install()}>Install</button>
+          <button type="button" className="button primary tools-main" disabled={!picked.length} onClick={() => void install()}>{picked.every((tool) => tool.state === "update") ? "Update" : "Install"}</button>
         </div>
       </>}
 
       {view.kind === "remove" && <>
         <section className="panel tools-remove">
-          <p>Removes {view.tool.name} {view.tool.installed} from <code>{view.tool.destination}</code>.</p>
+          <p>Removes {view.tool.name} {view.tool.installed} from <Folder path={view.tool.destination} />.</p>
           {view.tool.dependents.length > 0 && <Banner tone="warning" heading={view.tool.dependents.length === 1 ? "One of your mods uses it" : `${view.tool.dependents.length} of your mods use it`}>
             <p>The mod files stay as they are. The tool stops working there until you install it again.</p>
             <ul>{view.tool.dependents.map((mod) => <li key={mod.path}><strong>{mod.name}</strong> <code>{mod.path}</code></li>)}</ul>
@@ -197,8 +202,8 @@ export function ToolsPage({ onBack, onConnect, onBusy }: { onBack: () => void; o
           {view.tool.dependents.length === 0 && <p className="muted">No mod on Home depends on it.</p>}
         </section>
         <div className="tools-actions">
-          <button type="button" className="button secondary" onClick={() => setView({ kind: "list" })}>Keep it</button>
-          <button type="button" className="button primary tools-main" onClick={() => void remove(view.tool)}>{view.tool.dependents.length ? "Remove anyway" : "Remove"}</button>
+          <button type="button" className="button secondary tools-danger" onClick={() => void remove(view.tool)}>{view.tool.dependents.length ? "Remove anyway" : "Remove"}</button>
+          <button type="button" className="button primary tools-main" onClick={() => setView({ kind: "list" })}>Keep it</button>
         </div>
       </>}
 

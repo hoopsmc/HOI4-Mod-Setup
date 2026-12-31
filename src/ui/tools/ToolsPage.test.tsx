@@ -46,6 +46,15 @@ describe("Install tools", () => {
     await waitFor(() => expect(toolsRemove).toHaveBeenCalledWith("a"));
   });
 
+  it("updates one tool from its row, after the review", async () => {
+    show([tool("a", { state: "update", installed: "1.0.0", removable: true })]);
+    render(<ToolsPage onBack={() => undefined} onConnect={() => undefined} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Update Tool a" }));
+    expect(screen.getByText("Update from 1.0.0 to 2.0.0")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Update" }));
+    await waitFor(() => expect(toolsInstall).toHaveBeenCalledWith("a", "a".repeat(40)));
+  });
+
   it("offers no removal of a tool that was already there", async () => {
     show([tool("a", { state: "outside", installed: "2.0.0", keep_reason: "It was on this computer before, so Setup leaves it alone." })]);
     render(<ToolsPage onBack={() => undefined} onConnect={() => undefined} />);
