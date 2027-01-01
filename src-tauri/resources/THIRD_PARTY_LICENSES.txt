@@ -37190,9 +37190,9 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/wry.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-zbus_macros 5.19.2 (crates.io, MIT)
+zbus_macros 5.19.3 (crates.io, MIT)
 zbus_names 4.3.5 (crates.io, MIT)
-zbus 5.19.2 (crates.io, MIT)
+zbus 5.19.3 (crates.io, MIT)
 zvariant_derive 5.15.1 (crates.io, MIT)
 zvariant 5.15.2 (crates.io, MIT)
 ==============================================================================
