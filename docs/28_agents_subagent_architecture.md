@@ -43,7 +43,7 @@ The parent reviews every output and owns final integration and completion.
 Read-only auditors may write a report under:
 
 ```text
-docs/development/handoffs/<task_slug>/
+../hoi4-setup-reviews/<task_slug>/
 ```
 
 They do not patch application source, tests, schemas, workflows, or configuration. A finding should include exact file and identifier evidence, impact, and recommended next action.

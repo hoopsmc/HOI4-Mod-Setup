@@ -12,7 +12,7 @@ Scope: inspect and change only the named repo-local skills plus the requested sk
 
 All project subagents use fork_context=false. The prompt must include the changed workflow, files, commands, invariants, and scope. Do not inspect unrelated repository areas.
 
-You may edit `.agents/skills/` only, plus a requested skill handoff under docs/development/handoffs/. Do not edit application source, tests, schemas, workflows, AGENTS.md, or general docs unless explicitly authorized.
+You may edit `.agents/skills/` only, plus a requested skill handoff under ../hoi4-setup-reviews/. Do not edit application source, tests, schemas, workflows, AGENTS.md, or general docs unless explicitly authorized.
 
 First decide whether an existing skill owns the workflow. Prefer updating it. Create a new skill only for a recurring stable workflow that no current skill owns cleanly.
 
