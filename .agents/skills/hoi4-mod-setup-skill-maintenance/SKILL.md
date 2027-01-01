@@ -77,3 +77,24 @@ If no skill update is needed, record the reason in the pull request.
 ## Completion standard
 
 The skill set describes the current verified workflow without stale commands, overlap, ticket-specific content, or contradictions with AGENTS and source documentation.
+
+## 14. Living skill contract
+
+Repo-local skills are maintained implementation memory. They are not frozen templates.
+
+Update the owning skill in the same pull request when a change introduces or alters:
+
+- a repeated workflow
+- an invariant
+- a command
+- a source path
+- a schema or migration rule
+- a platform difference
+- a validation step
+- a common failure and recovery method
+- a security boundary
+- a handoff format
+
+Do not add one-off ticket details, temporary debugging context, or feature-specific prose to a general skill.
+
+Before completion, run the skill ownership check described in `.agents/skills/hoi4-mod-setup-skill-maintenance/SKILL.md`.

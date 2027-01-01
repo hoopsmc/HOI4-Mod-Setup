@@ -162,3 +162,114 @@ A broad product change needs:
 ## Update this skill when
 
 Update this skill when product invariants, architecture ownership, required documents, completion evidence, or the major change workflow changes.
+
+## 4. Architecture boundary
+
+The planned architecture is a Tauri desktop shell with a Rust core and a TypeScript React interface.
+
+Parity is a standard: whatever the desktop app gains, the web edition gets in the same change, or `src/ui/parity.ts` says why a browser cannot
+(`src/parity.test.ts` checks this). Wording and components both editions show live in `src/ui/`.
+
+Accepted 2026-10-18 (`docs/38_web_edition_and_improvement_plan.md`): a web
+edition served from this repository's GitHub Pages site at `/app/` shares the
+React interface and a portable Rust core compiled to WebAssembly. It imports a
+dropped folder read-only and exports a ZIP (an overlay of new and changed files
+by default for existing mods, a full copy on request). API keys there stay in
+memory with a visible warning. Every setup, on desktop and on the web, uses the
+setup assistant chosen on its first step; the assistant fills in the details
+and the user reviews them. There is no manual setup path. Claude.ai, ChatGPT,
+and provider-CLI account sign-in, MCP bootstrap and health checks, Git, and
+in-place transactions stay desktop-only. Accepted 2026-10-19: the web also
+offers the free assistant relay and OpenRouter sign-in (OAuth PKCE), so it
+does not depend on pasted API keys.
+Portable logic lives in the core crate and reaches files, HTTP, time, and
+randomness only through adapter traits.
+
+The Rust side owns:
+
+- filesystem access
+- path normalization and containment
+- project scanning
+- descriptor parsing and rendering
+- source resolution and downloads
+- manifest validation
+- hashing and cache integrity
+- merge planning
+- transaction journal, backup, apply, resume, and rollback
+- credential store integration
+- external process allowlisting and execution
+- Git operations
+- MCP health checks
+- readiness evaluation
+- platform adapters
+
+The React side owns:
+
+- wizard navigation
+- editable review state
+- evidence and preview presentation
+- conflict comparison interaction
+- progress presentation
+- readiness presentation
+- accessible keyboard and screen-reader behavior
+
+The UI must not perform direct filesystem writes, run external commands, access credentials, or decide whether a transaction is safe. It calls typed Tauri commands and renders returned state.
+
+Keep core domain logic independent from UI components and platform APIs. Platform-specific code belongs behind explicit interfaces. Test the core with fake filesystem, source, credential, process, Git, and clock adapters.
+
+## 10. Optional workflow rules
+
+The optional-workflow titles are declarative:
+
+**3D models workflow**
+
+**Super Events workflow**
+
+The Blender stage can run without Meshy. A selected Meshy credential that is missing or invalid leaves 3D incomplete and keeps core setup usable. Derive packages, commands, versions, adapters, Blender integration, and health checks from verified repository files. Do not invent a macOS route for a Windows-only repository workflow.
+
+The HOI4 portrait-production workflow is a bounded optional
+workflow with Cloud, Local, RunPod, and Disabled choices. Its non-secret
+provider state is persisted through project setup, import, settings, repair,
+and readiness; provider credentials stay outside the project. LoRA is not a
+separate setup option, component, project preference, or readiness state, and
+the app does not invent a general ComfyUI route beyond this portrait contract.
+Enabled projects install the verified complete portrait-production contract,
+the explicit provider router, exactly one selected provider skill, the bounded
+portrait subagent, and non-secret configuration through the manifest dependency
+graph. Disabled projects receive none of that optional component closure.
+When enabled, the Ready screen may show one concise external link to
+`https://github.com/hoopsmc/comfyui-hoi4-portraits`; disabled projects retain
+source-based portrait handling without ComfyUI-specific project instructions.
+
+The startup updater always surfaces a newer signed app version, downloads and
+verifies it, replaces the current installation, and restarts. A failed update
+leaves the running version usable and exposes retry.
+
+The app does not package ChatGPT project sources. The packager is the optional
+`runtime.chatgpt_sources` manifest component, a `.tools` script installed only
+when the user checks it on Components and run only by the user; no plan
+prepares a `chatgpt_project_sources/` folder. See
+`docs/33_chatgpt_source_packaging.md`.
+
+## 10A. Image provider: hoi4-imagegen
+
+The default image provider is hoi4-imagegen-mcp, a per-platform release binary
+(`release_binary` route; see `docs/04_remote_repository_manifest.md`). Setup
+downloads only the manifest-declared GitHub release URL, verifies size and
+SHA-256 before opening the archive, extracts only the two declared entries, and
+installs them side by side under `.tools/image_generation/hoi4-imagegen/<version>/`.
+A replaced version is removed only after the new one passes
+`hoi4-imagegen --version` and only while its files match the lock. The image
+step is one checkbox ("Install hoi4-imagegen"; unchecked means none) with the
+picture services shown under it: any number, one of them the first choice
+(`backend` in the route settings, the others in `also`). The ChatGPT sign-in belongs to the binary:
+accepted 2026-11-05, after the install the Ready screen opens it by itself once
+per project and session. It shows `hoi4-imagegen login-risk-note` as plain
+information beside the sign-in, treats a completed browser sign-in as the
+user's acceptance (no typed answer, no confirmation screen), launches
+`hoi4-imagegen login --accept-risk` with an argument array and reads
+`login-status`; the user can retry it, and it never sees, stores or logs the
+tokens. Provider keys stay in the OS credential store, where the binary reads
+them itself; Setup also passes them to the `hoi4-imagegen doctor` process
+through the scoped environment. The retired
+GPTImage route is never installed; older manifests that list it are ignored.
