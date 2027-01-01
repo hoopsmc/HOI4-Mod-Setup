@@ -633,3 +633,58 @@ project root, and any recovery action other than the one the journal permits.
 Keep `cargo check -p hoi4-mod-setup --lib --no-default-features` passing; the
 `os-keyring` feature must not be required by anything outside
 `credentials.rs`.
+
+## 7. Transaction contract
+
+The web edition never mutates a project in place: the dropped folder is the
+backup and the exported ZIP is the reviewed result. It keeps exact-revision
+resolution, verification, merge and conflict review, ownership, and the lock
+written inside the ZIP. Every in-place desktop mutation follows the contract
+below.
+
+Every project mutation uses this ordered transaction:
+
+1. preflight
+2. repository source resolution
+3. selective download
+4. checksum verification
+5. dry-run review
+6. backup
+7. staging
+8. validation
+9. apply
+10. post-install checks
+11. readiness report
+12. rollback record
+
+No shortcut may bypass backup, staging validation, or journal persistence. A successful lock file is written only after final verification.
+
+Operations must be:
+
+- deterministic
+- idempotent where practical
+- checkpointed
+- resumable or explicitly roll-backable
+- root-contained
+- hash-aware
+- safe under interruption
+
+Fault injection at every stage and operation boundary is required for transaction changes.
+
+Use `hoi4-mod-setup-transactions` for changes to plans, apply, recovery, repair, rollback, reinstall, or managed removal.
+
+## 8. Merge and ownership rules
+
+Managed content has one of four ownership types:
+
+- `managed`
+- `merged`
+- `generated`
+- `external`
+
+Never silently replace a locally modified file. Compare base, local, and incoming content where a base exists. Offer only valid actions from keep, replace, merge, rename, and skip.
+
+Binary files never use text merge. TOML and JSON use structured merge.
+`CLAUDE.md` is the canonical instruction merge plus project adaptation;
+`AGENTS.md` is its provider-neutral projection and is also reviewed through a
+three-way merge. A merge result must validate before apply.

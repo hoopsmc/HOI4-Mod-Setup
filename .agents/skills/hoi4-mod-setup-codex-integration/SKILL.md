@@ -562,3 +562,58 @@ manual browser and device-code completion remains a separate release gate.
 ## Update this skill when
 
 Update this skill in the same change when provider profiles, authentication behavior, App Server methods, analysis schemas, process lifecycle, model-optimization policy, redaction rules, usage-limit handling, flattening behavior, or the AI-to-renderer boundary changes.
+
+## 5A. AI provider authentication and Codex App Server
+
+Accepted 2026-10-19: once `src/free-assistant.json` names a deployed relay, the free assistant (`free`) is the default setup assistant on desktop and web. `relay/` holds the maintainer's OpenRouter key as a Cloudflare Worker secret and forwards only the core's structured request to one free model; never ship that key in the app, the page, or the repository. OpenRouter (`openrouter`) is a regular provider with OAuth PKCE sign-in or a pasted key. The description step's wand drafts a fuller description through the selected assistant with the `description-draft` schema and never writes files.
+
+The Claude account route (`claude_account`) is the default until the relay is deployed. It runs the user's own installed, unmodified, Anthropic-signed Claude Code: `claude auth login` owns sign-in, `claude auth status --json` supplies a non-identifying summary, and analysis is one isolated print-mode turn with tools, MCP servers, customizations, and session persistence disabled, run in an empty working directory with Claude Haiku 5.5 by default. The checked-in catalog keeps legacy Haiku 4.5 and the Advanced field accepts a bounded exact Claude model ID without requiring an app release. Anthropic does not permit third-party apps to offer Claude.ai login or to collect, store, or intermediate Claude credentials, so never build an app-owned Claude OAuth flow, read Claude Code's credential store, accept a pasted authorization code, or forward `ANTHROPIC_*` credentials to the child. The full boundary is in `docs/31_ai_provider_profiles_and_chat_sources.md`.
+
+Gemini and Grok account adapters are separate from the hosted API
+profiles. Their official CLI owns OAuth, token storage, refresh, and logout;
+the app fetches only the explicitly pinned package after the user chooses sign
+in, runs it from an app-private isolated home, and never reads or copies its
+credentials. Current worker support is Windows/Linux only; macOS remains
+unavailable until a verified terminal/runtime route exists. Provider-owned
+session persistence is permitted only for approved analysis inputs in that
+isolated home and never for target-project writes or app-managed records. See
+the focused decision in `docs/34_provider_account_cli_architecture.md`.
+
+Codex remains a first-class provider. ChatGPT sign-in is a core prerequisite for Codex Create, Import, Update, and Repair planning. Use the official local `codex app-server` process over stdio JSONL. Do not implement an application-owned OAuth service or an OpenAI API-key fallback for the Codex route.
+
+The first setup screen also supports the bounded provider registry in `docs/31_ai_provider_profiles_and_chat_sources.md`. Claude API key, Gemini API key, Grok API key, Kimi, GLM, and DeepSeek use checked-in model/address defaults verified against official provider documentation plus an OS-vault API key; those non-secret defaults remain editable under Advanced. The reviewed Gemini OpenAI-compatible route defaults to `gemini-3.8-flash`; the reviewed Grok Responses route defaults to `grok-4.7`. The `gemini_account` and `grok_account` CLI-owned login adapters are a separate surface documented in the account-adapter decision; they must not be described as a stable account route until their integration and live tests pass. Custom hosted routes require an explicit HTTPS address and OS-vault API key. Local models require an explicit loopback HTTP address and do not claim a hosted account. The app must not invent provider URLs, login routes, packages, commands, model names, MCP servers, or platform support.
+
+Required behavior:
+
+- complete the App Server initialize handshake before account or thread requests
+- read account state with `account/read`
+- accept the normal product path only when the account type is `chatgpt`
+- start browser login with `account/login/start` using `type = chatgpt`
+- offer `chatgptDeviceCode` when the browser callback cannot complete
+- wait for login completion and account update notifications
+- use `account/logout` for sign-out
+- let Codex own token persistence and refresh
+- never inspect, copy, persist, or log ChatGPT tokens
+- never write email, account ID, plan type, usage, or rate limits into a project or installation lock
+- do not use the experimental externally managed token mode
+- do not hardcode a model name for the Codex path; the selected setup model is persisted only as non-secret analysis provenance
+- native structured-output request formats are required for Anthropic, Gemini,
+  and Grok; truncated, refused, unreadable, transport, authentication, and
+  usage-limit responses are discarded without a corrective retry
+
+The provider, model, and reasoning effort selected on the first screen are the
+**setup assistant**. They do not select, install, recommend, or restrict the AI
+client used later for Agentic HOI4 Modding. Generated `AGENTS.md` and README
+content must remain provider-neutral. Development-client integrations such as
+`codex.config`, Open in Codex, the optional ChatGPT packager, and provider-neutral
+MCP tooling are selected or enabled independently of the setup assistant.
+
+Every semantic turn uses approved inputs and the current `codex-analysis` output schema. The runtime validator is authoritative even when a provider advertises native structured output. The core replaces the model-supplied analysis ID with its own UUID, accepts empty evidence references for genuinely inferred proposals, rejects unknown references, and keeps the scan/hash/session approval binding. Documents the user picks while describing the mod reach the provider only as redacted `@context/` evidence bound by the session context store; images never reach a provider (see `docs/37_setup_context_attachments.md`). Codex turns use a dedicated App Server thread and restricted read-only sandbox. Provider adapters never write files or approve transactions. The selected setup profile shapes semantic proposals for names, IDs, namespaces, descriptions, tags, folder profiles, and component recommendations. It may help adapt project-specific guidance, but it must not insert the setup provider, model, reasoning effort, or provider-specific development convention into the generated project. Deterministic Rust validates and renders the final provider-neutral bytes after user confirmation.
+
+No AI provider can write project files during analysis, approve a transaction, resolve conflicts automatically, or pass readiness checks. Missing authentication/configuration or usage availability blocks new planning. Recovery, rollback, backup inspection, and managed removal remain locally available while signed out or disconnected.
+
+Use `hoi4-mod-setup-codex-integration` for changes to this boundary.
+
+## 17. Codex integration completion gate
+
+A task that changes authentication or semantic analysis is incomplete until browser login, device-code login, cancellation, logout, usage limits, App Server interruption, output-schema rejection, redaction, and no-secret persistence are covered by tests. Run `hoi4setup_codex_integration_auditor` before the parent claims the integration is complete.

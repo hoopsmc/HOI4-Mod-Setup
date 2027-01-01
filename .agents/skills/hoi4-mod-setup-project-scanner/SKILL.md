@@ -331,3 +331,22 @@ After deterministic scan completion, send only the approved evidence through the
 Update this skill when scan or profile categories, evidence, confidence,
 grouping, boundaries, parser behavior, performance limits, provider-input
 projection, or read-only guarantees change.
+
+## 6. Existing project scanner
+
+The existing-project scan is read-only. It may read the selected project root and explicitly approved external descriptor paths. It must not create cache markers, temporary files, Git locks, or transaction folders inside the project during scan. The scanner is deterministic Rust code and owns all observable facts. Required semantic analysis runs only after the selected provider is configured or Codex is ChatGPT-authenticated, receives only approved inputs, returns schema-validated proposals, and performs no writes.
+
+Every finding needs:
+
+- stable finding ID
+- category
+- status
+- confidence
+- evidence paths and excerpts or hashes
+- proposed value or action
+- editable user decision
+- blocking or non-blocking severity
+
+Low confidence is a visible state. Do not turn a guess into a detected fact. Label values as `Detected`, `Suggested by <selected provider>`, or `Confirmed`. Provider proposals never override descriptor validity, hashes, paths, encoding, Git state, file existence, identifier validity, collisions, or other deterministic evidence.
+
+Use `hoi4-mod-setup-project-scanner` for scanner changes.
