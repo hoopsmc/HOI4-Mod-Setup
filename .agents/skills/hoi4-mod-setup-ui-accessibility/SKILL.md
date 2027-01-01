@@ -348,3 +348,31 @@ restores the dependency/provider pairing. A project written by an earlier
 release that recorded a choice this release no longer offers reads as Off.
 Maintenance restores the non-secret selection and Ready distinguishes
 registration from verified gameplay.
+
+## 11. UI rules
+
+Use the seven grouped phases:
+
+- Project
+- Review
+- Components
+- Integrations
+- Git
+- Install
+- Ready
+
+Each screen should normally contain:
+
+- one title
+- zero or one short supporting sentence
+- one focal task
+- no more than two visible content regions
+- persistent Back and primary action controls where applicable
+
+Hide evidence, full file lists, hashes, dependency graphs, logs, and advanced settings behind progressive disclosure. Do not explain obvious controls or repeat the same fact in several places.
+
+The merge conflict screen may show more detail because the comparison is the task.
+
+Meet WCAG 2.2 AA, complete keyboard operation, visible focus, reduced motion, non-color status cues, and 200 percent scaling.
+
+Use `hoi4-mod-setup-ui-accessibility` for interface work.

@@ -539,3 +539,82 @@ because the app owns project registrations.
 New-project UI follows the resolved manifest's default profile. An explicit
 Latest choice still resolves the default branch to one exact commit, while
 existing projects retain their reviewed source choice.
+
+## 5. Repository source rules
+
+The live workflow source is the public [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding) repository. To test unpublished package changes end to end, set `HOI4_MOD_SETUP_SOURCE_REPOSITORY` to the absolute path of a local checkout before starting the app; it then serves the checkout's committed files in place of GitHub.
+
+The application must:
+
+- consume the single canonical `hoi4-mod-setup.manifest.json` route and use
+  its required `schema_version` for compatibility; do not publish or consume
+  parallel filename routes as update history
+- resolve the repository default branch in latest mode
+- resolve an exact commit before reading the install manifest
+- use one revision for the manifest and all selected source files
+- support exact commit and release pinning
+- selectively fetch manifest-declared files or bundles
+- use each selected component's manifest-declared `expected_files` inventory
+  for public installation rather than requiring a recursive repository tree
+- verify SHA-256 before staging
+- retain source revision and hash evidence in the installation plan and lock
+- reject path traversal, duplicate destinations, platform mismatches, unsupported manifest majors, and checksum mismatch
+- use the bounded source-resolution memory cache (at most 15 minutes) only as
+  a resolution optimization; cache hits retain the exact revision and manifest
+  evidence and never mix revisions
+- consume compatible newly published skills, subagents, default-profile
+  components, and optional workflow declarations from the exact resolved
+  manifest without requiring an app release; preserve dependency, provider,
+  platform, checksum, conflict, and user-choice gates
+
+The Agentic repository owns manifest file-evidence generation. Changes under a
+declared component tree are published with exact path, size, and SHA-256
+evidence by its source workflow; HOI4 Agentic Setup must not hand-maintain or infer
+those file lists.
+
+The application must not:
+
+- clone the complete workflow source repository
+- search the computer for a local checkout
+- mix files from different revisions
+- trust filenames or remote redirects as integrity proof
+- invent missing wiki provenance, license data, package names, commands, MCP servers, or platform support
+
+Use `hoi4-mod-setup-source-manifest` for changes to this surface.
+
+## 5B. Coding-environment selection
+
+The Components phase includes a separate **Coding Environments** step. Require
+exactly one primary environment. New installs use the manifest-declared
+default (the current package defaults to Claude Code); any other supported
+environment may be selected as an additional client. The primary is never
+listed as an additional choice, and this selection is independent of the setup
+assistant and Core/Core plus 3D workflow profiles.
+
+Resolve complete native packages from manifest components tagged with
+`coding_environment`. Always include the shared runtime-neutral package:
+canonical adapted `CLAUDE.md`, `.claude/skills/`, and `.claude/agents/`, the
+adapted `AGENTS.md` projection, `.tools/sync/`, shared documentation, and
+selected workflows. The Claude instruction, skill, and Markdown-subagent files
+are the source package; every other client's instructions, agents, and skill
+copies are generated projections and must pass source-side drift checks.
+
+Manifest format 6 declares each client's MCP support: a `project` file the
+installer manages, a `manual` route in settings the client owns, or `none`.
+Offer a format 6 client only when its project route matches an adapter in
+`crates/hoi4-setup-core/src/coding_environment.rs`, or when its route is manual or absent.
+Never write a client's user, IDE, or cloud settings. A component may serve
+several clients through `shared_coding_environments`, so one installed copy
+never duplicates a destination. Format 5 and older manifests offer only the
+five clients they shipped. The catalog, evidence, and unsupported routes are
+in `docs/36_coding_environment_catalog.md`.
+
+Persist primary and additional IDs in project state, plans, locks, and journals.
+Existing-project scans preserve a valid recorded selection, including a prior
+Codex primary. Legacy projects without a recorded primary use Codex as the
+compatibility migration default; new installs follow the resolved manifest
+default. Update, repair, reinstall, rollback, and removal must preview client
+changes, preserve existing or modified files, and remove only unchanged
+managed files when a client is deselected. Use
+`hoi4-mod-setup-transactions` and `hoi4-mod-setup-source-manifest` for changes
+to this surface.
