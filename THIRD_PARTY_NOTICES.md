@@ -519,10 +519,10 @@ Inventory counts: 106 JavaScript packages and 414 Rust packages.
 | xattr | 1.6.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
 | yoke-derive | 0.8.2 | Unicode-3.0 | registry+https://github.com/rust-lang/crates.io-index |
 | yoke | 0.8.3 | Unicode-3.0 | registry+https://github.com/rust-lang/crates.io-index |
-| zbus_macros | 5.19.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
+| zbus_macros | 5.19.3 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zbus_names | 4.3.5 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zbus-secret-service-keyring-store | 1.0.1 | MIT OR Apache-2.0 | registry+https://github.com/rust-lang/crates.io-index |
-| zbus | 5.19.2 | MIT | registry+https://github.com/rust-lang/crates.io-index |
+| zbus | 5.19.3 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zcheapstr | 1.4.0 | MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zerocopy-derive | 0.8.55 | BSD-2-Clause OR Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
 | zerocopy | 0.8.55 | BSD-2-Clause OR Apache-2.0 OR MIT | registry+https://github.com/rust-lang/crates.io-index |
