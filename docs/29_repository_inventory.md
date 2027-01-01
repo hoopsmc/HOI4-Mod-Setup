@@ -61,7 +61,6 @@ actions are pinned to reviewed immutable revisions.
 | --- | --- |
 | `.agents/skills/` | Living workflow knowledge updated with implementation |
 | `.codex/agents/` | Narrow project subagents |
-| `docs/development/handoffs/` | Sanitized historical audit evidence; new temporary handoffs remain local |
 
 ## Integrity command
 
