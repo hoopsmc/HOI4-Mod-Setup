@@ -9,8 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://www.youtube.com/watch?v=qdFbLO92dQI"><img src="docs/images/setup-app-demo-thumbnail.png" alt="Watch the HOI4 Agentic Setup video: One App, All HOI4 Tools"></a>
+</p>
+
+<p align="center">
   <a href="https://hoi4factory.app"><img src="https://hoi4factory.app/img/workshop/cards/website.gif" width="100%" alt="HOI4 Factory website"></a>
-  <a href="https://docs.hoi4factory.app/hoi4-agentic-setup/"><img src="https://hoi4factory.app/img/workshop/cards/docs.gif" width="100%" alt="Documentation"></a>
   <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="HOI4 Factory Discord"></a>
   <a href="https://www.youtube.com/@ChaosRedux"><img src="https://hoi4factory.app/img/workshop/cards/youtube.gif" width="100%" alt="Chaos Redux on YouTube"></a>
 </p>
@@ -24,7 +27,7 @@
 
 Use the **[desktop app](#desktop-app-recommended)** to install, update and repair your tools. The **[web edition](#web-edition-lightweight)** prepares a ZIP without installing software.
 
-Choose the skills, tools and offline wiki your mod needs. Setup prepares project instructions for Claude Code, Codex, Cursor and [other coding clients](docs/36_coding_environment_catalog.md).
+Choose the skills, tools and offline wiki your mod needs. Setup prepares project instructions for Claude Code, Codex, Cursor and [other coding clients](docs/36_coding_environment_catalog.md). Everything else is in the [documentation](https://docs.hoi4factory.app/hoi4-agentic-setup/).
 
 <p align="center">
   <a href="https://hoi4factory.app/blog/hoi4-agentic-setup/parts.mp4"><img width="49%" src="https://hoi4factory.app/img/workshop/parts.gif" alt="Selecting Super Events and adding a second coding client in the web edition"></a>
@@ -73,10 +76,6 @@ shows how to check that your agent works.
 
 > [!TIP]
 > The app looks for a new version each time it starts and tells you when one is out. Choose **Update now** to install it (the app restarts) or **Later**. It never updates while an install or repair is running.
-
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=qdFbLO92dQI"><img src="docs/images/setup-app-demo-thumbnail.png" alt="Watch the HOI4 Agentic Setup video: One App, All HOI4 Tools"></a>
-</p>
 
 ### Desktop support
 
