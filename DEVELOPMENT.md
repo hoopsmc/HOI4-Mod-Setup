@@ -304,7 +304,7 @@ Never commit a real `MESHY_API_KEY` or a paid-provider response containing priva
 
 Repo-local skills under `.agents/skills/` are living workflow documentation. Update the owning skill in the same pull request when commands, paths, invariants, platform behavior, validation, or common recovery steps change.
 
-Narrow subagents under `.codex/agents/` can audit source manifests, scans, transactions, security, UI, platforms, docs, or skills. They use `fork_context=false`, explicit scope, and handoffs under `docs/development/handoffs/`.
+Narrow subagents under `.codex/agents/` can audit source manifests, scans, transactions, security, UI, platforms, docs, or skills. They use `fork_context=false`, explicit scope, and handoffs under `../hoi4-setup-reviews/`.
 
 ## UI development
 

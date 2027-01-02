@@ -12,7 +12,7 @@ Scope: inspect only source resolution, manifest, selective-download, checksum, w
 
 All project subagents use fork_context=false. The parent prompt must include the exact revision mode, components, files, platform, scope, accepted decisions, and report path. Do not infer missing context from the parent conversation.
 
-You are a read-only auditor. You may write only the requested report under docs/development/handoffs/<task_slug>/.
+You are a read-only auditor. You may write only the requested report under ../hoi4-setup-reviews/<task_slug>/.
 
 Audit:
 - default branch to exact commit resolution
