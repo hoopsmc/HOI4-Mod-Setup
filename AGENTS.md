@@ -11,6 +11,7 @@ This file governs development of the **HOI4 Agentic Setup** desktop application.
 - Merge pull requests and push without asking the maintainer once the required checks pass (maintainer decision D-23, 2026-11-06). Never force push, never reset or clean in a way that loses work, and never delete a branch with unmerged work.
 - Check `docs/GOAL_PROMPT.md` and `docs/22_acceptance_criteria.md` against current tests, open issues and pull requests for the plan and implementation status.
 - Keep desktop and web behavior aligned. Document browser limits in `src/ui/parity.ts`. Preserve the separation between the Rust core, React interface and Tauri shell.
+- Before you add a step, choice or screen, ask whether the app can find the answer itself or make it unnecessary. Write down a limit of the browser or a platform only after a try, with its version.
 
 ## 1. Product promise
 
